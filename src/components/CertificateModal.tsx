@@ -146,14 +146,14 @@ export default function CertificateModal({ certificate, onClose }: CertificateMo
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
         onClick={onClose}
-        className="absolute inset-0 bg-black/70 backdrop-blur-md"
+        className="absolute inset-0 bg-black/70"
       />
       <motion.div
         initial={{ opacity: 0, scale: 0.94, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 12 }}
         transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-        className="relative flex w-full max-w-3xl md:max-w-4xl max-h-[92vh] flex-col overflow-hidden rounded-2xl border border-(--color-border) bg-(--color-glass-fill) backdrop-blur-md shadow-2xl shadow-black/50"
+        className="relative flex w-full max-w-3xl md:max-w-4xl max-h-[92vh] flex-col overflow-hidden rounded-2xl border border-border bg-popover shadow-2xl shadow-black/50"
       >
         {/* Title bar */}
         <div className="relative flex items-center justify-between gap-3 border-b border-(--color-border) bg-(--color-glass-fill-strong) px-4 py-3">

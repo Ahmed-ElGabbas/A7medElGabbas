@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Sun, Moon, Github, Linkedin, Mail, Rocket } from "lucide-react";
+import { Menu, X, Sun, Moon, Github, Linkedin, Mail, ArrowUp, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { useScrollspy } from "@/hooks/use-scrollspy";
 import { useScrollProgress } from "@/hooks/use-scroll-progress";
@@ -103,12 +103,8 @@ export default function Header({ navItems, links, siteName }: HeaderProps) {
       {/* Scroll progress bar */}
       <div className="fixed top-0 left-0 right-0 h-[2px] z-[110] bg-transparent">
         <div
-          className="h-full transition-[width] duration-150 ease-out"
-          style={{
-            width: `${scrollProgress}%`,
-            background: `linear-gradient(90deg, var(--color-accent-gold), var(--color-accent-gold-soft))`,
-            boxShadow: "0 0 12px rgba(212,175,55,0.5)",
-          }}
+          className="h-full bg-primary transition-[width] duration-150 ease-out"
+          style={{ width: `${scrollProgress}%` }}
         />
       </div>
 
@@ -123,13 +119,11 @@ export default function Header({ navItems, links, siteName }: HeaderProps) {
               type="button"
               onClick={() => scrollToSection(item.href)}
               aria-label={`Go to ${item.label}`}
-              className="group relative w-2 h-2 rounded-full transition-all duration-300"
-              style={{
-                background: isActive ? "var(--color-accent-gold)" : "hsl(var(--muted-foreground) / 0.3)",
-                boxShadow: isActive ? "0 0 0 4px rgba(212,175,55,0.15)" : "none",
-              }}
+              className={`group relative w-2 h-2 rounded-full transition-colors duration-300 ${
+                isActive ? "bg-primary" : "bg-input hover:bg-foreground"
+              }`}
             >
-              <span className="pointer-events-none absolute right-[18px] top-1/2 -translate-y-1/2 whitespace-nowrap font-mono text-[10px] text-muted-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+              <span className="eyebrow pointer-events-none absolute right-[18px] top-1/2 -translate-y-1/2 whitespace-nowrap text-muted-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                 {item.label}
               </span>
             </button>
@@ -138,21 +132,10 @@ export default function Header({ navItems, links, siteName }: HeaderProps) {
       </div>
 
       <header className="fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-8">
-        <motion.div
-          initial={false}
-          animate={isScrolled ? {
-            backdropFilter: "blur(20px)",
-            backgroundColor: "hsl(var(--card) / 0.85)",
-            borderColor: "var(--color-accent)",
-            boxShadow: "var(--shadow-lg)",
-          } : {
-            backdropFilter: "blur(0px)",
-            backgroundColor: "transparent",
-            borderColor: "transparent",
-            boxShadow: "none",
-          }}
-          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full max-w-7xl mx-auto flex items-center justify-between gap-4 py-3 px-4 md:px-6 mt-2 rounded-2xl border border-transparent"
+        <div
+          className={`w-full max-w-7xl mx-auto flex items-center justify-between gap-4 py-3 px-4 md:px-6 mt-2 rounded-full border transition-colors duration-300 ${
+            isScrolled ? "bg-card border-border" : "bg-transparent border-transparent"
+          }`}
         >
           {/* Logo */}
           <a
@@ -160,16 +143,14 @@ export default function Header({ navItems, links, siteName }: HeaderProps) {
             onClick={(e) => { e.preventDefault(); scrollToSection("#home"); }}
             className="flex items-center gap-3 group"
           >
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-card border border-border group-hover:border-primary/30 transition-all duration-300 overflow-hidden">
-              <Image
-                src="/images/logo.png"
-                alt="Ahmed ElGabbas logo"
-                width={32}
-                height={32}
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <span className="font-display font-bold text-lg md:text-xl leading-none text-foreground">
+            <Image
+              src="/images/logo.png"
+              alt=""
+              width={36}
+              height={36}
+              className="h-9 w-9 object-contain invert dark:invert-0"
+            />
+            <span className="text-[0.9375rem] font-semibold leading-none text-foreground">
               {siteName}
             </span>
           </a>
@@ -183,14 +164,14 @@ export default function Header({ navItems, links, siteName }: HeaderProps) {
                   key={item.href}
                   href={item.href}
                   onClick={(e) => { e.preventDefault(); scrollToSection(item.href); }}
-                  className={`relative px-3.5 py-2 rounded-lg font-sans text-sm transition-colors duration-200 ${
-                    isActive ? "gold-text" : "text-muted-foreground hover:text-foreground"
+                  className={`eyebrow relative px-3 py-2 transition-colors duration-200 ${
+                    isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {isActive && (
                     <motion.div
                       layoutId="nav-active-pill"
-                      className="absolute inset-0 rounded-lg bg-primary/8 border border-primary/20"
+                      className="absolute inset-x-3 bottom-0.5 h-px bg-primary"
                       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                     />
                   )}
@@ -224,13 +205,13 @@ export default function Header({ navItems, links, siteName }: HeaderProps) {
               </AnimatePresence>
             </Button>
 
-            <Button
-              variant="outline"
+            <button
+              type="button"
               onClick={() => scrollToSection("#contact")}
-              className="hidden md:inline-flex rounded-full border-primary/40 gold-text hover:bg-primary/8 text-xs tracking-wider uppercase"
+              className="ag-btn ag-btn-sm eyebrow hidden md:inline-flex"
             >
-              Resume
-            </Button>
+              Let&apos;s talk <ArrowUpRight size={16} strokeWidth={1.5} className="ag-go" />
+            </button>
 
             <Button
               ref={toggleRef}
@@ -244,7 +225,7 @@ export default function Header({ navItems, links, siteName }: HeaderProps) {
               {isMobileOpen ? <X size={17} /> : <Menu size={17} />}
             </Button>
           </div>
-        </motion.div>
+        </div>
       </header>
 
       {/* Mobile fullscreen menu */}
@@ -255,7 +236,7 @@ export default function Header({ navItems, links, siteName }: HeaderProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-[100] bg-background/90 backdrop-blur-2xl lg:hidden flex flex-col justify-center px-10 gap-5"
+            className="fixed inset-0 z-[100] bg-background lg:hidden flex flex-col justify-center px-10 gap-5"
           >
             {navItems.map((item, i) => {
               const isActive = activeId === item.href.replace("#", "");
@@ -267,8 +248,8 @@ export default function Header({ navItems, links, siteName }: HeaderProps) {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.05 + 0.1 }}
                   onClick={(e) => { e.preventDefault(); scrollToSection(item.href); }}
-                  className={`font-display text-3xl font-semibold transition-colors duration-200 ${
-                    isActive ? "gold-text" : "text-muted-foreground hover:text-foreground"
+                  className={`display-md transition-colors duration-200 ${
+                    isActive ? "text-accent-ink" : "text-foreground hover:text-accent-ink"
                   }`}
                 >
                   {item.label}
@@ -299,7 +280,7 @@ export default function Header({ navItems, links, siteName }: HeaderProps) {
                     </a>
                   ))}
               </div>
-              <Button variant="outline" onClick={() => scrollToSection("#contact")} className="rounded-full border-primary/40 gold-text text-xs">Resume</Button>
+              <button type="button" onClick={() => scrollToSection("#contact")} className="ag-btn ag-btn-sm eyebrow">Let&apos;s talk <ArrowUpRight size={16} strokeWidth={1.5} className="ag-go" /></button>
             </div>
           </motion.nav>
         )}
@@ -329,9 +310,9 @@ function BackToTop() {
           exit={{ opacity: 0, scale: 0.8 }}
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Back to top"
-          className="fixed bottom-8 right-8 z-50 w-12 h-12 rounded-full flex items-center justify-center bg-card border border-primary/40 gold-text hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
+          className="fixed bottom-8 right-8 z-50 w-12 h-12 rounded-full flex items-center justify-center bg-card border border-input text-foreground hover:bg-inverse hover:border-inverse hover:text-inverse-foreground transition-colors duration-300"
         >
-          <Rocket size={18} />
+          <ArrowUp size={18} strokeWidth={1.5} />
         </motion.button>
       )}
     </AnimatePresence>

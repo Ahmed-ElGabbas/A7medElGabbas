@@ -9,34 +9,50 @@ interface SectionHeadingProps {
   subtitle?: string;
 }
 
+const EASE = [0.16, 1, 0.3, 1] as const;
+const viewport = { once: true, margin: "-100px" } as const;
+
+/**
+ * Opens every section: "02 / ABOUT" in the mono eyebrow, the title at poster
+ * size (uppercase and condensed, so keep titles short), then an optional lede.
+ */
 export function SectionHeading({ index, label, title, subtitle }: SectionHeadingProps) {
   return (
-    <div className="mb-14 md:mb-20">
+    <div className="mb-12 md:mb-16">
       <motion.p
-        initial={{ opacity: 0, y: 10 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-        transition={{ duration: 0.5 }}
-        className="font-mono text-xs tracking-[0.25em] uppercase gold-text mb-5"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={viewport}
+        transition={{ duration: 0.9, ease: EASE }}
+        className="eyebrow mb-6 flex items-center gap-3 text-muted-foreground"
       >
-        {index} {"// "}{label}
+        <span className="text-accent-ink">{index}</span>
+        <span aria-hidden="true" className="text-input">/</span>
+        {label}
       </motion.p>
+      {/* The title punches up from behind a mask. The h2 is what gets observed:
+          the span starts fully clipped, so on its own it would never count as in view. */}
       <motion.h2
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-        transition={{ duration: 0.6, delay: 0.1 }}
-        className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight"
+        initial="hidden"
+        whileInView="shown"
+        viewport={viewport}
+        className="display-lg overflow-hidden pt-[0.05em] text-foreground"
       >
-        {title}
+        <motion.span
+          className="block"
+          variants={{ hidden: { y: "110%" }, shown: { y: 0 } }}
+          transition={{ duration: 1.1, ease: EASE, delay: 0.08 }}
+        >
+          {title}
+        </motion.span>
       </motion.h2>
       {subtitle && (
         <motion.p
-          initial={{ opacity: 0, y: 15 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="mt-5 text-muted-foreground text-base md:text-lg max-w-2xl leading-relaxed"
+          viewport={viewport}
+          transition={{ duration: 0.9, ease: EASE, delay: 0.24 }}
+          className="mt-6 max-w-[35rem] text-lg leading-normal text-muted-foreground md:text-xl"
         >
           {subtitle}
         </motion.p>

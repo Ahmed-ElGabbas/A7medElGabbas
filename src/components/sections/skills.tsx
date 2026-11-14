@@ -71,8 +71,6 @@ export default function Skills({
       id="skills"
       className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
     >
-      {/* Background decoration */}
-      <div className="absolute top-1/3 right-0 w-96 h-96 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
 
       <SectionHeading
         index={heading.index}
@@ -93,7 +91,7 @@ export default function Skills({
               className={cn(
                 "flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 border cursor-pointer select-none",
                 isActive
-                  ? "bg-primary text-primary-foreground border-primary shadow-sm shadow-primary/30"
+                  ? "bg-primary text-primary-foreground border-primary"
                   : "bg-card border-border/70 text-muted-foreground hover:text-foreground hover:border-primary/40 hover:bg-card/80"
               )}
             >
@@ -220,7 +218,7 @@ export default function Skills({
       {/* Scrolling tech marquee */}
       {tickerSkills.length > 0 ? (
         <div className="mt-12">
-          <Ticker items={tickerSkills} />
+          <Ticker items={tickerSkills} size="sm" />
         </div>
       ) : null}
 

@@ -85,9 +85,6 @@ export default function Certificates({
       id="certificates"
       className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
     >
-      {/* Ambient background glow */}
-      <div className="absolute top-1/4 right-0 w-96 h-96 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 left-0 w-80 h-80 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
 
       <SectionHeading
         index={heading.index}
@@ -110,7 +107,7 @@ export default function Certificates({
               className={cn(
                 "flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 border cursor-pointer select-none",
                 isActive
-                  ? "bg-primary text-primary-foreground border-primary shadow-sm shadow-primary/30"
+                  ? "bg-primary text-primary-foreground border-primary"
                   : "bg-card/80 border-border/70 text-muted-foreground hover:text-foreground hover:border-primary/40 hover:bg-card"
               )}
             >
@@ -188,7 +185,7 @@ export default function Certificates({
                           className={cn(
                             "w-12 h-12 rounded-xl flex items-center justify-center transition-colors duration-300",
                             isFeatured
-                              ? "bg-primary text-primary-foreground shadow-sm shadow-primary/30"
+                              ? "bg-primary text-primary-foreground"
                               : "bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground"
                           )}
                         >

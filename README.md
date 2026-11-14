@@ -12,7 +12,7 @@ A modern, high-performance personal portfolio engineered for **Ahmed ElGabbas** 
 
 ## ✨ Features
 
-- **Cinematic Visual Design**: Custom dual-theme design system combining obsidian dark mode and warm off-white light mode with signature gold accents (`#D4AF37` / `#B8960C`).
+- **Ember Design System**: Graphite, bone and one hot orange (`#FF5A1F`), poster-size condensed type and mono labels, in dark and light themes. Documented in [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
 - **Interactive Stack Browser**: Interactive skill explorer with live architecture spotlights, design pattern breakdowns, and category filtering.
 - **Career & Academic Timeline**: Chronological track with glowing milestones, coursework highlights, and future engineering frontiers.
 - **Curated Projects Showcase**: Category-filtered portfolio cards with hover glow effects, metrics, and direct GitHub links.
@@ -59,16 +59,15 @@ Whenever you need to update any information in the future, simply open and edit 
 my-wedsite/
 ├── public/
 │   ├── assets/            # Downloadable assets (e.g. CV / Resume PDF)
-│   ├── fonts/             # Local optimized typography (CascadiaCode)
 │   └── images/            # Static imagery & profile photography
 ├── src/
 │   ├── app/
-│   │   ├── globals.css    # Tailwind v4 theme variables (Dark & Light tokens)
+│   │   ├── globals.css    # Ember design tokens & component classes (Tailwind v4)
 │   │   ├── layout.tsx     # Root HTML shell, metadata, and font definitions
 │   │   └── page.tsx       # Main portfolio landing page
 │   ├── components/
 │   │   ├── sections/      # Independent section components
-│   │   │   ├── header.tsx       # Floating glass navigation & theme toggle
+│   │   │   ├── header.tsx       # Floating navigation bar & theme toggle
 │   │   │   ├── hero.tsx         # Split-screen typography & role rotator
 │   │   │   ├── about.tsx        # 3-panel narrative & stats strip
 │   │   │   ├── skills.tsx       # Tabbed tech stack & architecture spotlight

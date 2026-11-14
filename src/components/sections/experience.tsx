@@ -38,8 +38,6 @@ export default function Experience({
       id="experience"
       className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
     >
-      {/* Background glow */}
-      <div className="absolute top-1/2 left-0 w-80 h-80 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
 
       <SectionHeading
         index={heading.index}
@@ -71,7 +69,7 @@ export default function Experience({
                 className="relative group"
               >
                 {/* Timeline node dot */}
-                <span className="absolute -left-[31px] sm:-left-[39px] top-1.5 w-4 h-4 rounded-full bg-card border-2 border-primary group-hover:bg-primary group-hover:scale-125 transition-all duration-300 shadow-sm shadow-primary/40" />
+                <span className="absolute -left-[31px] sm:-left-[39px] top-1.5 w-4 h-4 rounded-full bg-card border-2 border-primary group-hover:bg-primary group-hover:scale-125 transition-all duration-300" />
 
                 <Card className="border-border/70 bg-card shadow-sm hover:border-primary/50 transition-all duration-300">
                   <CardContent className="p-5 sm:p-6 space-y-3">
@@ -144,7 +142,7 @@ export default function Experience({
                       >
                         {edu.period}
                       </Badge>
-                      <span className="text-xs font-mono text-emerald-500 font-medium">
+                      <span className="text-xs font-mono text-accent-ink font-medium">
                         {edu.gpa}
                       </span>
                     </div>

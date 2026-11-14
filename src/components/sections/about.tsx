@@ -12,8 +12,6 @@ import Image from "next/image";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { resolveQuickFactIcon } from "@/lib/content-icons";
 import type {
   AboutContent,
@@ -35,9 +33,6 @@ export default function About({ about, stats, site, heading }: AboutProps) {
       id="about"
       className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden"
     >
-      {/* Subtle background glow */}
-      <div className="absolute top-1/2 left-0 -translate-y-1/2 w-72 h-72 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-80 h-80 rounded-full bg-primary/4 blur-3xl pointer-events-none" />
 
       <SectionHeading
         index={heading.index}
@@ -55,7 +50,7 @@ export default function About({ about, stats, site, heading }: AboutProps) {
           transition={{ duration: 0.6 }}
           className="lg:col-span-7 space-y-6"
         >
-          <div className="relative p-6 sm:p-8 rounded-2xl bg-card border border-border/70 shadow-sm backdrop-blur-sm">
+          <div className="relative p-6 sm:p-8 rounded-2xl bg-card border border-border/70 ">
             <div className="flex items-center gap-3 mb-4">
               <span className="p-2 rounded-lg bg-primary/10 text-primary">
                 <Code2 size={20} />
@@ -92,22 +87,16 @@ export default function About({ about, stats, site, heading }: AboutProps) {
                   href={site.resumeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={cn(
-                    buttonVariants({ variant: "default" }),
-                    "rounded-full px-6 py-2.5 font-mono text-xs tracking-wider uppercase h-auto bg-primary text-primary-foreground hover:bg-primary/90 shadow-md shadow-primary/20"
-                  )}
+                  className="ag-btn ag-btn-primary"
                 >
-                  <Download size={14} className="mr-2" /> Download Resume
+                  <Download size={18} strokeWidth={1.5} /> Download CV
                 </a>
               ) : null}
               <a
                 href="#contact"
-                className={cn(
-                  buttonVariants({ variant: "outline" }),
-                  "rounded-full px-6 py-2.5 border-border font-mono text-xs tracking-wider uppercase h-auto text-muted-foreground hover:text-foreground hover:border-primary/40"
-                )}
+                className="ag-btn"
               >
-                <Mail size={14} className="mr-2" /> Contact Me
+                <Mail size={18} strokeWidth={1.5} /> Contact me
               </a>
             </div>
           </div>
@@ -151,8 +140,8 @@ export default function About({ about, stats, site, heading }: AboutProps) {
                 ) : null}
                 {site.statusSubtext ? (
                   <div className="flex items-center gap-2 mt-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="text-[11px] font-mono text-emerald-500 font-medium">
+                    <span className="ag-led" aria-hidden="true" />
+                    <span className="text-[11px] font-mono text-accent-ink font-medium">
                       {site.statusSubtext}
                     </span>
                   </div>

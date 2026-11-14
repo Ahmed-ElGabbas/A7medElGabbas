@@ -1,12 +1,20 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const cascadiaCode = localFont({
-  src: "../../public/fonts/CascadiaCode-600.woff2",
-  weight: "600",
-  style: "normal",
-  variable: "--font-sans",
+// Ember type: one grotesk for display and copy, mono for labels. The `wdth`
+// axis is what lets the display classes set the name at 75% width.
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-bricolage",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-jetbrains",
   display: "swap",
 });
 
@@ -61,7 +69,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cascadiaCode.variable} scroll-smooth dark`}
+      className={`${bricolage.variable} ${jetbrainsMono.variable} scroll-smooth dark`}
       suppressHydrationWarning
     >
       <head>
@@ -70,10 +78,9 @@ export default function RootLayout({
             __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='light'){document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');}else{document.documentElement.classList.add('dark');}}catch(e){document.documentElement.classList.add('dark');}})();`,
           }}
         />
-        <meta name="theme-color" content="#000000" />
+        <meta name="theme-color" content="#0c0c0d" />
       </head>
       <body className="antialiased overflow-x-hidden">
-        <div className="grid-overlay" aria-hidden="true" />
         {children}
       </body>
     </html>

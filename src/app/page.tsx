@@ -88,7 +88,7 @@ export default async function Home() {
     <>
       <Header navItems={nav} links={links} siteName={site.name} />
       <main className="min-h-screen">
-        <Hero site={site} links={links} stats={stats} />
+        <Hero site={site} links={links} stats={stats} tickerSkills={tickerSkills} />
         <About about={about} stats={stats} site={site} heading={headings.about} />
         <Skills
           categories={categories}

@@ -21,10 +21,8 @@ export default async function Image() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "60px 80px",
-          backgroundColor: "#05070a",
-          backgroundImage:
-            "radial-gradient(circle at 50% 10%, rgba(212, 175, 55, 0.18) 0%, rgba(5, 7, 10, 0) 65%), radial-gradient(circle at 90% 90%, rgba(212, 175, 55, 0.08) 0%, rgba(5, 7, 10, 0) 50%)",
-          color: "#ffffff",
+          backgroundColor: "#0c0c0d",
+          color: "#f3f1ec",
           fontFamily: "system-ui, -apple-system, sans-serif",
           position: "relative",
         }}
@@ -37,7 +35,7 @@ export default async function Image() {
             left: "24px",
             right: "24px",
             bottom: "24px",
-            border: "1px solid rgba(212, 175, 55, 0.25)",
+            border: "1px solid #2b2b2e",
             borderRadius: "20px",
             pointerEvents: "none",
           }}
@@ -60,8 +58,8 @@ export default async function Image() {
               gap: "10px",
               padding: "8px 18px",
               borderRadius: "999px",
-              backgroundColor: "rgba(16, 185, 129, 0.1)",
-              border: "1px solid rgba(16, 185, 129, 0.3)",
+              backgroundColor: "rgba(255, 90, 31, 0.1)",
+              border: "1px solid rgba(255, 90, 31, 0.3)",
             }}
           >
             <div
@@ -69,12 +67,12 @@ export default async function Image() {
                 width: "10px",
                 height: "10px",
                 borderRadius: "50%",
-                backgroundColor: "#10b981",
+                backgroundColor: "#ff5a1f",
               }}
             />
             <span
               style={{
-                color: "#10b981",
+                color: "#ff5a1f",
                 fontSize: "14px",
                 fontWeight: 600,
                 letterSpacing: "1.5px",
@@ -91,7 +89,7 @@ export default async function Image() {
               display: "flex",
               alignItems: "center",
               gap: "8px",
-              color: "#d4af37",
+              color: "#ff5a1f",
               fontSize: "15px",
               fontWeight: 600,
               letterSpacing: "1px",
@@ -125,13 +123,10 @@ export default async function Image() {
               lineHeight: 1,
             }}
           >
-            <span style={{ color: "#ffffff" }}>{personalInfo.firstName}</span>
+            <span style={{ color: "#f3f1ec" }}>{personalInfo.firstName}</span>
             <span
               style={{
-                color: "#d4af37",
-                backgroundImage: "linear-gradient(135deg, #f5d76e 0%, #d4af37 60%, #aa820a 100%)",
-                backgroundClip: "text",
-                WebkitBackgroundClip: "text",
+                color: "#ff5a1f",
               }}
             >
               {personalInfo.lastName}
@@ -212,7 +207,7 @@ export default async function Image() {
                   style={{
                     fontSize: "26px",
                     fontWeight: 800,
-                    color: "#d4af37",
+                    color: "#ff5a1f",
                     lineHeight: 1,
                   }}
                 >
@@ -240,8 +235,8 @@ export default async function Image() {
               gap: "10px",
               padding: "10px 22px",
               borderRadius: "999px",
-              backgroundColor: "rgba(212, 175, 55, 0.12)",
-              border: "1px solid rgba(212, 175, 55, 0.4)",
+              backgroundColor: "rgba(255, 90, 31, 0.12)",
+              border: "1px solid rgba(255, 90, 31, 0.4)",
             }}
           >
             <div
@@ -249,14 +244,14 @@ export default async function Image() {
                 width: "8px",
                 height: "8px",
                 borderRadius: "50%",
-                backgroundColor: "#d4af37",
+                backgroundColor: "#ff5a1f",
               }}
             />
             <span
               style={{
                 fontSize: "15px",
                 fontWeight: 700,
-                color: "#d4af37",
+                color: "#ff5a1f",
                 letterSpacing: "0.5px",
               }}
             >

@@ -23,6 +23,5 @@ export default function AdminRootLayout({
   children: React.ReactNode;
 }) {
   // Deliberately no public Header/Footer/nav — /admin is a separate app area.
-  // The root layout's grid-overlay background is inherited.
   return <>{children}</>;
 }

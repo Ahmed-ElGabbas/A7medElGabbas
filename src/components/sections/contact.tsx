@@ -22,7 +22,6 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 import type { ResolvedSectionMeta, SiteConfig, SocialLinks } from "@/lib/content";
 
 interface ContactProps {
@@ -82,9 +81,6 @@ export default function Contact({ site, links, heading }: ContactProps) {
       id="contact"
       className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
     >
-      {/* Background glow */}
-      <div className="absolute top-1/3 right-0 w-96 h-96 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full bg-primary/4 blur-3xl pointer-events-none" />
 
       <SectionHeading
         index={heading.index}
@@ -105,11 +101,8 @@ export default function Contact({ site, links, heading }: ContactProps) {
           {/* Availability Card */}
           <div className="p-5 rounded-2xl bg-card border border-border/70 shadow-sm space-y-3">
             <div className="flex items-center gap-2.5">
-              <span className="relative flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500" />
-              </span>
-              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-500">
+              <span className="ag-led" aria-hidden="true" />
+              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-accent-ink">
                 {site.status ?? "Available For Hire"}
               </span>
             </div>
@@ -149,7 +142,7 @@ export default function Contact({ site, links, heading }: ContactProps) {
                   aria-label="Copy email"
                 >
                   {copiedEmail ? (
-                    <Check size={14} className="text-emerald-500" />
+                    <Check size={14} className="text-accent-ink" />
                   ) : (
                     <Copy size={14} />
                   )}
@@ -343,19 +336,19 @@ export default function Contact({ site, links, heading }: ContactProps) {
                     <span>Average response time: &lt; 24 hours</span>
                   </div>
 
-                  <Button
+                  <button
                     type="submit"
                     disabled={formStatus === "submitting"}
-                    className="w-full sm:w-auto rounded-full px-8 py-2.5 font-mono text-xs tracking-wider uppercase bg-primary text-primary-foreground hover:bg-primary/90 shadow-md shadow-primary/20 cursor-pointer h-10"
+                    className="ag-btn ag-btn-primary w-full sm:w-auto"
                   >
                     {formStatus === "submitting" ? (
-                      <span>Sending...</span>
+                      "Sending…"
                     ) : (
-                      <span className="flex items-center gap-2">
-                        Send Message <Send size={13} />
-                      </span>
+                      <>
+                        Send message <Send size={18} strokeWidth={1.5} />
+                      </>
                     )}
-                  </Button>
+                  </button>
                 </div>
               </form>
             )}

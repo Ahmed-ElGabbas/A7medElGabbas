@@ -405,37 +405,7 @@ Only dependencies actually imported by `src` files are listed (root `package.jso
 
 ## 13. UI Design System
 
-### Colors
-- **Palette:** near-black canvas (`#080808` / `#020202` for the hero 3D scene) with a **monochrome white-alpha system** — borders `white/[0.06]`→`white/[0.25]`, text `neutral-300…700`, fills `white/[0.02]…[0.06]`.
-- **Accent:** a teal family (`--color-primary #1fbea2`, etc.) is **defined but unused** by live components; the only visible accent is emerald in the Contact/Experience "active" badges (`emerald-400/500`).
-- **Gradients:** `.gradient-text` (white→grey), `.gradient-line`, and inline radial "orb" glows.
-
-### Typography
-| Token | Font | Role |
-|---|---|---|
-| `--font-sans` | Space Grotesk | Body / default |
-| `--font-display` | Syne | Headings (`h1..h6` via base layer) & display numbers |
-| `--font-mono` | JetBrains Mono | Eyebrows, labels, node ids, ticker (`font-mono`) |
-| `--font-name` | Playfair Display | Defined for name styling (**assumption**: intended for a serif name treatment; not clearly used) |
-
-Heavy use of **uppercase micro-labels** with wide letter-spacing (`tracking-[0.15em]…[0.35em]`) and tiny sizes (`text-[8px]…[11px]`) for the "technical HUD" aesthetic.
-
-### Spacing & Layout
-- Containers: `.section-container` (max 1200px) and `.section-container-hero` (max 1440px), responsive horizontal padding (24 → 48 → 64px).
-- Vertical rhythm: `.section-padding` (120px desktop / 80px mobile); several sections use `py-32`/`py-16` directly.
-- Grids: 12-column `lg:grid-cols-12` splits (Experience, Projects, Recognitions, About) and responsive card grids (`sm:grid-cols-2 lg:grid-cols-3/4`).
-
-### Animations
-- **Framer Motion:** `whileInView` reveals with `viewport={{ once: true }}`, staggered children, `layoutId` shared-element indicators (nav underline, active tab dot), `AnimatePresence` for tab/menu transitions.
-- **GSAP (hero only):** entrance timeline + `ScrollTrigger` parallax.
-- **CSS keyframes:** `float`, `pulse-slow`, `badge-pulse`, `scroll-dot`, `grain` (some referenced via undefined helper classes — see issues).
-- **Micro-interactions:** magnetic button, shine-sweep hovers (class undefined), corner-bracket reveals, animated counters, scroll-scrubbed word reveal.
-
-### Responsive behaviour
-- Mobile-first Tailwind breakpoints (`sm/md/lg/xl`).
-- `Header` collapses desktop nav into a slide-in drawer under `lg`.
-- Font sizes use `clamp()` in the hero headline for fluid scaling.
-- `overflow-x-hidden` on `body` prevents horizontal scroll from oversized decorative text.
+The site follows the **Ember** design system. Its colours, type, components, motion rules and the files to edit for each are documented in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md); the tokens and component classes themselves live in `src/app/globals.css`.
 
 ---
 

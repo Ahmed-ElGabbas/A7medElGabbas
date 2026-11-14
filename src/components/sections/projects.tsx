@@ -15,7 +15,6 @@ import {
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type {
   Project,
@@ -57,8 +56,6 @@ export default function Projects({ projects, categories, links, heading }: Proje
       id="projects"
       className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
     >
-      {/* Background glow */}
-      <div className="absolute top-1/4 right-0 w-80 h-80 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
 
       <SectionHeading
         index={heading.index}
@@ -77,7 +74,7 @@ export default function Projects({ projects, categories, links, heading }: Proje
             className={cn(
               "px-4 py-2 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-200 border cursor-pointer select-none",
               effectiveFilter === cat
-                ? "bg-primary text-primary-foreground border-primary shadow-sm shadow-primary/30 font-semibold"
+                ? "bg-primary text-primary-foreground border-primary font-semibold"
                 : "bg-card border-border/70 text-muted-foreground hover:text-foreground hover:border-primary/40 hover:bg-card/80"
             )}
           >
@@ -121,8 +118,8 @@ export default function Projects({ projects, categories, links, heading }: Proje
                         </Badge>
 
                         {project.featured && (
-                          <span className="flex items-center gap-1 text-[11px] font-mono text-amber-500 font-medium">
-                            <Star size={12} className="fill-amber-500" /> Featured
+                          <span className="flex items-center gap-1 text-[11px] font-mono text-accent-ink font-medium">
+                            <Star size={12} className="fill-current" /> Featured
                           </span>
                         )}
                       </div>
@@ -160,18 +157,15 @@ export default function Projects({ projects, categories, links, heading }: Proje
                           href={links.github}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={cn(
-                            buttonVariants({ variant: "outline" }),
-                            "rounded-full px-4 py-1.5 text-xs font-mono border-border/70 hover:border-primary/50 hover:text-primary gap-1.5 h-auto inline-flex items-center"
-                          )}
+                          className="ag-btn ag-btn-sm"
                         >
-                          <Github size={13} /> View Code
+                          <Github size={16} strokeWidth={1.5} /> View code
                         </a>
                         <a
                           href="#contact"
                           className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
                         >
-                          Discuss project â†’
+                          Discuss project →
                         </a>
                       </div>
                     </div>
@@ -209,12 +203,9 @@ export default function Projects({ projects, categories, links, heading }: Proje
           href={links.github}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn(
-            buttonVariants({ variant: "default" }),
-            "rounded-full px-6 py-2.5 font-mono text-xs tracking-wider uppercase h-auto bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm shrink-0 inline-flex items-center gap-2"
-          )}
+          className="ag-btn ag-btn-primary shrink-0"
         >
-          <Github size={14} /> Visit GitHub Profile
+          <Github size={18} strokeWidth={1.5} /> Visit GitHub profile
         </a>
       </motion.div>
     </section>
