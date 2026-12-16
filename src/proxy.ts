@@ -5,15 +5,19 @@ const ACCESS_COOKIE = "portfolio_access_token";
 const REFRESH_COOKIE = "portfolio_refresh_token";
 
 /**
+ * This is Next.js 16's `proxy` file (the old `middleware`). It runs on the
+ * Node.js runtime, which Vercel Services requires: an Edge middleware fails
+ * the deployment there.
+ *
  * Auth wall for /admin/*. The access token lives only 1h, so when it is stale
  * we transparently exchange the 7-day refresh token for a new pair.
  *
- * Middleware is the only place that can both read the incoming httpOnly cookies
+ * The proxy is the only place that can both read the incoming httpOnly cookies
  * and write updated ones. Crucially, on a successful refresh we also rewrite
  * the *request* cookie header so the server component rendering this same
  * request sees the new access token instead of redirecting to the login page.
  */
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // The login page handles its own redirect once authenticated.

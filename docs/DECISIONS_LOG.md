@@ -496,10 +496,16 @@ Vercel's NestJS preset finds `src/main.ts`, compiles it and serves the app that
 Public requests arrive with their original path, so the `api` service has one
 rewrite of its own that drops the `/api` prefix before Nest sees it.
 
+Services refuses Edge functions, and Next's `middleware.ts` builds as one: the
+first combined deployment failed with "Edge Runtime is not supported in
+services". The file is now `src/proxy.ts`, Next 16's replacement, which runs on
+Node.js. The root `package.json` pins Node 24.x so the site and the API build
+and run on the same version.
+
 The site's server code reaches the API through `src/lib/api-origin.ts`: the
 private address Vercel injects as `API_INTERNAL_URL` when it is there, then
 `NEXT_PUBLIC_API_URL` for an API hosted elsewhere, then a local backend. The
-middleware cannot rely on the injected address, so it calls the site's own
+proxy cannot rely on the injected address, so it calls the site's own
 `/api` path, which leads to the API on Vercel (the route above) and locally
 (the proxy in `next.config.ts`) alike.
 
