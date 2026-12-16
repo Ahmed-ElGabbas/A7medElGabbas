@@ -10,6 +10,8 @@
  * These run on the server only (imported from the Server Component page), so
  * `cache: "no-store"` gives request-time reads without shipping a client fetch.
  */
+import { cache } from "react";
+import { safeTimeZone, slugify } from "@/lib/ui-text";
 import {
   personalInfo,
   socialLinks,
@@ -26,7 +28,6 @@ import {
   projects as staticProjectsRaw,
   certificates as staticCertificatesRaw,
   certificateStats,
-  issuingOrganizations,
   type Certificate,
 } from "@/data/portfolio";
 
@@ -177,6 +178,28 @@ export interface Project {
   technologies: string[];
   category: string;
   featured: boolean;
+  /** Optional on the DB row; the static fallback has none. */
+  imageUrl?: string | null;
+  githubUrl?: string | null;
+  demoUrl?: string | null;
+  /** The write-up and extra screenshots for the project's own page. */
+  body?: string | null;
+  gallery?: string[];
+}
+
+/**
+ * A project plus the URL segment of its page.
+ *
+ * ponytail: the slug is made from the title instead of being stored, so
+ * renaming a project changes its address and two projects with the same title
+ * share one (the first wins). Add a slug column if either ever matters.
+ */
+export interface ProjectWithSlug extends Project {
+  slug: string;
+}
+
+export function withSlugs(projects: Project[]): ProjectWithSlug[] {
+  return projects.map((project) => ({ ...project, slug: slugify(project.title) }));
 }
 
 /**
@@ -197,11 +220,6 @@ export interface CertificateStat {
   value: string;
   label: string;
   desc: string | null;
-}
-
-export interface IssuingOrganization {
-  id: string;
-  name: string;
 }
 
 /**
@@ -236,6 +254,12 @@ export interface SiteConfig {
   status: string | null;
   statusSubtext: string | null;
   roles: string[];
+  /** Theme a first-time visitor gets. */
+  defaultTheme: "light" | "dark";
+  /** IANA zone of the navbar clock; always one Intl accepts. */
+  timeZone: string;
+  /** The admin's label overrides; see src/lib/ui-text.ts. */
+  uiText: Record<string, string>;
 }
 
 export interface SocialLinks {
@@ -265,6 +289,9 @@ function toStaticSite(): SiteConfig {
     status: personalInfo.status,
     statusSubtext: personalInfo.statusSubtext,
     roles: personalInfo.roles,
+    defaultTheme: "light",
+    timeZone: "Africa/Cairo",
+    uiText: {},
   };
 }
 
@@ -330,10 +357,6 @@ const staticCertificateStats: CertificateStat[] = certificateStats.map((stat, in
   ...stat,
 }));
 
-const staticIssuingOrganizations: IssuingOrganization[] = issuingOrganizations.map(
-  (name, index) => ({ id: `static-issuer-${index}`, name }),
-);
-
 /** The six headings currently hardcoded in the section components. */
 const STATIC_SECTION_META: ResolvedSectionMeta[] = [
   {
@@ -393,21 +416,35 @@ const STATIC_SECTION_META: ResolvedSectionMeta[] = [
 
 /* ------------------------------- loaders -------------------------------- */
 
-export async function loadSite(): Promise<SiteConfig> {
-  // /site-config returns { config, links }; split here so each loader hands the
-  // section just the shape it expects.
-  const body = await fetchContent<{ config: SiteConfig | null; links: SocialLinks | null }>(
+/**
+ * /site-config returns { config, links }. It is read by the layout, the
+ * metadata, the page and the share image, so one request shares one fetch.
+ */
+const loadSiteConfig = cache(() =>
+  fetchContent<{ config: Partial<SiteConfig> | null; links: SocialLinks | null }>(
     "/site-config",
     { config: null, links: null },
-  );
-  return body.config ?? toStaticSite();
+  ),
+);
+
+export async function loadSite(): Promise<SiteConfig> {
+  const { config } = await loadSiteConfig();
+  const fallback = toStaticSite();
+  if (!config) return fallback;
+  // The three newest fields are defaulted here, so an API that has not been
+  // migrated yet (it will not send them) still renders.
+  return {
+    ...fallback,
+    ...config,
+    defaultTheme: config.defaultTheme === "dark" ? "dark" : "light",
+    timeZone: safeTimeZone(config.timeZone),
+    uiText: config.uiText ?? {},
+  };
 }
 
 export async function loadLinks(): Promise<SocialLinks> {
-  const body = await fetchContent<{ links: SocialLinks | null }>("/site-config", {
-    links: null,
-  });
-  return body.links ?? socialLinks;
+  const { links } = await loadSiteConfig();
+  return links ?? socialLinks;
 }
 
 export async function loadNav(): Promise<Array<{ label: string; href: string }>> {
@@ -484,11 +521,26 @@ export async function loadProjectCategories(): Promise<string[]> {
   return body.categories ?? [];
 }
 
+/**
+ * The API returns certificate rows with the DB column names (`previewImageUrl`,
+ * `fileUrl`), while the static data and the components use `previewImage` and
+ * `file`. Both spellings are accepted here so the page gets one shape. Without
+ * this, live certificates had no cover and no document to open.
+ */
+type ApiCertificate = CertificateItem & {
+  previewImageUrl?: string | null;
+  fileUrl?: string | null;
+};
+
 export async function loadCertificates(): Promise<CertificateItem[]> {
-  const body = await fetchContent<{ items?: CertificateItem[] }>("/certificates", {
+  const body = await fetchContent<{ items?: ApiCertificate[] }>("/certificates", {
     items: staticCertificates,
   });
-  return body.items ?? [];
+  return (body.items ?? []).map(({ previewImageUrl, fileUrl, ...cert }) => ({
+    ...cert,
+    previewImage: cert.previewImage ?? previewImageUrl ?? undefined,
+    file: cert.file ?? fileUrl ?? undefined,
+  }));
 }
 
 /** The four-metric plaque under the certificates grid. */
@@ -496,15 +548,6 @@ export async function loadCertificateStats(): Promise<CertificateStat[]> {
   const body = await fetchContent<{ items?: CertificateStat[] }>(
     "/certificates/stats",
     { items: staticCertificateStats },
-  );
-  return body.items ?? [];
-}
-
-/** The "Accredited Issuers" row under the plaque. */
-export async function loadIssuingOrganizations(): Promise<IssuingOrganization[]> {
-  const body = await fetchContent<{ items?: IssuingOrganization[] }>(
-    "/certificates/issuing-organizations",
-    { items: staticIssuingOrganizations },
   );
   return body.items ?? [];
 }

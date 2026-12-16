@@ -25,8 +25,8 @@ export default function CertificatePdfViewer({
       onLoadSuccess={(pdf: PDFDocumentProxy) => onDocumentLoad(pdf.numPages)}
       loading={
         <div className="flex min-h-48 items-center justify-center gap-3 text-muted-foreground">
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
-          <span className="font-mono text-xs">Loading PDF…</span>
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-foreground" />
+          <span className="eyebrow">Loading PDF…</span>
         </div>
       }
       error={
@@ -36,7 +36,7 @@ export default function CertificatePdfViewer({
             href={file}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-4"
           >
             <ExternalLink size={12} /> Open in new tab
           </a>
@@ -54,7 +54,7 @@ export default function CertificatePdfViewer({
         scale={zoom}
         renderTextLayer={false}
         renderAnnotationLayer={false}
-        className="shadow-lg shadow-black/50"
+        className="border border-border"
       />
     </Document>
   );

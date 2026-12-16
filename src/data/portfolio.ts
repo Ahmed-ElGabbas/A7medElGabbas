@@ -53,7 +53,7 @@ export const personalInfo = {
 export const socialLinks = {
   email: "ahmedelgabbas769@gmail.com",
   phone: "+201117024500",
-  github: "https://github.com/Elagbbas",
+  github: "https://github.com/Ahmed-ElGabbas",
   linkedin: "https://www.linkedin.com/in/ahmed-elgabbas-33a186344",
   twitter: "https://x.com/A7med_ElGabbas",
   facebook: "https://www.facebook.com/share/17dLWSBhAa/",
@@ -248,7 +248,7 @@ export const skillSpotlights: Record<
 
 export const philosophyQuote = {
   quote:
-    "Software architecture is not merely about choosing frameworks; it is about managing complexity, enforcing separation of concerns, and crafting code that remains maintainable as scale evolves.",
+    "Software architecture is not merely about choosing frameworks; it is about ==managing complexity==, enforcing separation of concerns, and crafting code that ==remains maintainable== as scale evolves.",
   author: "Ahmed ElGabbas",
 };
 
@@ -330,6 +330,18 @@ export const futureGoals = {
 /* -------------------------------------------------------------------------- */
 /* 8. FEATURED PROJECTS                                                       */
 /* -------------------------------------------------------------------------- */
+/**
+ * `imageUrl` and `gallery` are concept mockups drawn for this site (each one is
+ * labelled "MOCKUP" in its corner), not screenshots of the shipped products.
+ * Swap in real screenshots from the admin's Projects page when you have them.
+ * `body` is the write-up on the project's own page: blank lines split
+ * paragraphs, "## " starts a heading and ==words== take the marker.
+ */
+const mockups = (slug: string) => ({
+  imageUrl: `/assets/projects/${slug}-cover.svg`,
+  gallery: [`/assets/projects/${slug}-1.svg`, `/assets/projects/${slug}-2.svg`],
+});
+
 export const projects = [
   {
     title: "E-Commerce Mobile App",
@@ -338,6 +350,15 @@ export const projects = [
     technologies: ["Flutter", "Dart", "Firebase", "REST API", "BLoC"],
     category: "Mobile",
     featured: true,
+    ...mockups("e-commerce-mobile-app"),
+    body: `## The problem
+A shop on a phone has to feel instant on both Android and iOS, and it has to stay correct: the cart, the price and the order status can never disagree with each other.
+
+## What I built
+One Flutter codebase that covers the whole purchase, from browsing the catalogue to a ==cart, a secure checkout and live order tracking==. Products can be searched and filtered, the cart keeps its contents between visits, and once an order is placed its status updates on screen as it moves from placed to delivered.
+
+## How it is put together
+State is handled with BLoC, so every screen is a plain function of events and states and the business rules live outside the widgets. Firebase supplies authentication and the real-time order updates, and the catalogue and checkout talk to a REST API. Keeping those three concerns apart is what makes each of them testable on its own.`,
   },
   {
     title: "Task Management Platform",
@@ -346,6 +367,15 @@ export const projects = [
     technologies: ["React", "Node.js", "MongoDB", "Socket.io", "Tailwind CSS"],
     category: "Full-Stack",
     featured: true,
+    ...mockups("task-management-platform"),
+    body: `## The problem
+A team board is only useful if everyone is looking at the same board. The moment one person has to refresh to see what a teammate changed, people stop trusting it.
+
+## What I built
+A web app where each team gets its own workspace and plans its work on Kanban boards. Cards move between columns by drag and drop, and ==every change reaches everyone else's screen as it happens==, with no reload.
+
+## How it is put together
+The interface is React with Tailwind CSS. A Node.js API stores workspaces, boards and tasks in MongoDB, whose document model suits boards that differ from team to team. Socket.io carries the live updates: a change is saved through the API and then broadcast to the other members of that workspace.`,
   },
   {
     title: "Restaurant POS System",
@@ -354,6 +384,15 @@ export const projects = [
     technologies: ["ASP.NET Core", "C#", "SQL Server", "Bootstrap"],
     category: "Backend",
     featured: true,
+    ...mockups("restaurant-pos-system"),
+    body: `## The problem
+During service a restaurant needs three things from one system: take orders quickly, know what is left in the kitchen, and see how the day is going. Separate tools for each mean numbers that never agree.
+
+## What I built
+A point-of-sale system that handles ==orders, inventory and reporting in one place==. Staff build an order from the menu and settle it, stock levels follow what is sold, and a dashboard summarises the day's sales.
+
+## How it is put together
+The system is an ASP.NET Core application written in C#, with SQL Server underneath. A relational database is the right fit here: orders, order lines, menu items and stock are tightly linked, and the totals have to add up. The screens are server-rendered with Bootstrap, so they work on whatever tablet or till the restaurant already owns.`,
   },
   {
     title: "Portfolio Website",
@@ -362,6 +401,15 @@ export const projects = [
     technologies: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
     category: "Frontend",
     featured: false,
+    ...mockups("portfolio-website"),
+    body: `## The problem
+A portfolio is read in a minute, often on a phone, by someone deciding whether to keep reading. It has to load fast, say who I am at once, and still feel made by hand.
+
+## What I built
+A single, fast page that presents my work, skills and experience, with ==motion that guides the eye instead of decorating==. The layout adapts from a wide desktop down to a phone without losing its character.
+
+## How it is put together
+The site is built with Next.js and TypeScript and rendered on the server, so the content is there before any script runs. Tailwind CSS keeps the styling consistent through a small set of design tokens, and Framer Motion drives the entrances and transitions, all of which are switched off for visitors who ask for reduced motion.`,
   },
   {
     title: "Chat Application",
@@ -370,6 +418,15 @@ export const projects = [
     technologies: ["Flutter", "Firebase", "Dart", "Cloud Functions"],
     category: "Mobile",
     featured: false,
+    ...mockups("chat-application"),
+    body: `## The problem
+People expect a chat app to be immediate and private at the same time: a message should arrive the moment it is sent, and nobody but the people in the conversation should be able to read it.
+
+## What I built
+A Flutter messaging app with one-to-one and group conversations, photo and media sharing, and ==end-to-end encryption==. Push notifications bring a new message to the lock screen even when the app is closed.
+
+## How it is put together
+Firebase provides the real-time message stream and the accounts. Messages are encrypted on the device before they are sent, so the server only ever stores ciphertext. Cloud Functions react to new messages and send the push notifications through Firebase Cloud Messaging.`,
   },
   {
     title: "Blog API",
@@ -378,6 +435,15 @@ export const projects = [
     technologies: ["Django", "Python", "PostgreSQL", "Docker"],
     category: "Backend",
     featured: false,
+    ...mockups("blog-api"),
+    body: `## The problem
+A blog's content should be usable by any client, whether that is a website, a mobile app or a script, without each of them needing to know how it is stored.
+
+## What I built
+A REST API for posts and comments with ==JWT authentication, full create, read, update and delete, and paginated lists==. Every endpoint is documented with Swagger, so the API can be explored and tried from the browser.
+
+## How it is put together
+The API is written with Django REST Framework on PostgreSQL. Authentication issues a short-lived access token and a refresh token, list endpoints return a page at a time with links to the next and previous page, and the whole service runs in Docker so it starts the same way on any machine.`,
   },
 ];
 
@@ -480,20 +546,14 @@ export const certificates: Certificate[] = [
 ];
 
 export const certificateStats = [
-  { value: "6+", label: "Verified Credentials", desc: "Global & Industry Standards" },
+  { value: "5", label: "Verified Credentials", desc: "Global & Industry Standards" },
   { value: "500+", label: "Learning Hours", desc: "Rigorous Hands-on Practice" },
   { value: "4", label: "Specialized Domains", desc: "Mobile, Web, Backend & AI" },
   { value: "100%", label: "Verified Status", desc: "Active & Credentialed" },
 ];
 
-export const issuingOrganizations = [
-  "Meta",
-  "HackerRank",
-  "Microsoft Learn",
-  "DeepLearning.AI",
-  "ICPC Foundation",
-  "Academind / Udemy",
-];
+// Read off the certificates, so this can never list an issuer that has none.
+export const issuingOrganizations = [...new Set(certificates.map((c) => c.issuer))];
 
 // Backwards compatibility aliases if needed during transition
 export const recognitions = certificates.map((c) => ({

@@ -15,7 +15,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import Image from "next/image";
-import { cn } from "@/lib/utils";
+import { cn, safeUrl } from "@/lib/utils";
 import type { Certificate } from "@/data/portfolio";
 
 const CertificatePdfViewer = dynamic(
@@ -24,8 +24,8 @@ const CertificatePdfViewer = dynamic(
     ssr: false,
     loading: () => (
       <div className="flex min-h-48 items-center justify-center gap-3 text-muted-foreground">
-        <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
-        <span className="font-mono text-xs">Loading PDF…</span>
+        <span className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-foreground" />
+        <span className="eyebrow">Loading PDF…</span>
       </div>
     ),
   }
@@ -45,7 +45,7 @@ function getFileKind(file: string): "pdf" | "image" {
   return /\.pdf$/i.test(file) ? "pdf" : "image";
 }
 
-function GlassControlButton({
+function ControlButton({
   className,
   label,
   ...props
@@ -55,7 +55,7 @@ function GlassControlButton({
       type="button"
       aria-label={label}
       className={cn(
-        "inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg border border-(--color-border) bg-(--color-glass-fill-strong) text-muted-foreground transition-colors duration-150 hover:text-foreground hover:border-primary/40 disabled:pointer-events-none disabled:opacity-40",
+        "inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-35",
         className
       )}
       {...props}
@@ -66,7 +66,7 @@ function GlassControlButton({
 export default function CertificateModal({ certificate, onClose }: CertificateModalProps) {
   const file = certificate.file;
   const kind = file ? getFileKind(file) : "image";
-  const fileUrl = file ? encodeURI(file) : "";
+  const fileUrl = file ? safeUrl(file) : "";
 
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<Element | null>(null);
@@ -137,6 +137,8 @@ export default function CertificateModal({ certificate, onClose }: CertificateMo
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
       onKeyDown={handleKeyDown}
+      // The page behind must not glide while the pointer is over the dialog.
+      data-lenis-prevent
       className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-6"
     >
       <motion.div
@@ -152,31 +154,23 @@ export default function CertificateModal({ certificate, onClose }: CertificateMo
         initial={{ opacity: 0, scale: 0.94, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 12 }}
-        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-        className="relative flex w-full max-w-3xl md:max-w-4xl max-h-[92vh] flex-col overflow-hidden rounded-2xl border border-border bg-popover shadow-2xl shadow-black/50"
+        transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
+        className="relative flex w-full max-w-3xl md:max-w-4xl max-h-[92vh] flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl shadow-black/40"
       >
         {/* Title bar */}
-        <div className="relative flex items-center justify-between gap-3 border-b border-(--color-border) bg-(--color-glass-fill-strong) px-4 py-3">
-          <div className="flex items-center gap-2" aria-hidden="true">
-            <span className="h-3 w-3 rounded-full bg-[#FF5F57]" />
-            <span className="h-3 w-3 rounded-full bg-[#FEBC2E]" />
-            <span className="h-3 w-3 rounded-full bg-[#28C840]" />
-          </div>
-          <h3
-            id="cert-modal-title"
-            className="truncate px-2 font-display text-xs font-semibold text-foreground sm:text-sm md:absolute md:left-1/2 md:max-w-[55%] md:-translate-x-1/2 md:text-center"
-          >
+        <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3">
+          <h3 id="cert-modal-title" className="min-w-0 truncate text-base font-semibold tracking-[-0.02em]">
             {certificate.title}
           </h3>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1">
             {fileUrl && (
               <a
                 href={fileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-2.5 text-[11px] font-medium text-primary transition-colors duration-150 hover:bg-primary hover:text-primary-foreground sm:px-3"
+                className="link-draw mr-2 inline-flex items-center gap-1.5 py-2 text-sm font-medium"
               >
-                <ExternalLink size={13} />
+                <ExternalLink size={15} strokeWidth={1.75} />
                 <span className="hidden sm:inline">Open in new tab</span>
               </a>
             )}
@@ -185,72 +179,72 @@ export default function CertificateModal({ certificate, onClose }: CertificateMo
               data-autofocus
               onClick={onClose}
               aria-label="Close certificate preview"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-(--color-border) text-muted-foreground transition-colors duration-150 hover:border-destructive/50 hover:text-destructive"
+              className="inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground"
             >
-              <X size={15} />
+              <X size={18} strokeWidth={1.75} />
             </button>
           </div>
         </div>
 
         {/* Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--color-border) bg-(--color-glass-fill) px-3 py-2 sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-1 sm:px-4">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary/10 px-2 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-primary">
-              {isPdf ? <FileText size={11} /> : <ImageIcon size={11} />}
+            <span className="eyebrow inline-flex items-center gap-1.5 px-2 text-foreground">
+              {isPdf ? <FileText size={13} /> : <ImageIcon size={13} />}
               {isPdf ? "PDF" : "Image"}
             </span>
             {isPdf && (
-              <div className="flex items-center gap-1.5">
-                <GlassControlButton
+              <div className="flex items-center gap-0.5">
+                <ControlButton
                   label="Previous page"
                   disabled={!hasMultiplePages || pageNumber <= 1}
                   onClick={() => goToPage(pageNumber - 1)}
                 >
-                  <ChevronLeft size={14} />
-                </GlassControlButton>
-                <span className="min-w-16 text-center font-mono text-[11px] text-muted-foreground">
+                  <ChevronLeft size={18} strokeWidth={1.75} />
+                </ControlButton>
+                <span className="min-w-16 text-center font-mono text-xs text-muted-foreground">
                   {numPages > 0 ? `${pageNumber} / ${numPages}` : "…"}
                 </span>
-                <GlassControlButton
+                <ControlButton
                   label="Next page"
                   disabled={!hasMultiplePages || pageNumber >= numPages}
                   onClick={() => goToPage(pageNumber + 1)}
                 >
-                  <ChevronRight size={14} />
-                </GlassControlButton>
+                  <ChevronRight size={18} strokeWidth={1.75} />
+                </ControlButton>
               </div>
             )}
           </div>
-          <div className="flex items-center gap-2">
-            <GlassControlButton
+          <div className="flex items-center gap-0.5">
+            <ControlButton
               label="Zoom out"
               disabled={zoom <= ZOOM_MIN}
               onClick={() => setZoom((z) => Math.max(ZOOM_MIN, +(z - ZOOM_STEP).toFixed(2)))}
             >
-              <ZoomOut size={14} />
-            </GlassControlButton>
-            <span className="min-w-11 text-center font-mono text-[11px] text-muted-foreground">
+              <ZoomOut size={18} strokeWidth={1.75} />
+            </ControlButton>
+            <span className="min-w-11 text-center font-mono text-xs text-muted-foreground">
               {Math.round(zoom * 100)}%
             </span>
-            <GlassControlButton
+            <ControlButton
               label="Zoom in"
               disabled={zoom >= ZOOM_MAX}
               onClick={() => setZoom((z) => Math.min(ZOOM_MAX, +(z + ZOOM_STEP).toFixed(2)))}
             >
-              <ZoomIn size={14} />
-            </GlassControlButton>
-            <GlassControlButton
+              <ZoomIn size={18} strokeWidth={1.75} />
+            </ControlButton>
+            <ControlButton
               label="Reset zoom"
               disabled={zoom === ZOOM_DEFAULT}
               onClick={() => setZoom(ZOOM_DEFAULT)}
             >
-              <RotateCcw size={13} />
-            </GlassControlButton>
+              <RotateCcw size={16} strokeWidth={1.75} />
+            </ControlButton>
           </div>
         </div>
 
         {/* Viewer */}
-        <div className="flex-1 overflow-auto bg-background/40 p-4 sm:p-6">
+        <div className="flex-1 overflow-auto bg-wash p-4 sm:p-6">
           {!file ? (
             <div className="flex min-h-48 flex-col items-center justify-center gap-2 text-center text-muted-foreground">
               <p className="text-sm">This certificate has no document attached yet.</p>
@@ -274,7 +268,7 @@ export default function CertificateModal({ certificate, onClose }: CertificateMo
                 height={1600}
                 unoptimized
                 style={{ zoom }}
-                className="h-auto w-auto max-w-full rounded-md object-contain shadow-lg shadow-black/50"
+                className="h-auto w-auto max-w-full object-contain"
               />
             </div>
           )}

@@ -1,15 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Sun, Moon, Github, Linkedin, Mail, ArrowUp, ArrowUpRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import { ArrowRight, Github, Linkedin, Mail, Menu, X } from "lucide-react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useScrollspy } from "@/hooks/use-scrollspy";
-import { useScrollProgress } from "@/hooks/use-scroll-progress";
-import { Button } from "@/components/ui/button";
+import { BackToTop } from "@/components/ui/back-to-top";
+import { CommandPalette, type PaletteProject } from "@/components/ui/command-palette";
+import { scrollToTarget } from "@/components/ui/smooth-scroll";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { EASE } from "@/components/ui/motion";
+import { cn } from "@/lib/utils";
 import type { SocialLinks } from "@/lib/content";
-
-type Theme = "dark" | "light";
+import type { UiText } from "@/lib/ui-text";
 
 export interface NavLink {
   label: string;
@@ -20,301 +24,284 @@ interface HeaderProps {
   navItems: NavLink[];
   links: SocialLinks;
   siteName: string;
+  /** IANA zone for the clock, already checked by loadSite. */
+  timeZone: string;
+  text: UiText;
+  projects: PaletteProject[];
+  resumeUrl: string | null;
+  /** False on pages other than the home page: links then lead back to it. */
+  home?: boolean;
 }
 
-const THEME_KEY = "theme";
-const DEFAULT_THEME: Theme = "dark";
-
-function getStoredTheme(): Theme {
-  if (typeof window === "undefined") return DEFAULT_THEME;
-  try {
-    const stored = window.localStorage.getItem(THEME_KEY);
-    return stored === "light" || stored === "dark" ? stored : DEFAULT_THEME;
-  } catch {
-    return DEFAULT_THEME;
-  }
-}
-
-function subscribeTheme(callback: () => void) {
-  window.addEventListener("storage", callback);
-  return () => window.removeEventListener("storage", callback);
-}
-
-export default function Header({ navItems, links, siteName }: HeaderProps) {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const toggleRef = useRef<HTMLButtonElement>(null);
-  const theme = useSyncExternalStore(subscribeTheme, getStoredTheme, () => DEFAULT_THEME);
-
-  const sectionIds = navItems.map((item) => item.href.replace("#", ""));
-  const activeId = useScrollspy(sectionIds, 150);
-  const scrollProgress = useScrollProgress();
-
+/** Local time in the site's zone. Rendered after mount, so it never mismatches the server HTML. */
+function useLocalTime(timeZone: string) {
+  const [time, setTime] = useState("");
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 40);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  useEffect(() => {
-    if (isMobileOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => { document.body.style.overflow = ""; };
-  }, [isMobileOpen]);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle("dark", theme === "dark");
-    root.classList.toggle("light", theme === "light");
-  }, [theme]);
-
-  const toggleTheme = () => {
-    const next: Theme = theme === "dark" ? "light" : "dark";
-    try { window.localStorage.setItem(THEME_KEY, next); } catch { /* noop */ }
-    const root = document.documentElement;
-    root.classList.toggle("dark", next === "dark");
-    root.classList.toggle("light", next === "light");
-    window.dispatchEvent(new Event("storage"));
-  };
-
-  useEffect(() => {
-    if (!isMobileOpen) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setIsMobileOpen(false);
-        toggleRef.current?.focus();
+    const read = () => {
+      try {
+        setTime(
+          new Date().toLocaleTimeString("en-GB", {
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone,
+          }),
+        );
+      } catch {
+        setTime("");
       }
     };
-    document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
-  }, [isMobileOpen]);
+    read();
+    const id = window.setInterval(read, 30_000);
+    return () => window.clearInterval(id);
+  }, [timeZone]);
+  return time;
+}
 
-  const scrollToSection = (href: string) => {
-    setIsMobileOpen(false);
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+export default function Header({
+  navItems,
+  links,
+  siteName,
+  timeZone,
+  text,
+  projects,
+  resumeUrl,
+  home = true,
+}: HeaderProps) {
+  const router = useRouter();
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  const ids = navItems.map((item) => item.href.replace("#", ""));
+  const spied = useScrollspy(ids, 160);
+  // Away from the home page there is nothing to spy on; the only other pages
+  // are project pages, so that link stays marked.
+  const activeId = home ? spied : "projects";
+  const time = useLocalTime(timeZone);
+  // The clock is labelled with the city of its own zone ("Africa/Cairo" → "Cairo").
+  const city = timeZone.split("/").pop()?.replace(/_/g, " ");
+
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.4 });
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // The open menu covers the page: lock the scroll behind it and let Escape close it.
+  useEffect(() => {
+    if (!open) return;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const go = (href: string) => {
+    setOpen(false);
+    if (home) scrollToTarget(href);
+    else router.push(`/${href}`);
   };
+
+  const socials = [
+    { icon: Github, href: links.github, label: "GitHub" },
+    { icon: Linkedin, href: links.linkedin, label: "LinkedIn" },
+    { icon: Mail, href: links.email ? `mailto:${links.email}` : "", label: "Email" },
+  ].filter((s) => Boolean(s.href));
 
   return (
     <>
-      {/* Scroll progress bar */}
-      <div className="fixed top-0 left-0 right-0 h-[2px] z-[110] bg-transparent">
-        <div
-          className="h-full bg-primary transition-[width] duration-150 ease-out"
-          style={{ width: `${scrollProgress}%` }}
-        />
-      </div>
+      {/* How far down the page you are, drawn with the marker */}
+      <motion.div
+        aria-hidden="true"
+        className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-marker"
+        style={{ scaleX: progress }}
+      />
 
-      {/* Section dot rail — desktop only */}
-      <div className="hidden xl:flex fixed right-7 top-1/2 -translate-y-1/2 z-50 flex-col gap-3.5">
-        {navItems.map((item) => {
-          const id = item.href.replace("#", "");
-          const isActive = activeId === id;
-          return (
-            <button
-              key={item.href}
-              type="button"
-              onClick={() => scrollToSection(item.href)}
-              aria-label={`Go to ${item.label}`}
-              className={`group relative w-2 h-2 rounded-full transition-colors duration-300 ${
-                isActive ? "bg-primary" : "bg-input hover:bg-foreground"
-              }`}
-            >
-              <span className="eyebrow pointer-events-none absolute right-[18px] top-1/2 -translate-y-1/2 whitespace-nowrap text-muted-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                {item.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <header className="fixed top-0 left-0 right-0 z-50 flex justify-center px-4 md:px-8">
+      <motion.header
+        initial={{ y: -24, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.7, ease: EASE }}
+        className={cn(
+          "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-300",
+          scrolled || open ? "border-border bg-background" : "border-transparent bg-transparent",
+        )}
+      >
         <div
-          className={`w-full max-w-7xl mx-auto flex items-center justify-between gap-4 py-3 px-4 md:px-6 mt-2 rounded-full border transition-colors duration-300 ${
-            isScrolled ? "bg-card border-border" : "bg-transparent border-transparent"
-          }`}
+          className={cn(
+            "wrap flex items-center justify-between gap-4 transition-[height] duration-300",
+            scrolled ? "h-14" : "h-[4.5rem]",
+          )}
         >
-          {/* Logo */}
           <a
-            href="#home"
-            onClick={(e) => { e.preventDefault(); scrollToSection("#home"); }}
-            className="flex items-center gap-3 group"
+            href={home ? "#home" : "/"}
+            onClick={(event) => {
+              event.preventDefault();
+              go("#home");
+            }}
+            className="group -ml-2 flex items-center gap-1"
           >
             <Image
               src="/images/logo.png"
               alt=""
-              width={36}
-              height={36}
-              className="h-9 w-9 object-contain invert dark:invert-0"
+              width={44}
+              height={44}
+              className="size-11 object-cover invert transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:-rotate-6 dark:invert-0"
             />
-            <span className="text-[0.9375rem] font-semibold leading-none text-foreground">
-              {siteName}
-            </span>
+            <span className="text-base font-semibold tracking-tight">{siteName}</span>
           </a>
 
-          {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-1">
+          {/* Desktop nav: the marker slides to the section you are reading */}
+          <nav aria-label="Sections" className="hidden items-center lg:flex">
             {navItems.map((item) => {
-              const isActive = activeId === item.href.replace("#", "");
+              const active = activeId === item.href.replace("#", "");
               return (
                 <a
                   key={item.href}
-                  href={item.href}
-                  onClick={(e) => { e.preventDefault(); scrollToSection(item.href); }}
-                  className={`eyebrow relative px-3 py-2 transition-colors duration-200 ${
-                    isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {isActive && (
-                    <motion.div
-                      layoutId="nav-active-pill"
-                      className="absolute inset-x-3 bottom-0.5 h-px bg-primary"
-                      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                    />
+                  href={home ? item.href : `/${item.href}`}
+                  aria-current={active ? "true" : undefined}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    go(item.href);
+                  }}
+                  className={cn(
+                    "relative px-3 py-2.5 text-[0.9375rem] font-medium transition-colors duration-200",
+                    active ? "text-marker-foreground" : "text-muted-foreground hover:text-foreground",
                   )}
-                  <span className="relative z-10">{item.label}</span>
+                >
+                  {active ? (
+                    <motion.span
+                      layoutId="nav-marker"
+                      className="absolute inset-x-1 inset-y-1.5 rounded-sm bg-marker"
+                      transition={{ duration: 0.45, ease: EASE }}
+                    />
+                  ) : null}
+                  <span className="relative">{item.label}</span>
                 </a>
               );
             })}
           </nav>
 
-          {/* Right side controls */}
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={toggleTheme}
-              aria-label={
-                theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
-              }
-              className="rounded-full w-9 h-9"
+          <div className="flex items-center gap-1.5">
+            {time ? (
+              <span className="eyebrow mr-2 hidden xl:inline">
+                {city ? `${city} ` : ""}
+                {time}
+              </span>
+            ) : null}
+
+            <CommandPalette
+              sections={navItems}
+              projects={projects}
+              links={links}
+              resumeUrl={resumeUrl}
+              onSection={go}
+            />
+
+            <ThemeToggle />
+
+            <a
+              href={home ? "#contact" : "/#contact"}
+              onClick={(event) => {
+                event.preventDefault();
+                go("#contact");
+              }}
+              className="btn btn-primary btn-talk ml-1.5 hidden sm:inline-flex"
             >
-              <AnimatePresence mode="wait" initial={false}>
-                {theme === "dark" ? (
-                  <motion.span key="sun" initial={{ opacity: 0, rotate: -90 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: 90 }} transition={{ duration: 0.2 }}>
-                    <Sun size={15} />
-                  </motion.span>
-                ) : (
-                  <motion.span key="moon" initial={{ opacity: 0, rotate: 90 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: -90 }} transition={{ duration: 0.2 }}>
-                    <Moon size={15} />
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </Button>
+              {text["nav.cta"]}
+              <span className="disc" aria-hidden>
+                <ArrowRight size={14} strokeWidth={2} />
+                <ArrowRight size={14} strokeWidth={2} />
+              </span>
+            </a>
 
             <button
+              ref={menuButton}
               type="button"
-              onClick={() => scrollToSection("#contact")}
-              className="ag-btn ag-btn-sm eyebrow hidden md:inline-flex"
+              onClick={() => setOpen((value) => !value)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              className="flex size-11 items-center justify-center rounded-full transition-colors duration-200 hover:bg-accent lg:hidden"
             >
-              Let&apos;s talk <ArrowUpRight size={16} strokeWidth={1.5} className="ag-go" />
+              {open ? <X size={20} strokeWidth={1.75} /> : <Menu size={20} strokeWidth={1.75} />}
             </button>
-
-            <Button
-              ref={toggleRef}
-              variant="outline"
-              size="icon"
-              onClick={() => setIsMobileOpen(!isMobileOpen)}
-              className="lg:hidden rounded-full w-9 h-9"
-              aria-label="Toggle menu"
-              aria-expanded={isMobileOpen}
-            >
-              {isMobileOpen ? <X size={17} /> : <Menu size={17} />}
-            </Button>
           </div>
         </div>
-      </header>
+      </motion.header>
 
-      {/* Mobile fullscreen menu */}
+      {/* Mobile menu: wipes down from under the bar, links rise in one by one */}
       <AnimatePresence>
-        {isMobileOpen && (
-          <motion.nav
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-[100] bg-background lg:hidden flex flex-col justify-center px-10 gap-5"
+        {open ? (
+          <motion.div
+            id="mobile-menu"
+            initial={{ clipPath: "inset(0 0 100% 0)" }}
+            animate={{ clipPath: "inset(0 0 0% 0)" }}
+            exit={{ clipPath: "inset(0 0 100% 0)" }}
+            transition={{ duration: 0.5, ease: EASE }}
+            data-lenis-prevent
+            className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-background pt-24 lg:hidden"
           >
-            {navItems.map((item, i) => {
-              const isActive = activeId === item.href.replace("#", "");
-              return (
-                <motion.a
-                  key={item.href}
-                  href={item.href}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.05 + 0.1 }}
-                  onClick={(e) => { e.preventDefault(); scrollToSection(item.href); }}
-                  className={`display-md transition-colors duration-200 ${
-                    isActive ? "text-accent-ink" : "text-foreground hover:text-accent-ink"
-                  }`}
-                >
-                  {item.label}
-                </motion.a>
-              );
-            })}
-            <div className="absolute bottom-8 left-10 right-10 flex items-center justify-between">
-              {/* Sourced from socialLinks rather than hardcoded: these three
-                  URLs were previously literals that silently went stale when the
-                  admin changed a profile link. */}
-              <div className="flex items-center gap-3">
-                {[
-                  { icon: Github, href: links.github, label: "GitHub" },
-                  { icon: Linkedin, href: links.linkedin, label: "LinkedIn" },
-                  { icon: Mail, href: `mailto:${links.email}`, label: "Email" },
-                ]
-                  .filter((s) => Boolean(s.href))
-                  .map(({ icon: Icon, href, label }) => (
-                    <a
-                      key={label}
-                      href={href}
-                      target={href.startsWith("mailto") ? undefined : "_blank"}
-                      rel={href.startsWith("mailto") ? undefined : "noopener noreferrer"}
-                      aria-label={label}
-                      className="text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      <Icon size={18} />
-                    </a>
-                  ))}
+            <nav aria-label="Sections" className="wrap flex flex-1 flex-col">
+              {navItems.map((item, i) => {
+                const active = activeId === item.href.replace("#", "");
+                return (
+                  <motion.a
+                    key={item.href}
+                    href={home ? item.href : `/${item.href}`}
+                    initial={{ opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, ease: EASE, delay: 0.12 + i * 0.05 }}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      go(item.href);
+                    }}
+                    className="flex items-baseline gap-4 border-b border-border py-4"
+                  >
+                    <span className="eyebrow w-6">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="text-4xl font-semibold tracking-[-0.045em]">
+                      <span className={active ? "mark" : undefined}>{item.label}</span>
+                    </span>
+                  </motion.a>
+                );
+              })}
+            </nav>
+
+            <div className="wrap flex items-center justify-between gap-4 py-6">
+              <div className="flex items-center gap-1">
+                {socials.map(({ icon: Icon, href, label }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target={href.startsWith("mailto") ? undefined : "_blank"}
+                    rel={href.startsWith("mailto") ? undefined : "noopener noreferrer"}
+                    aria-label={label}
+                    className="flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  >
+                    <Icon size={20} strokeWidth={1.5} />
+                  </a>
+                ))}
               </div>
-              <button type="button" onClick={() => scrollToSection("#contact")} className="ag-btn ag-btn-sm eyebrow">Let&apos;s talk <ArrowUpRight size={16} strokeWidth={1.5} className="ag-go" /></button>
+              <button type="button" onClick={() => go("#contact")} className="btn btn-primary btn-sm">
+                {text["nav.cta"]} <ArrowRight size={16} strokeWidth={1.75} className="go" />
+              </button>
             </div>
-          </motion.nav>
-        )}
+          </motion.div>
+        ) : null}
       </AnimatePresence>
 
-      {/* Back to top */}
-      <BackToTop />
+      <BackToTop variant="float" />
     </>
-  );
-}
-
-function BackToTop() {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const handleScroll = () => setVisible(window.scrollY > 400);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  return (
-    <AnimatePresence>
-      {visible && (
-        <motion.button
-          type="button"
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.8 }}
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          aria-label="Back to top"
-          className="fixed bottom-8 right-8 z-50 w-12 h-12 rounded-full flex items-center justify-center bg-card border border-input text-foreground hover:bg-inverse hover:border-inverse hover:text-inverse-foreground transition-colors duration-300"
-        >
-          <ArrowUp size={18} strokeWidth={1.5} />
-        </motion.button>
-      )}
-    </AnimatePresence>
   );
 }

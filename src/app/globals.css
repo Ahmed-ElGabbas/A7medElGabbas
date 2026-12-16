@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   Ember design system — Ahmed ElGabbas Portfolio
-   Graphite, bone and one hot orange. Dark is the default; light is the bone edition.
+   Marker Signature — Ahmed ElGabbas Portfolio
+   Paper white, ink and one yellow highlighter. Light is the default theme.
    Documented in docs/DESIGN_SYSTEM.md: update that file when you change a value here.
    ============================================================================ */
 
@@ -28,121 +28,138 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-accent-ink: var(--accent-ink);
-  --color-accent-soft: var(--accent-soft);
-  --color-inverse: var(--inverse);
-  --color-inverse-foreground: var(--inverse-foreground);
-  /* Legacy alias: the admin uses border-accent-gold/40 and friends */
-  --color-accent-gold: var(--accent-ink);
 
-  /* `primary` and `accent` are FILLS: the same hot orange in both themes, with
-     graphite text on top. As text or as an icon that orange fails contrast on
-     the light ground, so text-* and fill-* resolve to accent-ink instead (the
-     same orange in dark, a burnt orange in light). bg-* and border-* keep the
-     fill. This is why `text-primary` and `bg-primary` are different colours in
-     the light theme. */
-  --text-color-primary: var(--accent-ink);
-  --text-color-accent: var(--accent-ink);
-  --fill-primary: var(--accent-ink);
-  --fill-accent: var(--accent-ink);
+  /* The marker is a FILL only: yellow never passes contrast as text or as a
+     thin line on paper, so it has its own token and nothing else aliases it. */
+  --color-marker: var(--marker);
+  --color-marker-foreground: var(--marker-foreground);
+  --color-soft: var(--soft);
+  --color-wash: var(--wash);
+  --color-tint: var(--tint);
 
-  /* Typography: one grotesk for everything, mono for labels */
-  --font-sans: var(--font-bricolage), system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-bricolage), "Arial Narrow", sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans: var(--font-geist), system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --font-display: var(--font-geist), system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-pen: var(--font-caveat), "Segoe Print", "Bradley Hand", cursive;
 
-  /* Radius: tags 4, inputs 8, cards 16, portrait and dialogs 28. Controls are pills. */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
+  /* Radius: 3 on the marker, 10 on buttons, fields, pictures and panels. */
+  --radius-sm: 0.1875rem;
+  --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
-  --radius-xl: 1rem;
-  --radius-3xl: 1.75rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.875rem;
 
-  /* Cards and buttons never cast a shadow; only floating layers (xl, 2xl) do. */
+  /* Nothing casts a shadow except floating layers (xl, 2xl) and the taped photo. */
   --shadow-xs: 0 0 #0000;
   --shadow-sm: 0 0 #0000;
   --shadow-md: 0 0 #0000;
   --shadow-lg: 0 0 #0000;
 
-  --ease-ember: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-marker: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /* ============================================================================
-   Colour — light theme (the bone edition)
+   Colour — light theme (default)
    ============================================================================ */
 :root {
-  --background: #f3f1ec;
-  --foreground: #0c0c0d;
+  --background: #fcfcfa;
+  --foreground: #171717;
 
-  --card: #faf9f5;
-  --card-foreground: #0c0c0d;
+  --card: #ffffff;
+  --card-foreground: #171717;
 
   --popover: #ffffff;
-  --popover-foreground: #0c0c0d;
+  --popover-foreground: #171717;
 
-  --primary: #ff5a1f;
-  --primary-foreground: #0c0c0d;
+  /* Primary is the ink button: a fill with paper text on it. */
+  --primary: #171717;
+  --primary-foreground: #fcfcfa;
 
-  /* One step darker than the ground, for chips and quiet fills */
-  --secondary: #e9e6de;
-  --secondary-foreground: #0c0c0d;
+  --secondary: #f3f3ef;
+  --secondary-foreground: #171717;
 
-  --muted: #e9e6de;
-  --muted-foreground: #55534e;
+  --muted: #f3f3ef;
+  --muted-foreground: #6b6b68;
 
-  --accent: #ff5a1f;
-  --accent-foreground: #0c0c0d;
+  /* Accent is the quiet hover fill, NOT the marker. */
+  --accent: #f3f3ef;
+  --accent-foreground: #171717;
 
   --destructive: #b3123a;
   --destructive-foreground: #ffffff;
 
-  --border: #d9d6cd;
-  /* line-strong: borders a person must see to use the control (3:1) */
-  --input: #7a776f;
-  --ring: #b83a06;
+  --border: #e4e4e0;
+  /* Borders a person must see to use the control (3:1) */
+  --input: #8e8e8a;
+  --ring: #171717;
 
-  --accent-ink: #b83a06;
-  --accent-soft: #ffe2d4;
-  --inverse: #0c0c0d;
-  --inverse-foreground: #f3f1ec;
+  --marker: #ffe45c;
+  --marker-foreground: #171717;
+  --soft: #3a3a38;
+  --wash: #f3f3ef;
+  --tint: #fff6c2;
+  --paper: #ffffff;
 }
 
 /* ============================================================================
-   Colour — dark theme (default)
+   Colour — dark theme
    ============================================================================ */
 .dark {
-  --background: #0c0c0d;
-  --foreground: #f3f1ec;
+  --background: #131313;
+  --foreground: #ededea;
 
-  --card: #141415;
-  --card-foreground: #f3f1ec;
+  --card: #1a1a19;
+  --card-foreground: #ededea;
 
-  --popover: #1c1c1e;
-  --popover-foreground: #f3f1ec;
+  --popover: #1e1e1d;
+  --popover-foreground: #ededea;
 
-  --primary: #ff5a1f;
-  --primary-foreground: #0c0c0d;
+  --primary: #ededea;
+  --primary-foreground: #131313;
 
-  --secondary: #1c1c1e;
-  --secondary-foreground: #f3f1ec;
+  --secondary: #1e1e1d;
+  --secondary-foreground: #ededea;
 
-  --muted: #1c1c1e;
-  --muted-foreground: #a3a09a;
+  --muted: #1e1e1d;
+  --muted-foreground: #a1a19c;
 
-  --accent: #ff5a1f;
-  --accent-foreground: #0c0c0d;
+  --accent: #242423;
+  --accent-foreground: #ededea;
 
   --destructive: #ff8fa3;
-  --destructive-foreground: #0c0c0d;
+  --destructive-foreground: #131313;
 
-  --border: #2b2b2e;
-  --input: #707075;
-  --ring: #ff5a1f;
+  --border: #2a2a28;
+  --input: #77776f;
+  --ring: #ededea;
 
-  --accent-ink: #ff5a1f;
-  --accent-soft: #2a150c;
-  --inverse: #f3f1ec;
-  --inverse-foreground: #0c0c0d;
+  /* The marker is the same yellow in both themes; text on it is always dark. */
+  --marker: #ffe45c;
+  --marker-foreground: #131313;
+  --soft: #c9c9c4;
+  --wash: #1e1e1d;
+  --tint: #2b2710;
+  --paper: #ededea;
+}
+
+/* A yellow section (contact). Local tokens so every control inside it stays
+   dark-on-yellow in both themes. */
+.sun {
+  --foreground: #171717;
+  --muted-foreground: #3a3a38;
+  --soft: #3a3a38;
+  --border: #171717;
+  --input: #171717;
+  --ring: #171717;
+  --primary: #171717;
+  --primary-foreground: #fcfcfa;
+  --card: #ffffff;
+  --accent: #ffed8f;
+  --accent-foreground: #171717;
+  --destructive: #8c0d2c;
+  background: var(--marker);
+  color: #171717;
 }
 
 /* ============================================================================
@@ -157,7 +174,7 @@
   }
 
   html {
-    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
 
   body {
@@ -165,19 +182,24 @@
     font-family: var(--font-sans);
     line-height: 1.6;
     overflow-x: hidden;
+    transition:
+      background-color 350ms ease,
+      color 350ms ease;
   }
 
   ::selection {
-    @apply bg-primary text-primary-foreground;
+    background: var(--marker);
+    color: var(--marker-foreground);
   }
 
   :focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 3px;
+    outline-offset: 2px;
   }
 
   ::-webkit-scrollbar {
-    width: 6px;
+    width: 8px;
+    height: 8px;
   }
 
   ::-webkit-scrollbar-track {
@@ -185,12 +207,12 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    border-radius: 3px;
+    border-radius: 4px;
     background: var(--input);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--primary);
+    background: var(--foreground);
   }
 
   @supports (scrollbar-width: thin) {
@@ -202,288 +224,558 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
   }
+
+  button {
+    cursor: pointer;
+  }
 }
 
 /* ============================================================================
-   Ember components
+   Marker components
    ============================================================================ */
 @layer components {
-  /* Display type: condensed, heavy, uppercase. Poster size, so keep the copy short. */
-  .display-xl,
-  .display-lg,
-  .display-md {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-stretch: 75%;
+  /* The page column: 1296 wide inside 24px gutters. */
+  .wrap {
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+
+  /* Mono label: nav meta, captions, dates, indexes. */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
+    color: var(--muted-foreground);
   }
 
-  /* Fluid, so an eight-letter name always fits its column: the full width on
-     small screens, the left column (beside the portrait) from lg up. */
-  .display-xl {
-    font-size: min(22vw, 11rem);
-    line-height: 0.84;
-    letter-spacing: -0.005em;
+  /* The name in the hero. Once per page. */
+  .display-name {
+    font-size: clamp(3.25rem, 11.2vw, 10.25rem);
+    line-height: 0.96;
+    font-weight: 600;
+    letter-spacing: -0.065em;
   }
 
-  @media (min-width: 64rem) {
-    .display-xl {
-      font-size: min(14.5vw, 11rem);
-    }
+  /* Section headings. */
+  .display {
+    font-size: clamp(2.75rem, 6.6vw, 6rem);
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    text-wrap: balance;
   }
 
-  .display-lg {
-    font-size: clamp(3.5rem, 8vw, 6rem);
-    line-height: 0.9;
+  /* The marker, as a static highlight. The animated one is <Mark>. */
+  .mark {
+    background: var(--marker);
+    color: var(--marker-foreground);
+    padding: 0 0.12em;
+    border-radius: 0.08em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
-  .display-md {
-    font-size: clamp(2.25rem, 4.5vw, 3rem);
-    line-height: 0.95;
+  /* Handwritten note. Points at a fact; never decoration on its own. */
+  .pen {
+    font-family: var(--font-pen);
+    font-size: 1.6875rem;
+    line-height: 1.1;
+    font-weight: 600;
+    color: var(--foreground);
   }
 
-  /* Button: a hairline pill that floods with the inverse colour from its bottom edge */
-  .ag-btn {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
+  .pen-ink path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Buttons: one filled (ink) button per view, the rest are hairline. */
+  .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    height: 3rem;
+    gap: 0.625rem;
+    height: 3.25rem;
     padding: 0 1.5rem;
     border: 1px solid var(--input);
-    border-radius: 999px;
+    border-radius: 0.625rem;
+    background: transparent;
     color: var(--foreground);
-    font-size: 0.9375rem;
+    font-size: 1rem;
     line-height: 1.25rem;
-    font-weight: 600;
+    font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
     transition:
-      color 400ms var(--ease-ember),
-      border-color 400ms var(--ease-ember);
+      background-color 250ms var(--ease-marker),
+      border-color 250ms var(--ease-marker),
+      color 250ms var(--ease-marker),
+      transform 150ms ease;
   }
 
-  .ag-btn::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--inverse);
-    transform: translateY(101%);
-    transition: transform 500ms var(--ease-ember);
+  .btn:hover {
+    border-color: var(--foreground);
   }
 
-  .ag-btn:hover {
-    border-color: var(--inverse);
-    color: var(--inverse-foreground);
+  .btn:active {
+    transform: translateY(1px);
   }
 
-  .ag-btn:hover::before {
-    transform: none;
-  }
-
-  .ag-btn:active {
-    translate: 0 1px;
-  }
-
-  .ag-btn svg {
+  .btn svg {
     flex: none;
-    transition: transform 400ms var(--ease-ember);
+    transition: transform 300ms var(--ease-marker);
   }
 
-  /* The up-right arrow turns 45° on hover */
-  .ag-btn:hover .ag-go {
-    transform: rotate(45deg);
+  /* The arrow slides on hover */
+  .btn:hover .go {
+    transform: translateX(4px);
   }
 
-  .ag-btn-primary {
+  .btn-primary {
     border-color: var(--primary);
     background: var(--primary);
     color: var(--primary-foreground);
   }
 
-  .ag-btn-sm {
-    height: 2.5rem;
+  .btn-primary:hover {
+    border-color: var(--primary);
+    background: color-mix(in oklab, var(--primary) 82%, var(--background));
+  }
+
+  .btn-sm {
+    height: 2.75rem;
     padding: 0 1rem;
+    font-size: 0.9375rem;
   }
 
-  .ag-btn-lg {
-    height: 3.5rem;
-    padding: 0 2rem;
+  /* The navbar call to action: a compact pill with the arrow on a marker
+     disc. 36px tall, with an invisible 44px hit area around it. */
+  .btn-talk {
+    position: relative;
+    height: 2.25rem;
+    gap: 0.5rem;
+    padding: 0 0.3125rem 0 0.875rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    letter-spacing: -0.005em;
   }
 
-  .ag-btn:disabled {
-    opacity: 0.45;
-    pointer-events: none;
+  .btn-talk::after {
+    content: "";
+    position: absolute;
+    inset: -0.25rem;
   }
 
-  /* The spec-sheet voice: nav, status, labels, indexes.
-     Declared after .ag-btn so a button can take it (the header's "Let's talk"). */
-  .eyebrow {
+  .btn-talk .disc {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--marker);
+    color: var(--marker-foreground);
+    transition: transform 300ms var(--ease-marker);
+  }
+
+  /* On hover one arrow leaves to the right while its twin arrives from the left */
+  .btn-talk .disc svg {
+    grid-area: 1 / 1;
+    transition: transform 420ms var(--ease-marker);
+  }
+
+  .btn-talk .disc svg + svg {
+    transform: translateX(-160%);
+  }
+
+  .btn-talk:hover .disc {
+    transform: scale(1.08);
+  }
+
+  .btn-talk:hover .disc svg {
+    transform: translateX(160%);
+  }
+
+  .btn-talk:hover .disc svg + svg {
+    transform: translateX(0);
+  }
+
+  /* Command palette (Ctrl+K): a native dialog holding a cmdk list */
+  .palette {
+    width: min(36rem, calc(100vw - 2rem));
+    max-height: min(32rem, 76vh);
+    margin: 12vh auto auto;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--card);
+    color: var(--foreground);
+  }
+
+  .palette[open] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 200ms ease,
+      transform 320ms var(--ease-marker);
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-0.5rem) scale(0.98);
+    }
+  }
+
+  .palette::backdrop {
+    background: rgb(10 10 10 / 0.5);
+  }
+
+  .palette-search {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted-foreground);
+  }
+
+  .palette [cmdk-input] {
+    flex: 1;
+    min-width: 0;
+    height: 3.25rem;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--foreground);
+    font-size: 1rem;
+  }
+
+  .palette [cmdk-input]::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .palette kbd {
+    padding: 0.125rem 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: 0.25rem;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
-    line-height: 1rem;
-    font-weight: 500;
+    font-size: 0.6875rem;
+  }
+
+  .palette [cmdk-list] {
+    max-height: min(27rem, calc(76vh - 3.5rem));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.5rem;
+  }
+
+  .palette [cmdk-group-heading] {
+    padding: 0.625rem 0.625rem 0.375rem;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
-  /* Status line: a blinking LED, then facts split by slashes */
-  .ag-led {
+  .palette [cmdk-item] {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.625rem;
+    border-radius: 0.375rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .palette [cmdk-item] svg {
+    flex: none;
+  }
+
+  .palette [cmdk-item] .hint,
+  .palette [cmdk-item] .enter {
+    margin-left: auto;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .palette [cmdk-item] .enter {
+    opacity: 0;
+  }
+
+  /* The row under the keys or the pointer gets the marker */
+  .palette [cmdk-item][data-selected="true"] {
+    background: var(--marker);
+    color: var(--marker-foreground);
+  }
+
+  .palette [cmdk-item][data-selected="true"] .hint,
+  .palette [cmdk-item][data-selected="true"] .enter {
+    opacity: 1;
+    color: var(--marker-foreground);
+  }
+
+  .palette [cmdk-empty] {
+    padding: 1.75rem 0.625rem;
+    color: var(--muted-foreground);
+    text-align: center;
+  }
+
+  .btn-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* Filter tabs: pills. The active one is filled with the marker. */
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      background-color 250ms var(--ease-marker),
+      border-color 250ms var(--ease-marker),
+      color 250ms var(--ease-marker);
+  }
+
+  .tab:hover {
+    border-color: var(--input);
+    color: var(--foreground);
+  }
+
+  .tab[aria-pressed="true"] {
+    border-color: var(--marker);
+    background: var(--marker);
+    color: var(--marker-foreground);
+  }
+
+  .tab > span {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  /* Public form field */
+  .field {
+    width: 100%;
+    height: 3.25rem;
+    padding: 0 1rem;
+    border: 1px solid var(--input);
+    border-radius: 0.625rem;
+    background: var(--card);
+    color: var(--foreground);
+    font-size: 1rem;
+    outline: none;
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  textarea.field {
+    height: auto;
+    min-height: 8.5rem;
+    padding: 0.875rem 1rem;
+    resize: vertical;
+  }
+
+  .field::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+
+  .field:focus-visible {
+    border-color: var(--foreground);
+    box-shadow: 0 0 0 1px var(--foreground);
+    outline: none;
+  }
+
+  .field[aria-invalid="true"] {
+    border-color: var(--destructive);
+    box-shadow: 0 0 0 1px var(--destructive);
+  }
+
+  /* Status dot: the one soft pulse on the page */
+  .dot {
     width: 0.5rem;
     height: 0.5rem;
     flex: none;
     border-radius: 50%;
-    background: var(--primary);
-    animation: ag-blink 1.6s steps(2, jump-none) infinite;
+    border: 1px solid var(--foreground);
+    background: var(--marker);
+    animation: dot-pulse 2.2s ease-out infinite;
   }
 
-  .ag-status {
+  /* Skills belt */
+  .belt {
     display: flex;
-    flex-wrap: wrap;
+    width: max-content;
+    animation: belt 44s linear infinite;
+  }
+
+  .belt:hover {
+    animation-play-state: paused;
+  }
+
+  .belt > div {
+    display: flex;
     align-items: center;
-    gap: 0.75rem;
-    color: var(--muted-foreground);
-  }
-
-  .ag-status i {
-    font-style: normal;
-    color: var(--input);
-  }
-
-  /* Portrait: a tall 4:5 arch, so the whole person shows. The top is a full
-     half-round (the pill shape again), the bottom corners are radius-lg. */
-  .ag-arch {
-    position: relative;
-    aspect-ratio: 4 / 5;
-    overflow: hidden;
-    border-radius: 999px 999px 1.75rem 1.75rem;
-    background: var(--card);
-  }
-
-  /* Stat: a spec list with dotted leaders */
-  .ag-spec {
-    display: grid;
-    gap: 0.75rem;
-  }
-
-  .ag-spec > div {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-    color: var(--muted-foreground);
-  }
-
-  .ag-spec > div::after {
-    content: "";
-    order: 1;
-    flex: 1;
-    border-bottom: 1px dotted var(--input);
-  }
-
-  .ag-spec dt {
-    order: 0;
-  }
-
-  .ag-spec dd {
-    order: 2;
-    color: var(--foreground);
-    font-size: 1.75rem;
-    line-height: 1.15;
-    font-weight: 700;
+    gap: 1.75rem;
+    padding: 1.125rem 0.875rem;
+    font-size: clamp(1.25rem, 2vw, 1.75rem);
+    line-height: 1.3;
+    font-weight: 500;
     letter-spacing: -0.02em;
-  }
-
-  /* Stat count-up, in CSS: <span class="ag-count" style="--to:500" />. Shows the
-     final number straight away where the browser cannot animate it. */
-  .ag-count {
-    --ag-n: var(--to);
-    counter-reset: ag-n var(--ag-n);
-    animation: ag-count 1.2s var(--ease-ember) 1.2s both;
-  }
-
-  .ag-count::after {
-    content: counter(ag-n);
-  }
-
-  /* Belt: outlined display type, every third word filled */
-  .ag-belt-item {
-    padding-right: 3rem;
-    color: var(--background);
-    -webkit-text-stroke: 2px var(--muted-foreground);
-    paint-order: stroke fill;
-    letter-spacing: 0.01em;
     white-space: nowrap;
   }
 
-  .ag-belt-item:nth-child(3n) {
-    color: var(--accent-ink);
-    -webkit-text-stroke: 0;
+  .belt i {
+    width: 0.625rem;
+    height: 0.625rem;
+    flex: none;
+    border: 1px solid var(--foreground);
+    background: var(--marker);
+  }
+
+  /* An underline that draws in from the left on hover */
+  .link-draw {
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+    transition: background-size 300ms var(--ease-marker);
+  }
+
+  .link-draw:hover,
+  .link-draw:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  /* Taped photo: the only thing on the site with a shadow */
+  .taped {
+    position: relative;
+    padding: 0.625rem 0.625rem 0.5rem;
+    background: var(--paper);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.08),
+      0 12px 28px rgb(0 0 0 / 0.14);
+  }
+
+  .taped::before {
+    content: "";
+    position: absolute;
+    top: -0.8125rem;
+    left: 50%;
+    width: 5.5rem;
+    height: 1.625rem;
+    margin-left: -2.75rem;
+    background: var(--marker);
+    opacity: 0.92;
+    transform: rotate(-4deg);
   }
 
   /* --------------------------------------------------------------------------
-     Legacy aliases. The admin dashboard still uses the old gold/glass class and
-     variable names; they are re-skinned to Ember here so /admin keeps working
-     without touching its files.
-     TODO: aliases, not a rename. Swap them for Ember classes when the admin
-     is next redesigned, then delete this block.
+     Admin
      -------------------------------------------------------------------------- */
-  .gold-text {
-    color: var(--accent-ink);
-  }
-
-  .glass-card,
-  .glass-panel,
-  .glass-panel-lift {
+  .panel {
     position: relative;
-    background: var(--card);
     border: 1px solid var(--border);
-    @apply rounded-2xl;
-    transition: border-color 300ms var(--ease-ember);
+    border-radius: 0.625rem;
+    background: var(--card);
+    transition: border-color 250ms var(--ease-marker);
   }
 
-  .glass-card:hover {
-    border-color: var(--input);
-  }
-
-  .glass-panel-lift:hover {
+  .panel-link:hover {
     border-color: var(--foreground);
   }
 
-  .glass-sidebar {
-    position: relative;
-    background: var(--card);
-    border-right: 1px solid var(--border);
+  .adm-title {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    line-height: 1.05;
+    font-weight: 600;
+    letter-spacing: -0.045em;
   }
 
-  .gold-hairline {
-    height: 1px;
-    border: 0;
-    background: var(--border);
+  .adm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--input);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--foreground);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease;
+  }
+
+  .adm-btn:hover {
+    border-color: var(--foreground);
+    background: var(--accent);
+  }
+
+  .adm-btn-primary {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .adm-btn-primary:hover {
+    border-color: var(--primary);
+    background: color-mix(in oklab, var(--primary) 82%, var(--background));
+  }
+
+  .adm-btn:disabled {
+    opacity: 0.55;
+    pointer-events: none;
   }
 }
 
-/* Legacy variable aliases (see the note above) */
-:root {
-  --color-glass-fill: var(--card);
-  --color-glass-fill-strong: var(--popover);
+@keyframes belt {
+  to {
+    transform: translateX(-50%);
+  }
 }
 
-@property --ag-n {
-  syntax: "<integer>";
-  initial-value: 0;
-  inherits: false;
-}
-
-@keyframes ag-count {
-  from { --ag-n: 0; }
-}
-
-@keyframes ag-blink {
-  50% { opacity: 0.25; }
+@keyframes dot-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(255 228 92 / 0.9);
+  }
+  60% {
+    box-shadow: 0 0 0 7px rgb(255 228 92 / 0);
+  }
 }
 
 /* Everything stops for people who ask for less motion */
@@ -496,4 +788,29 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  .belt {
+    animation: none;
+  }
+}
+
+/* Theme switch: the new theme is revealed as a circle growing from the button
+   (see use-theme.ts), so the default cross-fade is switched off. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Colours must change in one frame while the snapshot is taken */
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}
+
+/* Admin page body: close to full width, capped so lines stay readable on very
+   wide monitors. */
+.adm-page {
+  width: 100%;
+  max-width: 96rem;
 }

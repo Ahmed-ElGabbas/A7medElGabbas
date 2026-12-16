@@ -1,213 +1,202 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Github,
-  Star,
-  Layers,
-  Smartphone,
-  Globe,
-  Database,
-  ArrowUpRight,
-  Code2,
-} from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, ArrowUpRight, Github } from "lucide-react";
+import { Mark } from "@/components/ui/mark";
+import { EASE } from "@/components/ui/motion";
+import { PenStar } from "@/components/ui/pen";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
-import type {
-  Project,
-  ResolvedSectionMeta,
-  SocialLinks,
-} from "@/lib/content";
-
-const categoryIcons: Record<string, React.ElementType> = {
-  Mobile: Smartphone,
-  "Full-Stack": Globe,
-  Backend: Database,
-  Frontend: Code2,
-};
+import type { Project, ProjectWithSlug, ResolvedSectionMeta, SocialLinks } from "@/lib/content";
+import type { UiText } from "@/lib/ui-text";
 
 const ALL = "All";
+const pad = (n: number) => String(n).padStart(2, "0");
 
 interface ProjectsProps {
-  projects: Project[];
+  projects: ProjectWithSlug[];
   categories: string[];
   links: SocialLinks;
   heading: ResolvedSectionMeta;
+  text: UiText;
 }
 
-export default function Projects({ projects, categories, links, heading }: ProjectsProps) {
-  const [activeFilter, setActiveFilter] = useState(ALL);
-
-  // An admin can rename or delete the category of the currently selected tab,
-  // which would otherwise leave the grid empty with no way back to "All".
-  const filters = [ALL, ...categories];
-  const effectiveFilter = filters.includes(activeFilter) ? activeFilter : ALL;
-
-  const filteredProjects =
-    effectiveFilter === ALL
-      ? projects
-      : projects.filter((p) => p.category === effectiveFilter);
+/**
+ * The picture at the top of a card. With a screenshot it shows the screenshot;
+ * without one it is a poster tile (the project's number, set large) that turns
+ * yellow on hover, so a project with no image still looks finished.
+ */
+export function ProjectCover({ project, number }: { project: Project; number: string }) {
+  if (project.imageUrl) {
+    return (
+      <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-wash">
+        <Image
+          src={project.imageUrl}
+          alt={`${project.title} preview`}
+          fill
+          // Admin uploads can live on any host, so the optimizer is skipped
+          // rather than failing on a domain missing from next.config.
+          unoptimized
+          sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+          className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.04]"
+        />
+      </div>
+    );
+  }
 
   return (
-    <section
-      id="projects"
-      className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
+    <div
+      aria-hidden="true"
+      className="relative flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-xl bg-wash p-5 text-foreground transition-colors duration-500 group-hover:bg-marker group-hover:text-marker-foreground"
     >
+      <span className="font-mono text-xs font-medium tracking-[0.06em] uppercase">{project.category}</span>
+      <span className="text-[clamp(5rem,9vw,8rem)] leading-[0.8] font-semibold tracking-[-0.07em] transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:-translate-y-2">
+        {number}
+      </span>
+    </div>
+  );
+}
 
+export default function Projects({ projects, categories, links, heading, text }: ProjectsProps) {
+  const [filter, setFilter] = useState(ALL);
+
+  // An admin can rename or delete the category of the selected tab, which would
+  // otherwise leave the grid empty with no way back to "All".
+  const filters = [ALL, ...categories];
+  const active = filters.includes(filter) ? filter : ALL;
+  const shown = active === ALL ? projects : projects.filter((p) => p.category === active);
+  const featured = projects.filter((p) => p.featured).length;
+
+  return (
+    <section id="projects" className="wrap py-24 md:py-28">
       <SectionHeading
         index={heading.index}
         label={heading.label}
         title={heading.title}
-        subtitle={heading.subtitle ?? ""}
+        subtitle={heading.subtitle ?? undefined}
+        meta={`Showing ${pad(shown.length)} of ${pad(projects.length)}`}
       />
 
-      {/* Filter Tabs */}
-      <div className="mt-10 flex flex-wrap items-center justify-start sm:justify-center gap-2">
-        {filters.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setActiveFilter(cat)}
-            aria-pressed={effectiveFilter === cat}
-            className={cn(
-              "px-4 py-2 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-200 border cursor-pointer select-none",
-              effectiveFilter === cat
-                ? "bg-primary text-primary-foreground border-primary font-semibold"
-                : "bg-card border-border/70 text-muted-foreground hover:text-foreground hover:border-primary/40 hover:bg-card/80"
-            )}
-          >
-            {cat}
-          </button>
-        ))}
+      <div className="mb-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+        <div role="group" aria-label="Filter projects by type" className="flex flex-wrap gap-2">
+          {filters.map((category) => (
+            <button
+              key={category}
+              type="button"
+              onClick={() => setFilter(category)}
+              aria-pressed={active === category}
+              className="tab"
+            >
+              {category}
+              <span>
+                {pad(category === ALL ? projects.length : projects.filter((p) => p.category === category).length)}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {featured > 0 ? (
+          <p className="pen flex items-center gap-2.5">
+            <PenStar size={26} /> = featured
+          </p>
+        ) : null}
       </div>
 
-      {/* Projects Grid */}
-      <motion.div
-        layout
-        className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-stretch"
-      >
-        <AnimatePresence>
-          {filteredProjects.map((project, index) => {
-            const CatIcon = categoryIcons[project.category] || Layers;
+      <motion.div layout className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <AnimatePresence mode="popLayout" initial={false}>
+          {shown.map((project) => {
+            // Numbered by position in the full list, so a project keeps its
+            // number when the filter changes.
+            const number = pad(projects.indexOf(project) + 1);
             return (
-              <motion.div
+              <motion.article
                 key={project.id}
                 layout
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.35, delay: index * 0.05 }}
-                className="group"
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.5, ease: EASE }}
+                className="group flex flex-col"
               >
-                <Card className="h-full border-border/70 bg-card/70 hover:bg-card hover:border-primary/60 transition-all duration-300 flex flex-col justify-between overflow-hidden relative shadow-sm group-hover:shadow-md group-hover:shadow-primary/5">
-                  {/* Subtle hover gradient top bar */}
-                  <div className="h-1 w-full bg-gradient-to-r from-transparent via-primary/0 to-transparent group-hover:via-primary transition-all duration-500" />
+                {/* The picture is a second way into the page; the title link is
+                    the one keyboards and screen readers get. */}
+                <Link href={`/projects/${project.slug}`} tabIndex={-1} aria-hidden="true">
+                  <ProjectCover project={project} number={number} />
+                </Link>
 
-                  <CardContent className="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-5">
-                    <div>
-                      {/* Top Badges */}
-                      <div className="flex items-center justify-between gap-2 mb-3.5">
-                        <Badge
-                          variant="outline"
-                          className="border-primary/30 text-primary bg-primary/5 font-mono text-[11px] gap-1 py-0.5"
-                        >
-                          <CatIcon size={12} />
-                          {project.category}
-                        </Badge>
+                <p className="eyebrow mt-5">
+                  {number} / {project.category}
+                  {project.featured ? " / Featured" : ""}
+                </p>
 
-                        {project.featured && (
-                          <span className="flex items-center gap-1 text-[11px] font-mono text-accent-ink font-medium">
-                            <Star size={12} className="fill-current" /> Featured
-                          </span>
-                        )}
-                      </div>
+                <h3 className="mt-2.5 flex items-center gap-2.5 text-[1.75rem] leading-[1.2] font-semibold tracking-[-0.035em]">
+                  {project.featured ? <PenStar /> : null}
+                  <Link href={`/projects/${project.slug}`} className="link-draw">
+                    {project.featured ? <Mark>{project.title}</Mark> : project.title}
+                  </Link>
+                </h3>
 
-                      {/* Project Title */}
-                      <h3 className="text-xl sm:text-2xl font-display font-bold text-foreground group-hover:text-primary transition-colors flex items-center justify-between">
-                        <span>{project.title}</span>
-                        <ArrowUpRight
-                          size={18}
-                          className="text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200 shrink-0 ml-2"
-                        />
-                      </h3>
+                <p className="mt-3 text-base leading-[1.55] text-muted-foreground">{project.description}</p>
 
-                      {/* Project Description */}
-                      <p className="mt-3 text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                        {project.description}
-                      </p>
-                    </div>
+                {project.technologies.length > 0 ? (
+                  <p className="mt-3 font-mono text-[0.8125rem] leading-5">{project.technologies.join(", ")}</p>
+                ) : null}
 
-                    {/* Bottom Tech Stack & Action Links */}
-                    <div className="pt-4 border-t border-border/50 space-y-4">
-                      <div className="flex flex-wrap gap-1.5">
-                        {project.technologies.map((tech) => (
-                          <span
-                            key={tech}
-                            className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-background/80 text-foreground/80 border border-border/60"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="flex items-center gap-3 pt-1">
-                        <a
-                          href={links.github}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="ag-btn ag-btn-sm"
-                        >
-                          <Github size={16} strokeWidth={1.5} /> View code
-                        </a>
-                        <a
-                          href="#contact"
-                          className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
-                        >
-                          Discuss project →
-                        </a>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                <div className="mt-auto flex flex-wrap gap-x-6 pt-4 text-[0.9375rem] font-medium">
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    aria-label={`${text["projects.view"]}: ${project.title}`}
+                    className="link-draw inline-flex items-center gap-1.5 py-2.5"
+                  >
+                    {text["projects.view"]} <ArrowRight size={16} strokeWidth={1.75} />
+                  </Link>
+                  {project.demoUrl ? (
+                      <a
+                        href={project.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link-draw inline-flex items-center gap-1.5 py-2.5"
+                      >
+                        Live demo <ArrowUpRight size={16} strokeWidth={1.75} />
+                      </a>
+                    ) : null}
+                    {project.githubUrl ? (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link-draw inline-flex items-center gap-1.5 py-2.5"
+                      >
+                        <Github size={16} strokeWidth={1.75} /> Source code
+                      </a>
+                    ) : null}
+                </div>
+              </motion.article>
             );
           })}
         </AnimatePresence>
       </motion.div>
 
-      {/* GitHub Callout Strip */}
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5 }}
-        className="mt-14 p-6 sm:p-8 rounded-2xl border border-border/80 bg-card/60 flex flex-col sm:flex-row items-center justify-between gap-6"
-      >
-        <div className="flex items-center gap-4 text-center sm:text-left">
-          <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <Github size={24} />
-          </div>
-          <div>
-            <h4 className="font-display font-bold text-lg text-foreground">
-              Explore More Repositories on GitHub
-            </h4>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-              Source code for competitive programming solutions, experimental robotics, and utilities.
-            </p>
-          </div>
-        </div>
-
+      {/* One row out to the rest of the work */}
+      {links.github ? (
         <a
           href={links.github}
           target="_blank"
           rel="noopener noreferrer"
-          className="ag-btn ag-btn-primary shrink-0"
+          className="group -mx-4 mt-16 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 rounded-xl border-y border-border px-4 py-6 transition-colors duration-300 hover:border-marker hover:bg-marker hover:text-marker-foreground"
         >
-          <Github size={18} strokeWidth={1.5} /> Visit GitHub profile
+          <span className="flex items-center gap-4 text-[clamp(1.5rem,3.2vw,2.75rem)] leading-[1.15] font-semibold tracking-[-0.045em]">
+            <Github className="size-[0.85em]" strokeWidth={1.5} /> {text["projects.more"]}
+          </span>
+          <ArrowUpRight
+            size={36}
+            strokeWidth={1.25}
+            className="transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:translate-x-1.5 group-hover:-translate-y-1.5"
+          />
         </a>
-      </motion.div>
+      ) : null}
     </section>
   );
 }

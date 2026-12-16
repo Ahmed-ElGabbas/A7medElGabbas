@@ -1,359 +1,326 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, Check, Copy, Facebook, Github, Linkedin, Loader2, Twitter } from "lucide-react";
 import { submitContact } from "@/lib/contact-api";
-import {
-  Mail,
-  Phone,
-  MapPin,
-  Send,
-  Copy,
-  Check,
-  Github,
-  Linkedin,
-  Twitter,
-  Facebook,
-  MessageSquare,
-  Clock,
-  AlertCircle,
-} from "lucide-react";
-import { SectionHeading } from "@/components/ui/section-heading";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { EASE, VIEWPORT, rise } from "@/components/ui/motion";
+import { PenArrow, PenNote } from "@/components/ui/pen";
 import type { ResolvedSectionMeta, SiteConfig, SocialLinks } from "@/lib/content";
+import type { UiText } from "@/lib/ui-text";
 
 interface ContactProps {
   site: SiteConfig;
   links: SocialLinks;
   heading: ResolvedSectionMeta;
+  text: UiText;
 }
 
-export default function Contact({ site, links, heading }: ContactProps) {
-  const [copiedEmail, setCopiedEmail] = useState(false);
-  const [formStatus, setFormStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-    // Honeypot. Off-screen and never filled in by a real visitor.
-    website: "",
-  });
+type Status = "idle" | "submitting" | "success" | "error";
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(links.email);
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2500);
-  };
+const EMPTY = { name: "", email: "", subject: "", message: "", website: "" };
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormStatus("submitting");
-    setErrorMessage(null);
+export default function Contact({ site, links, heading, text }: ContactProps) {
+  const [form, setForm] = useState(EMPTY);
+  const [status, setStatus] = useState<Status>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [invalid, setInvalid] = useState<"name" | "email" | "message" | null>(null);
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
 
-    try {
-      await submitContact({
-        name: formData.name,
-        email: formData.email,
-        // The API treats an empty subject as absent, so only send it when filled.
-        subject: formData.subject || undefined,
-        message: formData.message,
-        website: formData.website,
-      });
-      setFormStatus("success");
-      setFormData({ name: "", email: "", subject: "", message: "", website: "" });
-      setTimeout(() => setFormStatus("idle"), 5000);
-    } catch (error) {
-      setFormStatus("error");
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Something went wrong. Please try again.",
-      );
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const set = (field: keyof typeof EMPTY) => (
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
+    setForm((current) => ({ ...current, [field]: event.target.value }));
+    if (invalid === field) {
+      setInvalid(null);
+      setError(null);
     }
   };
 
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(links.email);
+      setCopied(true);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      /* clipboard blocked: the address is on screen to select by hand */
+    }
+  };
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+
+    // Checked here rather than with the browser's own bubbles, so the message
+    // says how to fix it and looks the same everywhere.
+    const problem = !form.name.trim()
+      ? (["name", "Tell me your name."] as const)
+      : !EMAIL.test(form.email.trim())
+        ? (["email", "Enter a full email address, like you@company.com."] as const)
+        : form.message.trim().length < 10
+          ? (["message", "Write a few words about what you need."] as const)
+          : null;
+
+    if (problem) {
+      setInvalid(problem[0]);
+      setError(problem[1]);
+      setStatus("error");
+      document.getElementById(`contact-${problem[0]}`)?.focus();
+      return;
+    }
+
+    setStatus("submitting");
+    setError(null);
+    setInvalid(null);
+
+    try {
+      await submitContact({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        // The API treats an empty subject as absent, so only send it when filled.
+        subject: form.subject.trim() || undefined,
+        message: form.message.trim(),
+        website: form.website,
+      });
+      setStatus("success");
+      setForm(EMPTY);
+    } catch (caught) {
+      setStatus("error");
+      setError(caught instanceof Error ? caught.message : "Something went wrong. Please try again.");
+    }
+  };
+
+  const socials = [
+    { icon: Github, href: links.github, label: "GitHub" },
+    { icon: Linkedin, href: links.linkedin, label: "LinkedIn" },
+    { icon: Twitter, href: links.twitter, label: "X" },
+    { icon: Facebook, href: links.facebook, label: "Facebook" },
+  ].filter((s) => Boolean(s.href));
+
+  const caption = [heading.index, heading.label].filter(Boolean).join(" / ");
+
   return (
-    <section
-      id="contact"
-      className="relative py-24 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
-    >
+    <section id="contact" className="sun">
+      <div className="wrap py-24 md:py-28">
+        {/* The note sits over the end of the title and its arrow points back
+            down at it, the same way the other section headings do. */}
+        <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
+          <p className="eyebrow text-foreground">{caption}</p>
+          {heading.subtitle ? (
+            <motion.div {...rise(0.2)} className="flex max-w-sm items-end gap-2">
+              <PenArrow to="down-left" className="-mb-3 hidden shrink-0 sm:block" />
+              <PenNote>{heading.subtitle}</PenNote>
+            </motion.div>
+          ) : null}
+        </div>
 
-      <SectionHeading
-        index={heading.index}
-        label={heading.label}
-        title={heading.title}
-        subtitle={heading.subtitle ?? ""}
-      />
-
-      <div className="mt-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-        {/* Left Column: Info & FAQs (col-span-5) */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.5 }}
-          className="lg:col-span-5 space-y-6"
+        <motion.h2
+          initial="hidden"
+          whileInView="shown"
+          viewport={VIEWPORT}
+          className="mt-6 overflow-hidden pb-[0.08em] text-[clamp(3rem,9vw,8.125rem)] leading-[0.96] font-semibold tracking-[-0.065em] text-balance"
         >
-          {/* Availability Card */}
-          <div className="p-5 rounded-2xl bg-card border border-border/70 shadow-sm space-y-3">
-            <div className="flex items-center gap-2.5">
-              <span className="ag-led" aria-hidden="true" />
-              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-accent-ink">
-                {site.status ?? "Available For Hire"}
-              </span>
-            </div>
-            {site.statusSubtext && (
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                {site.statusSubtext}
-              </p>
-            )}
-          </div>
+          <motion.span
+            className="block"
+            variants={{ hidden: { y: "110%" }, shown: { y: 0 } }}
+            transition={{ duration: 1, ease: EASE }}
+          >
+            {heading.title}
+          </motion.span>
+        </motion.h2>
 
-          {/* Contact Direct Channels */}
-          <div className="space-y-3">
-            {/* Email Card */}
-            <Card className="border-border/70 bg-card hover:border-primary/50 transition-colors p-4">
-              <CardContent className="p-0 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                    <Mail size={18} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                      Email Address
-                    </div>
-                    <a
-                      href={`mailto:${links.email}`}
-                      className="text-xs sm:text-sm font-semibold text-foreground hover:text-primary transition-colors truncate block"
-                    >
-                      {links.email}
-                    </a>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="p-2 rounded-lg border border-border/60 hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-all shrink-0 cursor-pointer"
-                  title="Copy email to clipboard"
-                  aria-label="Copy email"
-                >
-                  {copiedEmail ? (
-                    <Check size={14} className="text-accent-ink" />
-                  ) : (
-                    <Copy size={14} />
-                  )}
-                </button>
-              </CardContent>
-            </Card>
-
-            {/* Phone Card */}
-            <Card className="border-border/70 bg-card hover:border-primary/50 transition-colors p-4">
-              <CardContent className="p-0 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                  <Phone size={18} />
-                </div>
-                <div>
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                    Phone / WhatsApp
-                  </div>
-                  <a
-                    href={`tel:${links.phone}`}
-                    className="text-xs sm:text-sm font-semibold text-foreground hover:text-primary transition-colors font-mono"
-                  >
-                    {links.phone}
-                  </a>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Location Card */}
-            <Card className="border-border/70 bg-card p-4">
-              <CardContent className="p-0 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                  <MapPin size={18} />
-                </div>
-                <div>
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                    Location
-                  </div>
-                  <div className="text-xs sm:text-sm font-semibold text-foreground">
-                    {site.location ?? "Cairo, Egypt"}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Social Links Row */}
-          <div className="pt-2 flex items-center gap-2">
-            {[
-              { icon: Github, href: links.github, label: "GitHub" },
-              { icon: Linkedin, href: links.linkedin, label: "LinkedIn" },
-              { icon: Twitter, href: links.twitter, label: "Twitter" },
-              { icon: Facebook, href: links.facebook, label: "Facebook" },
-            ].map(({ icon: Icon, href, label }) => (
+        <div className="mt-14 flex flex-wrap gap-x-[4.5rem] gap-y-14 md:mt-16">
+          {/* Direct lines */}
+          <motion.div {...rise()} className="flex min-w-0 flex-[3_1_26rem] flex-col items-start">
+            {links.email ? (
               <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-                className="w-10 h-10 rounded-xl border border-border/70 bg-card flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/50 hover:bg-card/80 transition-all duration-200"
+                href={`mailto:${links.email}`}
+                className="link-draw py-1.5 text-[clamp(1.375rem,2.6vw,2.25rem)] leading-[1.3] font-semibold tracking-[-0.04em] [overflow-wrap:anywhere]"
               >
-                <Icon size={16} />
+                {links.email}
               </a>
-            ))}
-          </div>
-        </motion.div>
+            ) : null}
+            {links.phone ? (
+              <a
+                href={`tel:${links.phone}`}
+                className="link-draw py-1.5 text-[clamp(1.375rem,2.6vw,2.25rem)] leading-[1.3] font-semibold tracking-[-0.04em]"
+              >
+                {links.phone}
+              </a>
+            ) : null}
 
-        {/* Right Column: Contact Form (col-span-7) */}
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="lg:col-span-7"
-        >
-          <div className="p-6 sm:p-8 rounded-2xl bg-card border border-border/70 shadow-sm relative">
-            <div className="flex items-center gap-2 mb-6">
-              <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                <MessageSquare size={18} />
-              </div>
-              <div>
-                <h3 className="text-xl font-display font-bold text-foreground">
-                  Send a Message
-                </h3>
-                <p className="text-xs text-muted-foreground font-mono">
-                  Direct message dispatch • No spam guarantee
-                </p>
-              </div>
-            </div>
+            {links.email ? (
+              <button type="button" onClick={copyEmail} className="btn mt-5">
+                {copied ? <Check size={18} strokeWidth={1.75} /> : <Copy size={18} strokeWidth={1.75} />}
+                <span aria-live="polite">{copied ? text["hero.copied"] : text["hero.copyEmail"]}</span>
+              </button>
+            ) : null}
 
-            {formStatus === "success" ? (
-              <div className="p-8 rounded-xl bg-primary/10 border border-primary/30 text-center space-y-3">
-                <div className="w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center mx-auto">
-                  <Check size={24} />
-                </div>
-                <h4 className="text-lg font-bold text-foreground">Message Dispatched!</h4>
-                <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto">
-                  Thank you for reaching out, {site.firstName ?? "I"} will get back to you shortly.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {/*
-                  Honeypot. Positioned off-screen rather than hidden with
-                  `display: none` or `type="hidden"`, because bots skip those
-                  but still fill in a text input they cannot see. `aria-hidden`
-                  and `tabIndex={-1}` keep it out of the accessibility tree and
-                  the tab order, so a real visitor never encounters it.
-                */}
-                <div className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
-                  <label htmlFor="contact-website">Leave this field empty</label>
-                  <input
-                    id="contact-website"
-                    name="website"
-                    type="text"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    value={formData.website}
-                    onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-                  />
-                </div>
+            <p className="eyebrow mt-8 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-foreground">
+              {[site.status, site.location, site.statusSubtext].filter(Boolean).join(" / ")}
+            </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-                      Your Name <span className="text-primary">*</span>
-                    </label>
-                    <Input
-                      required
-                      placeholder="e.g. John Doe"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="bg-background border-border/70 focus-visible:border-primary text-sm h-11"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-                      Your Email <span className="text-primary">*</span>
-                    </label>
-                    <Input
-                      required
-                      type="email"
-                      placeholder="e.g. john@example.com"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="bg-background border-border/70 focus-visible:border-primary text-sm h-11"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-                    Subject / Project Scope
-                  </label>
-                  <Input
-                    placeholder="e.g. Flutter Mobile Application / Engineering Collaboration"
-                    value={formData.subject}
-                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    className="bg-background border-border/70 focus-visible:border-primary text-sm h-11"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-                    Message <span className="text-primary">*</span>
-                  </label>
-                  <Textarea
-                    required
-                    rows={5}
-                    placeholder="Tell me about your project, timeline, goals, or questions..."
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="bg-background border-border/70 focus-visible:border-primary text-sm resize-none"
-                  />
-                </div>
-
-                {formStatus === "error" && errorMessage && (
-                  <div
-                    role="alert"
-                    className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-xs sm:text-sm text-destructive"
+            {socials.length > 0 ? (
+              <div className="mt-3 flex flex-wrap gap-x-6 font-medium">
+                {socials.map(({ href, label }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-draw py-2.5"
                   >
-                    <AlertCircle size={16} className="mt-0.5 shrink-0" />
-                    <span>{errorMessage}</span>
-                  </div>
-                )}
+                    {label}
+                  </a>
+                ))}
+              </div>
+            ) : null}
+          </motion.div>
 
-                <div className="pt-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-2 text-[11px] text-muted-foreground font-mono">
-                    <Clock size={12} className="text-primary" />
-                    <span>Average response time: &lt; 24 hours</span>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={formStatus === "submitting"}
-                    className="ag-btn ag-btn-primary w-full sm:w-auto"
-                  >
-                    {formStatus === "submitting" ? (
-                      "Sending…"
-                    ) : (
-                      <>
-                        Send message <Send size={18} strokeWidth={1.5} />
-                      </>
-                    )}
+          {/* The form */}
+          <motion.div {...rise(0.1)} className="min-w-0 flex-[2_1_22rem]">
+            <AnimatePresence mode="wait" initial={false}>
+              {status === "success" ? (
+                <motion.div
+                  key="done"
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.4, ease: EASE }}
+                  role="status"
+                  className="flex flex-col items-start gap-4 border-t border-foreground pt-6"
+                >
+                  <span className="flex size-12 items-center justify-center rounded-full bg-foreground text-marker">
+                    <Check size={24} strokeWidth={2} />
+                  </span>
+                  <p className="text-[1.75rem] leading-tight font-semibold tracking-[-0.035em]">{text["contact.sentTitle"]}</p>
+                  <p className="text-soft">{text["contact.sentBody"]}</p>
+                  <button type="button" onClick={() => setStatus("idle")} className="btn btn-sm mt-2">
+                    {text["contact.sendAnother"]}
                   </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </motion.div>
+                </motion.div>
+              ) : (
+                <motion.form
+                  key="form"
+                  noValidate
+                  onSubmit={handleSubmit}
+                  exit={{ opacity: 0 }}
+                  className="relative flex flex-col gap-4"
+                >
+                  {/*
+                    Honeypot. Positioned off-screen rather than hidden with
+                    `display: none` or `type="hidden"`, because bots skip those
+                    but still fill in a text input they cannot see. `aria-hidden`
+                    and `tabIndex={-1}` keep it out of the accessibility tree and
+                    the tab order, so a real visitor never encounters it.
+                  */}
+                  <div className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+                    <label htmlFor="contact-website">Leave this field empty</label>
+                    <input
+                      id="contact-website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={form.website}
+                      onChange={set("website")}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="contact-name" className="eyebrow text-foreground">
+                        {text["contact.nameLabel"]}
+                      </label>
+                      <input
+                        id="contact-name"
+                        name="name"
+                        type="text"
+                        autoComplete="name"
+                        placeholder={text["contact.namePlaceholder"]}
+                        value={form.name}
+                        onChange={set("name")}
+                        aria-invalid={invalid === "name"}
+                        aria-describedby="contact-status"
+                        className="field"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="contact-email" className="eyebrow text-foreground">
+                        {text["contact.emailLabel"]}
+                      </label>
+                      <input
+                        id="contact-email"
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        placeholder={text["contact.emailPlaceholder"]}
+                        value={form.email}
+                        onChange={set("email")}
+                        aria-invalid={invalid === "email"}
+                        aria-describedby="contact-status"
+                        className="field"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="contact-subject" className="eyebrow text-foreground">
+                      {text["contact.subjectLabel"]} <span className="normal-case tracking-normal">(optional)</span>
+                    </label>
+                    <input
+                      id="contact-subject"
+                      name="subject"
+                      type="text"
+                      placeholder={text["contact.subjectPlaceholder"]}
+                      value={form.subject}
+                      onChange={set("subject")}
+                      className="field"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="contact-message" className="eyebrow text-foreground">
+                      {text["contact.messageLabel"]}
+                    </label>
+                    <textarea
+                      id="contact-message"
+                      name="message"
+                      rows={5}
+                      placeholder={text["contact.messagePlaceholder"]}
+                      value={form.message}
+                      onChange={set("message")}
+                      aria-invalid={invalid === "message"}
+                      aria-describedby="contact-status"
+                      className="field"
+                    />
+                  </div>
+
+                  <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-3">
+                    <button type="submit" disabled={status === "submitting"} className="btn btn-primary">
+                      {status === "submitting" ? (
+                        <>
+                          <Loader2 size={18} className="animate-spin" /> {text["contact.sending"]}
+                        </>
+                      ) : (
+                        <>
+                          {text["contact.submit"]} <ArrowRight size={18} strokeWidth={1.75} className="go" />
+                        </>
+                      )}
+                    </button>
+                    <p id="contact-status" role="alert" className="min-h-6 font-medium text-destructive">
+                      {status === "error" ? error : null}
+                    </p>
+                  </div>
+                </motion.form>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        </div>
       </div>
     </section>
   );

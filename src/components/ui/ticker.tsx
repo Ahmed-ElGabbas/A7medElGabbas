@@ -1,56 +1,33 @@
-"use client";
-
-import { motion, useReducedMotion } from "framer-motion";
 import type { TickerSkill } from "@/lib/content";
 
 /**
- * The belt: a slow marquee of skills. Takes labels as a prop rather than
- * importing tickerSkills, because the list is editable from the admin.
+ * The belt: a slow line of skills between two ink rules, every third one
+ * marked. Takes labels as a prop because the list is editable from the admin.
  *
- * - size "lg" (default): outlined display type with every third word filled.
- *   Used once, closing the hero.
- * - size "sm": mono labels split by small orange squares, for quieter joins
- *   further down the page.
- *
- * The list is duplicated so the x animation can loop seamlessly from 0% to -50%.
- * It is texture, not content (hence aria-hidden): every label also appears in
- * the Skills section.
+ * The list is rendered twice so the CSS animation can loop from 0 to -50%.
+ * It is texture, not content (aria-hidden): every label also appears in the
+ * Skills section. It pauses on hover and stops under reduced motion.
  */
-export function Ticker({ items, size = "lg" }: { items: TickerSkill[]; size?: "lg" | "sm" }) {
-  const reduceMotion = useReducedMotion();
-  const labels = items.map((item) => item.label);
+export function Ticker({ items }: { items: TickerSkill[] }) {
+  if (items.length === 0) return null;
 
-  if (labels.length === 0) return null;
-
-  const large = size === "lg";
+  const row = (
+    <div>
+      {items.map((item, i) => (
+        <span key={item.id} className="contents">
+          <span className={i % 3 === 2 ? "mark" : undefined}>{item.label}</span>
+          <i />
+        </span>
+      ))}
+    </div>
+  );
 
   return (
-    <div
-      aria-hidden="true"
-      className={`w-full overflow-hidden border-y border-border ${large ? "py-6" : "py-4"}`}
-    >
-      <motion.div
-        className="flex w-max whitespace-nowrap"
-        animate={reduceMotion ? undefined : { x: ["0%", "-50%"] }}
-        transition={{
-          x: { repeat: Infinity, repeatType: "loop", duration: 36, ease: "linear" },
-        }}
-      >
-        {[...labels, ...labels].map((label, i) => (
-          <span
-            // Half the entries are duplicates of the first half, so the index
-            // (not the label) is the only stable key here.
-            key={i}
-            className={
-              large
-                ? "ag-belt-item display-lg"
-                : "eyebrow inline-flex items-center text-muted-foreground after:mx-6 after:size-1.5 after:bg-primary after:content-['']"
-            }
-          >
-            {label}
-          </span>
-        ))}
-      </motion.div>
+    <div aria-hidden="true" className="overflow-hidden border-y border-foreground">
+      <div className="belt">
+        {row}
+        {row}
+      </div>
     </div>
   );
 }
