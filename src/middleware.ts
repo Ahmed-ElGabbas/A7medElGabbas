@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const API_ORIGIN = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
 const ACCESS_COOKIE = "portfolio_access_token";
 const REFRESH_COOKIE = "portfolio_refresh_token";
@@ -23,6 +22,11 @@ export async function middleware(request: NextRequest) {
   }
 
   const cookieHeader = request.headers.get("cookie") ?? "";
+
+  // The site's own /api path always leads to the API: Vercel routes it to the
+  // API service of this project, and anywhere else next.config.ts proxies it.
+  // The private service address is used when the platform exposes it here.
+  const API_ORIGIN = process.env.API_INTERNAL_URL ?? `${request.nextUrl.origin}/api`;
 
   const me = await fetch(`${API_ORIGIN}/auth/me`, {
     headers: { cookie: cookieHeader },

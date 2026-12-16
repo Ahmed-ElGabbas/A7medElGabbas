@@ -31,7 +31,7 @@ import {
   type Certificate,
 } from "@/data/portfolio";
 
-const API_ORIGIN = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+import { API_ORIGIN } from "@/lib/api-origin";
 
 /** Logged once per distinct endpoint so a persistent outage does not flood logs. */
 const warned = new Set<string>;

@@ -1,4 +1,4 @@
-const API_ORIGIN = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+import { API_ORIGIN } from "@/lib/api-origin";
 
 export interface AdminUser {
   id: string;
