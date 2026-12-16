@@ -135,7 +135,7 @@ export default function AdminDashboardSearch() {
           }}
           onFocus={() => setOpen(true)}
           placeholder="Search projects, certificates, messages…"
-          className="w-full rounded-xl border border-border bg-background/60 py-2.5 pl-9 pr-9 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-accent-gold focus:ring-2 focus:ring-accent/25 [&::-webkit-search-cancel-button]:hidden"
+          className="h-10 w-full rounded-lg border border-border bg-wash pl-9 pr-9 text-[0.9375rem] outline-none transition-colors placeholder:text-muted-foreground focus:border-foreground focus:bg-card"
         />
 
         {hasQuery ? (
@@ -156,7 +156,7 @@ export default function AdminDashboardSearch() {
       </div>
 
       {showPanel ? (
-        <div className="glass-panel absolute left-0 right-0 top-[calc(100%+0.5rem)] z-40 overflow-hidden p-1.5">
+        <div className="panel absolute left-0 right-0 top-[calc(100%+0.5rem)] z-40 overflow-hidden p-1.5">
           {status === "loading" && results.length === 0 ? (
             <p className="px-3 py-4 text-center text-xs text-muted-foreground">Searching…</p>
           ) : status === "error" ? (
@@ -177,9 +177,9 @@ export default function AdminDashboardSearch() {
                     <Link
                       href={result.href}
                       onClick={() => setOpen(false)}
-                      className="flex items-center gap-2.5 rounded-lg px-3 py-2 transition-colors hover:bg-accent/10"
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2 transition-colors hover:bg-accent"
                     >
-                      <Icon className="h-3.5 w-3.5 shrink-0 gold-text" aria-hidden />
+                      <Icon className="h-3.5 w-3.5 shrink-0 text-foreground" aria-hidden />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13px]">{result.title}</span>
                         <span className="block truncate text-[10px] text-muted-foreground">

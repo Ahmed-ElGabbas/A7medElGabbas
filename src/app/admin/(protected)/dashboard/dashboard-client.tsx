@@ -90,11 +90,9 @@ export default function AdminDashboardClient() {
 
   if (!overview) {
     return (
-      <div className="glass-panel p-6">
-        <h1 className="text-lg font-semibold tracking-tight">
-          <span className="gold-text">{"//"}</span> dashboard
-        </h1>
-        <p className="mt-2 text-sm text-destructive">
+      <div className="adm-page">
+        <h1 className="adm-title">Dashboard</h1>
+        <p className="mt-3 text-[0.9375rem] font-medium text-destructive">
           Could not load the dashboard from the API. Check that the backend is running, then
           reload.
         </p>
@@ -139,65 +137,72 @@ export default function AdminDashboardClient() {
   const rows = activity.slice(0, ACTIVITY_LIMIT);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="adm-page space-y-10">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <div>
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">
-            Portfolio admin
-          </p>
-          <h1 className="mt-1.5 text-2xl font-semibold tracking-tight">
-            <span className="gold-text">{"//"}</span> dashboard
+          <p className="eyebrow">Portfolio admin</p>
+          <h1 className="adm-title mt-2">
+            <span className="mark">Dashboard</span>
           </h1>
         </div>
 
-        <p className="text-xs text-muted-foreground">
-          {counts.mediaAssets} {pluralise(counts.mediaAssets, "media file")} ·{" "}
-          {counts.skillCategories} {pluralise(counts.skillCategories, "skill category", "skill categories")}{" "}
-          · {counts.education} {pluralise(counts.education, "education entry", "education entries")}
+        <p className="eyebrow">
+          {counts.mediaAssets} {pluralise(counts.mediaAssets, "media file")} / {counts.skillCategories}{" "}
+          {pluralise(counts.skillCategories, "skill category", "skill categories")} / {counts.education}{" "}
+          {pluralise(counts.education, "education entry", "education entries")}
         </p>
       </div>
 
-      {/* Content counts */}
-      <section aria-label="Content overview" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {/* Content counts: the same big numerals as the public site */}
+      <section aria-label="Content overview" className="grid grid-cols-2 gap-x-6 gap-y-8 xl:grid-cols-4">
         {tiles.map((tile) => {
           const Icon = tile.icon;
           return (
-            <Link key={tile.label} href={tile.href} className="glass-panel-lift block p-5">
-              <div className="flex items-start justify-between gap-3">
-                <span className="text-2xl font-semibold tabular-nums tracking-tight">
+            <Link
+              key={tile.label}
+              href={tile.href}
+              className="group border-t border-foreground pt-4 transition-colors"
+            >
+              <span className="flex items-start justify-between gap-3">
+                <span className="text-[clamp(2.75rem,5vw,4.5rem)] leading-none font-semibold tracking-[-0.055em] tabular-nums">
                   {tile.value}
                 </span>
-                <Icon className="h-4 w-4 shrink-0 gold-text" aria-hidden />
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground">
-                {tile.value} {pluralise(tile.value, tile.unit)}
-              </p>
+                <Icon
+                  className="h-5 w-5 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground"
+                  strokeWidth={1.5}
+                  aria-hidden
+                />
+              </span>
+              <span className="eyebrow mt-2 block text-foreground">
+                <span className="link-draw">{tile.label}</span>
+              </span>
             </Link>
           );
         })}
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        {/* Unread messages — the one number that is time-sensitive. */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Unread messages: the one number that is time-sensitive, so it turns
+            yellow when there is something to read. */}
         <section
           aria-label="Contact inbox summary"
-          className={`glass-panel p-5 ${
-            contact.unread > 0 ? "gold-glow border-accent-gold/40" : ""
+          className={`flex flex-col rounded-xl p-6 ${
+            contact.unread > 0 ? "bg-marker text-marker-foreground" : "bg-wash"
           }`}
         >
           <div className="flex items-start justify-between gap-3">
-            <span className="text-2xl font-semibold tabular-nums tracking-tight">
+            <span className="text-[3.5rem] leading-none font-semibold tracking-[-0.055em] tabular-nums">
               {contact.unread}
             </span>
-            <Inbox className="h-4 w-4 shrink-0 gold-text" aria-hidden />
+            <Inbox className="h-5 w-5 shrink-0" strokeWidth={1.5} aria-hidden />
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">
+          <p className="mt-2 text-sm">
             unread {pluralise(contact.unread, "message")} of {contact.total}
           </p>
 
           <Link
             href="/admin/contact"
-            className="mt-4 inline-flex items-center gap-1.5 text-xs gold-text hover:underline"
+            className="link-draw mt-auto inline-flex items-center gap-1.5 self-start pt-6 text-[0.9375rem] font-medium"
           >
             Open inbox
             <span aria-hidden>→</span>
@@ -205,10 +210,8 @@ export default function AdminDashboardClient() {
         </section>
 
         {/* Quick actions */}
-        <section aria-label="Quick actions" className="glass-panel p-5 lg:col-span-2">
-          <h2 className="text-xs uppercase tracking-wider text-muted-foreground">
-            Quick actions
-          </h2>
+        <section aria-label="Quick actions" className="panel p-6 lg:col-span-2">
+          <h2 className="eyebrow">Quick actions</h2>
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {quickActions.map((action) => {
@@ -217,9 +220,9 @@ export default function AdminDashboardClient() {
                 <Link
                   key={action.label}
                   href={action.href}
-                  className="flex items-center gap-2.5 rounded-xl border border-border px-3.5 py-3 text-xs transition-colors hover:border-accent-gold/45 hover:bg-accent/10"
+                  className="flex min-h-12 items-center gap-3 rounded-lg border border-border px-4 text-[0.9375rem] font-medium transition-colors hover:border-foreground hover:bg-accent"
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0 gold-text" aria-hidden />
+                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
                   {action.label}
                 </Link>
               );
@@ -229,40 +232,32 @@ export default function AdminDashboardClient() {
       </div>
 
       {/* Recent activity */}
-      <section aria-label="Recent activity" className="glass-panel p-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-xs uppercase tracking-wider text-muted-foreground">
-            Recent activity
-          </h2>
-          <p className="text-[11px] text-muted-foreground">
+      <section aria-label="Recent activity">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-foreground pt-4">
+          <h2 className="text-xl font-semibold tracking-[-0.03em]">Recent activity</h2>
+          <p className="eyebrow">
             Last {rows.length} {pluralise(rows.length, "change")}, newest first
           </p>
         </div>
 
         {rows.length === 0 ? (
-          <p className="mt-4 text-sm text-muted-foreground">
-            Nothing has been edited yet.
-          </p>
+          <p className="mt-4 text-sm text-muted-foreground">Nothing has been edited yet.</p>
         ) : (
-          <ul className="mt-4 divide-y divide-border">
+          <ul className="mt-3">
             {rows.map((entry) => {
               const Icon = ACTIVITY_ICON[entry.kind];
 
               return (
-                <li key={entry.id}>
+                <li key={entry.id} className="border-b border-border">
                   <Link
                     href={entry.href}
-                    className="flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-accent/5"
+                    className="-mx-3 flex items-center gap-4 rounded-lg px-3 py-3 transition-colors hover:bg-accent"
                   >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-accent-gold/25 bg-accent/10">
-                      <Icon className="h-3.5 w-3.5 gold-text" aria-hidden />
-                    </span>
+                    <Icon className="h-[1.125rem] w-[1.125rem] shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden />
 
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px]">{entry.title}</span>
-                      <span className="block truncate text-[10px] uppercase tracking-wider text-muted-foreground">
-                        {entry.section}
-                      </span>
+                      <span className="block truncate text-[0.9375rem] font-medium">{entry.title}</span>
+                      <span className="eyebrow block truncate">{entry.section}</span>
                     </span>
 
                     {/* Relative labels are computed from Date.now(), which differs
@@ -271,7 +266,7 @@ export default function AdminDashboardClient() {
                       dateTime={entry.updatedAt}
                       title={entry.updatedAt}
                       suppressHydrationWarning
-                      className="shrink-0 text-[11px] tabular-nums text-muted-foreground"
+                      className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground"
                     >
                       {relativeTime(entry.updatedAt)}
                     </time>

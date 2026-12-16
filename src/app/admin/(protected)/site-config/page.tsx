@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   title: "Site config",
 };
 
-const TABS = ["identity", "links", "nav", "headings"] as const;
+const TABS = ["identity", "links", "nav", "headings", "labels"] as const;
 type Tab = (typeof TABS)[number];
 
 /**

@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { AdminApiError, adminApi, type AdminStat } from "@/lib/admin-api";
-import { ErrorNote, Field, SuccessNote, TextInput } from "@/components/admin/field";
+import { ErrorNote, Field, notify, TextInput } from "@/components/admin/field";
 import { SortableList } from "@/components/admin/sortable-list";
 
 interface StatDraft {
@@ -24,7 +23,7 @@ export default function HeroClient({ initialItems }: { initialItems: AdminStat[]
     initialItems === null ? "Could not load stats from the API." : null,
   );
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const setNotice = notify;
 
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<StatDraft>(EMPTY);
@@ -91,23 +90,14 @@ export default function HeroClient({ initialItems }: { initialItems: AdminStat[]
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-10 sm:px-8">
-      <Link
-        href="/admin/dashboard"
-        className="mb-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-3 w-3" aria-hidden />
-        dashboard
-      </Link>
+    <div className="adm-page">
 
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">
-            <span className="gold-text">{"//"}</span> hero &amp; stats
-          </h1>
-          <p className="mt-1 text-xs text-muted-foreground">
-            The stat strip renders in both the hero and the about section. Identity fields live under Site
-            config.
+          <h1 className="adm-title">Hero &amp; stats</h1>
+          <p className="mt-2 mb-6 max-w-2xl text-sm text-muted-foreground">
+            The first four stats show in the hero and count up. The last of them gets the hand-drawn loop, so
+            put the number you most want noticed last. Identity fields live under Site config.
           </p>
         </div>
         <button
@@ -117,7 +107,7 @@ export default function HeroClient({ initialItems }: { initialItems: AdminStat[]
             setFormError(null);
             setEditing("new");
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          className="adm-btn adm-btn-primary"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden />
           Add stat
@@ -125,10 +115,9 @@ export default function HeroClient({ initialItems }: { initialItems: AdminStat[]
       </div>
 
       <ErrorNote>{error ?? loadError}</ErrorNote>
-      <SuccessNote>{notice}</SuccessNote>
 
       {editing ? (
-        <section className="glass-card mb-6 space-y-4 p-5">
+        <section className="panel mb-6 space-y-4 p-5">
           <h2 className="text-sm font-semibold">
             {editing === "new" ? "New stat" : "Edit stat"}
           </h2>
@@ -158,7 +147,7 @@ export default function HeroClient({ initialItems }: { initialItems: AdminStat[]
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="adm-btn adm-btn-primary"
             >
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
               {saving ? "Saving…" : "Save"}
@@ -167,7 +156,7 @@ export default function HeroClient({ initialItems }: { initialItems: AdminStat[]
               type="button"
               onClick={() => setEditing(null)}
               disabled={saving}
-              className="rounded-lg border border-border px-3 py-2 text-xs transition-colors hover:bg-accent"
+              className="adm-btn"
             >
               Cancel
             </button>
@@ -184,10 +173,10 @@ export default function HeroClient({ initialItems }: { initialItems: AdminStat[]
           items={items}
           onReorder={(ids) => void handleReorder(ids)}
           renderItem={(stat, handle) => (
-            <div className="glass-card flex items-center gap-3 p-4">
+            <div className="panel flex items-center gap-3 p-4">
               {handle}
               <div className="min-w-0 flex-1">
-                <span className="font-display text-lg font-bold gold-text">{stat.value}</span>
+                <span className="font-display text-lg font-bold text-foreground">{stat.value}</span>
                 <span className="ml-2 text-sm text-muted-foreground">{stat.label}</span>
               </div>
               <button

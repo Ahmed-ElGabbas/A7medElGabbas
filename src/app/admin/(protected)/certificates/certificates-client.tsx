@@ -1,14 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, Loader2, Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { Loader2, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import {
   AdminApiError,
   adminApi,
   type AdminCertificate,
   type AdminCertificateStat,
-  type AdminIssuingOrganization,
   type CategoryOption,
 } from "@/lib/admin-api";
 import {
@@ -16,7 +14,7 @@ import {
   ErrorNote,
   Field,
   ListField,
-  SuccessNote,
+  notify,
   TextArea,
   TextInput,
   inputClass,
@@ -94,14 +92,12 @@ export default function AdminCertificatesClient({
   initialItems,
   initialCategories,
   initialStats,
-  initialOrganizations,
   deepLinkId = null,
   openNew = false,
 }: {
   initialItems: AdminCertificate[] | null;
   initialCategories: CategoryOption[] | null;
   initialStats: AdminCertificateStat[] | null;
-  initialOrganizations: AdminIssuingOrganization[] | null;
   /** `?id=` from the dashboard search — opens that certificate's editor. */
   deepLinkId?: string | null;
   /** `?new=1` from the dashboard quick action — opens a blank draft. */
@@ -115,7 +111,7 @@ export default function AdminCertificatesClient({
     initialItems === null ? "Could not load certificates from the API." : null,
   );
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const setNotice = notify;
 
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<CertificateDraft>(EMPTY);
@@ -209,28 +205,19 @@ export default function AdminCertificatesClient({
   });
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
-      <Link
-        href="/admin/dashboard"
-        className="mb-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-3 w-3" aria-hidden />
-        dashboard
-      </Link>
+    <div className="adm-page">
 
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">
-            <span className="gold-text">{"//"}</span> certificates
-          </h1>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <h1 className="adm-title">Certificates</h1>
+          <p className="mt-2 mb-6 max-w-2xl text-sm text-muted-foreground">
             Drag the handle to reorder. Changes go live immediately.
           </p>
         </div>
         <button
           type="button"
           onClick={startCreate}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          className="adm-btn adm-btn-primary"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden />
           Add certificate
@@ -238,10 +225,9 @@ export default function AdminCertificatesClient({
       </div>
 
       <ErrorNote>{error ?? loadError}</ErrorNote>
-      <SuccessNote>{notice}</SuccessNote>
 
       {editing ? (
-        <section className="glass-card mb-6 space-y-4 p-5">
+        <section className="panel mb-6 space-y-4 p-5">
           <h2 className="text-sm font-semibold">
             {editing === "new" ? "New certificate" : "Edit certificate"}
           </h2>
@@ -373,7 +359,7 @@ export default function AdminCertificatesClient({
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="adm-btn adm-btn-primary"
             >
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
               {saving ? "Saving…" : "Save"}
@@ -382,7 +368,7 @@ export default function AdminCertificatesClient({
               type="button"
               onClick={() => setEditing(null)}
               disabled={saving}
-              className="rounded-lg border border-border px-3 py-2 text-xs transition-colors hover:bg-accent"
+              className="adm-btn"
             >
               Cancel
             </button>
@@ -399,14 +385,14 @@ export default function AdminCertificatesClient({
           items={items}
           onReorder={(ids) => void handleReorder(ids)}
           renderItem={(certificate, handle) => (
-            <div className="glass-card flex items-center gap-3 p-4">
+            <div className="panel flex items-center gap-3 p-4">
               {handle}
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="truncate text-sm font-medium">{certificate.title}</span>
                   {certificate.featured ? (
                     <Star
-                      className="h-3.5 w-3.5 shrink-0 fill-accent-gold text-accent-gold"
+                      className="h-3.5 w-3.5 shrink-0 fill-marker text-foreground"
                       aria-label="Featured"
                     />
                   ) : null}
@@ -436,7 +422,7 @@ export default function AdminCertificatesClient({
         />
       )}
 
-      <CertificateExtras initialStats={initialStats} initialOrganizations={initialOrganizations} />
+      <CertificateExtras initialStats={initialStats} />
     </div>
   );
 }

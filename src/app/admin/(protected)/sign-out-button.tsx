@@ -23,7 +23,7 @@ export default function AdminSignOutButton() {
       type="button"
       onClick={handleLogout}
       disabled={pending}
-      className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-xs transition-colors hover:bg-accent disabled:opacity-60"
+      className="adm-btn w-full"
     >
       <LogOut className="h-3.5 w-3.5" aria-hidden />
       Sign out

@@ -18,6 +18,8 @@ export interface AdminProject {
   imageUrl: string | null;
   githubUrl: string | null;
   demoUrl: string | null;
+  body?: string | null;
+  gallery?: string[];
   order: number;
   updatedAt: string;
 }
@@ -105,6 +107,10 @@ export interface AdminSiteConfig {
   status: string | null;
   statusSubtext: string | null;
   roles: string[];
+  /** Absent when the API has not been migrated yet. */
+  defaultTheme?: "light" | "dark";
+  timeZone?: string;
+  uiText?: Record<string, string>;
 }
 
 export interface AdminSocialLinks {

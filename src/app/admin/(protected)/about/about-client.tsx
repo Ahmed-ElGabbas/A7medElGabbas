@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import {
-  ArrowLeft,
   GraduationCap,
   Loader2,
   Pencil,
@@ -21,7 +19,7 @@ import {
   ErrorNote,
   Field,
   ListField,
-  SuccessNote,
+  notify,
   TextArea,
   TextInput,
 } from "@/components/admin/field";
@@ -37,6 +35,7 @@ interface QuickFactDraft {
 const EMPTY_FACT: QuickFactDraft = { label: "", value: "", detail: "", icon: "" };
 
 interface AboutDraft {
+  /** No longer shown or edited (the heading note lives in Site config); kept so a save does not blank the column. */
   sectionSubtitle: string;
   narrativeTitle: string;
   paragraphs: string[];
@@ -69,7 +68,7 @@ export default function AboutClient({ initialAbout }: { initialAbout: AdminAbout
   // through `error`, so a plain derived const is enough here.
   const loadError = initialAbout === null ? "Could not load the about section from the API." : null;
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const setNotice = notify;
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -167,39 +166,24 @@ export default function AboutClient({ initialAbout }: { initialAbout: AdminAbout
   const quickFacts = about?.quickFacts ?? [];
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
-      <Link
-        href="/admin/dashboard"
-        className="mb-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-3 w-3" aria-hidden />
-        dashboard
-      </Link>
+    <div className="adm-page">
 
-      <h1 className="text-xl font-semibold tracking-tight">
-        <span className="gold-text">{"//"}</span> about
-      </h1>
-      <p className="mt-1 text-xs text-muted-foreground">
+      <h1 className="adm-title">About</h1>
+      <p className="mt-2 mb-6 max-w-2xl text-sm text-muted-foreground">
         The narrative block and the four quick-fact cards.
       </p>
 
       <ErrorNote>{error ?? loadError}</ErrorNote>
-      <SuccessNote>{notice}</SuccessNote>
 
       {/* ------------------------------ narrative ---------------------------- */}
-      <section className="glass-card mt-6 space-y-4 p-5">
+      <section className="panel mt-6 space-y-4 p-5">
         <h2 className="text-sm font-semibold">Narrative</h2>
 
-        <Field label="Section subtitle" htmlFor="ab-sub" hint="Small line under the section heading.">
-          <TextInput
-            id="ab-sub"
-            value={draft.sectionSubtitle}
-            onChange={(sectionSubtitle) => setDraft({ ...draft, sectionSubtitle })}
-            disabled={saving}
-          />
-        </Field>
-
-        <Field label="Narrative title" htmlFor="ab-title">
+        <Field
+          label="Narrative title"
+          htmlFor="ab-title"
+          hint="The large statement in the About section. Wrap words in ==double equals== to strike them with the yellow marker."
+        >
           <TextInput
             id="ab-title"
             value={draft.narrativeTitle}
@@ -247,7 +231,7 @@ export default function AboutClient({ initialAbout }: { initialAbout: AdminAbout
           type="button"
           onClick={handleSaveNarrative}
           disabled={saving}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="adm-btn adm-btn-primary"
         >
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
           {saving ? "Saving…" : "Save narrative"}
@@ -269,7 +253,7 @@ export default function AboutClient({ initialAbout }: { initialAbout: AdminAbout
             setFactError(null);
             setEditingFact("new");
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          className="adm-btn adm-btn-primary"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden />
           Add quick fact
@@ -277,7 +261,7 @@ export default function AboutClient({ initialAbout }: { initialAbout: AdminAbout
       </div>
 
       {editingFact ? (
-        <section className="glass-card mt-4 space-y-4 p-5">
+        <section className="panel mt-4 space-y-4 p-5">
           <h3 className="text-sm font-semibold">
             {editingFact === "new" ? "New quick fact" : "Edit quick fact"}
           </h3>
@@ -336,7 +320,7 @@ export default function AboutClient({ initialAbout }: { initialAbout: AdminAbout
               Preview:
               {(() => {
                 const Icon = resolveQuickFactIcon(factDraft.icon);
-                return <Icon className="h-4 w-4 text-accent-gold" aria-hidden />;
+                return <Icon className="h-4 w-4 text-foreground" aria-hidden />;
               })()}
             </div>
           ) : null}
@@ -348,7 +332,7 @@ export default function AboutClient({ initialAbout }: { initialAbout: AdminAbout
               type="button"
               onClick={handleFactSave}
               disabled={savingFact}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="adm-btn adm-btn-primary"
             >
               {savingFact ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
               {savingFact ? "Saving…" : "Save"}
@@ -357,7 +341,7 @@ export default function AboutClient({ initialAbout }: { initialAbout: AdminAbout
               type="button"
               onClick={() => setEditingFact(null)}
               disabled={savingFact}
-              className="rounded-lg border border-border px-3 py-2 text-xs transition-colors hover:bg-accent"
+              className="adm-btn"
             >
               Cancel
             </button>
@@ -375,9 +359,9 @@ export default function AboutClient({ initialAbout }: { initialAbout: AdminAbout
             renderItem={(fact, handle) => {
               const Icon = resolveQuickFactIcon(fact.icon);
               return (
-                <div className="glass-card flex items-center gap-3 p-4">
+                <div className="panel flex items-center gap-3 p-4">
                   {handle}
-                  <Icon className="h-4 w-4 shrink-0 text-accent-gold" aria-hidden />
+                  <Icon className="h-4 w-4 shrink-0 text-foreground" aria-hidden />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-medium">{fact.label}</div>
                     <p className="truncate text-[11px] text-muted-foreground">

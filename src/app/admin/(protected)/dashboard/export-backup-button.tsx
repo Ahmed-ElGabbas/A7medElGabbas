@@ -63,12 +63,12 @@ export default function AdminExportBackupButton() {
         type="button"
         onClick={handleExport}
         disabled={pending}
-        className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-xs transition-colors hover:border-accent-gold/45 hover:bg-accent/10 disabled:opacity-60"
+        className="adm-btn"
       >
         {pending ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
         ) : (
-          <Download className="h-3.5 w-3.5 gold-text" aria-hidden />
+          <Download className="h-3.5 w-3.5 text-foreground" aria-hidden />
         )}
         {pending ? "Exporting…" : "Export backup"}
       </button>
@@ -79,7 +79,7 @@ export default function AdminExportBackupButton() {
         </p>
       ) : null}
       {notice ? (
-        <p role="status" className="text-[11px] gold-text">
+        <p role="status" className="text-[11px] text-foreground">
           {notice}
         </p>
       ) : null}

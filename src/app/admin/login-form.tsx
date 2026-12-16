@@ -1,13 +1,23 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Lock, Mail, Terminal } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
+import { EASE } from "@/components/ui/motion";
+import { PenArrow, PenNote } from "@/components/ui/pen";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+
+const inputClass =
+  "h-13 w-full rounded-xl border border-input bg-card px-4 text-base outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus:border-foreground focus:ring-1 focus:ring-foreground disabled:opacity-60";
 
 export default function AdminLoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting">("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -33,13 +43,11 @@ export default function AdminLoginForm() {
         message?: string | string[];
       } | null;
 
-      const message = Array.isArray(data?.message)
-        ? data?.message.join(", ")
-        : data?.message;
+      const message = Array.isArray(data?.message) ? data?.message.join(", ") : data?.message;
 
-      setError(message ?? "Invalid email or password.");
+      setError(message ?? "That email and password do not match. Check both and try again.");
     } catch {
-      setError("Could not reach the API. Is the backend running?");
+      setError("Could not reach the API. Check that the backend is running, then try again.");
     } finally {
       setStatus("idle");
     }
@@ -48,33 +56,59 @@ export default function AdminLoginForm() {
   const busy = status === "submitting";
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-5 py-20">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-card">
-            <Terminal className="h-5 w-5 gold-text" aria-hidden />
-          </div>
-          <h1 className="text-xl font-semibold tracking-tight">
-            <span className="gold-text">{"//"}</span> admin
+    <div className="flex min-h-screen flex-col lg:flex-row">
+      {/* The yellow side: what this door leads to */}
+      <motion.aside
+        initial={{ clipPath: "inset(0 100% 0 0)" }}
+        animate={{ clipPath: "inset(0 0% 0 0)" }}
+        transition={{ duration: 0.9, ease: EASE }}
+        className="sun flex flex-col justify-between gap-10 px-6 py-8 sm:px-10 lg:w-[46%] lg:px-14 lg:py-12"
+      >
+        <Link href="/" className="link-draw inline-flex items-center gap-2 self-start py-2 font-medium">
+          <ArrowLeft size={18} strokeWidth={1.75} /> Back to the site
+        </Link>
+
+        <div>
+          <p className="eyebrow text-foreground">Portfolio / Admin</p>
+          <h1 className="mt-4 text-[clamp(3rem,7vw,6.5rem)] leading-[0.96] font-semibold tracking-[-0.065em]">
+            The desk behind the site.
           </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Authenticate to manage portfolio content.
-          </p>
+          <div className="mt-8 hidden items-start gap-1.5 sm:flex">
+            <PenNote className="max-w-xs">every word, project and certificate is edited from here</PenNote>
+            <PenArrow to="down-right" className="mt-3 lg:hidden" />
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="glass-card p-6 space-y-4">
-          <div className="space-y-2">
-            <label
-              htmlFor="email"
-              className="text-xs uppercase tracking-wider text-muted-foreground"
-            >
-              Email
-            </label>
-            <div className="relative">
-              <Mail
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden
-              />
+        <p className="eyebrow text-foreground">Not indexed / Owner access only</p>
+      </motion.aside>
+
+      {/* The form */}
+      <div className="relative flex flex-1 items-center justify-center px-6 py-14 sm:px-10">
+        <div className="absolute right-4 top-4 sm:right-8 sm:top-6">
+          <ThemeToggle />
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: EASE, delay: 0.25 }}
+          className="w-full max-w-md"
+        >
+          <Image
+            src="/images/logo.png"
+            alt=""
+            width={56}
+            height={56}
+            className="-ml-2.5 size-14 object-cover invert dark:invert-0"
+          />
+          <h2 className="mt-4 text-[2.5rem] leading-none font-semibold tracking-[-0.05em]">Sign in</h2>
+          <p className="mt-3 text-muted-foreground">Use the admin email and password to manage the portfolio.</p>
+
+          <form onSubmit={handleSubmit} className="mt-10 space-y-5">
+            <div className="space-y-2">
+              <label htmlFor="email" className="eyebrow block text-foreground">
+                Email
+              </label>
               <input
                 id="email"
                 name="email"
@@ -84,60 +118,57 @@ export default function AdminLoginForm() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={busy}
-                className="w-full rounded-lg border border-border bg-background py-2.5 pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30 disabled:opacity-60"
-                placeholder="admin@example.com"
+                className={inputClass}
+                placeholder="you@example.com"
               />
             </div>
-          </div>
 
-          <div className="space-y-2">
-            <label
-              htmlFor="password"
-              className="text-xs uppercase tracking-wider text-muted-foreground"
-            >
-              Password
-            </label>
-            <div className="relative">
-              <Lock
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden
-              />
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={busy}
-                className="w-full rounded-lg border border-border bg-background py-2.5 pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30 disabled:opacity-60"
-                placeholder="••••••••••••"
-              />
+            <div className="space-y-2">
+              <label htmlFor="password" className="eyebrow block text-foreground">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={busy}
+                  className={`${inputClass} pr-13`}
+                  placeholder="Your password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((shown) => !shown)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  className="absolute right-1.5 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                >
+                  {showPassword ? <EyeOff size={18} strokeWidth={1.75} /> : <Eye size={18} strokeWidth={1.75} />}
+                </button>
+              </div>
             </div>
-          </div>
 
-          {error ? (
-            <p
-              role="alert"
-              className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
-            >
+            <p role="alert" className="min-h-6 text-[0.9375rem] font-medium text-destructive">
               {error}
             </p>
-          ) : null}
 
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
-          >
-            {busy ? "Authenticating…" : "Sign in"}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          This area is not indexed. Contact the site owner for access.
-        </p>
+            <button type="submit" disabled={busy} className="btn btn-primary w-full">
+              {busy ? (
+                <>
+                  <Loader2 size={18} className="animate-spin" /> Signing in…
+                </>
+              ) : (
+                <>
+                  Sign in <ArrowRight size={18} strokeWidth={1.75} className="go" />
+                </>
+              )}
+            </button>
+          </form>
+        </motion.div>
       </div>
     </div>
   );

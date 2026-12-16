@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import {
-  ArrowLeft,
   ChevronDown,
   ChevronRight,
   Loader2,
@@ -26,7 +24,7 @@ import {
   ErrorNote,
   Field,
   ListField,
-  SuccessNote,
+  notify,
   TextArea,
   TextInput,
 } from "@/components/admin/field";
@@ -60,7 +58,7 @@ export default function SkillsClient({ initial }: { initial: SkillsPayload | nul
 
   const [tab, setTab] = useState<Tab>("categories");
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const setNotice = notify;
 
   async function reload() {
     try {
@@ -74,24 +72,14 @@ export default function SkillsClient({ initial }: { initial: SkillsPayload | nul
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
-      <Link
-        href="/admin/dashboard"
-        className="mb-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-3 w-3" aria-hidden />
-        dashboard
-      </Link>
+    <div className="adm-page">
 
-      <h1 className="text-xl font-semibold tracking-tight">
-        <span className="gold-text">{"//"}</span> skills
-      </h1>
-      <p className="mt-1 text-xs text-muted-foreground">
+      <h1 className="adm-title">Skills</h1>
+      <p className="mt-2 mb-6 max-w-2xl text-sm text-muted-foreground">
         Category cards, their nested skills and spotlights, plus the quote and ticker strip.
       </p>
 
       <ErrorNote>{initial === null ? "Could not load skills from the API." : error}</ErrorNote>
-      <SuccessNote>{notice}</SuccessNote>
 
       <div role="tablist" aria-label="Skills sections" className="mt-6 flex gap-1.5">
         {TABS.map(({ key, label }) => (
@@ -220,7 +208,7 @@ function CategoriesPanel({
             setFormError(null);
             setEditing("new");
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          className="adm-btn adm-btn-primary"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden />
           Add category
@@ -228,7 +216,7 @@ function CategoriesPanel({
       </div>
 
       {editing ? (
-        <div className="glass-card mt-4 space-y-4 p-5">
+        <div className="panel mt-4 space-y-4 p-5">
           <h2 className="text-sm font-semibold">
             {editing === "new" ? "New category" : "Edit category"}
           </h2>
@@ -266,7 +254,7 @@ function CategoriesPanel({
               type="button"
               onClick={handleCategorySave}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="adm-btn adm-btn-primary"
             >
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
               {saving ? "Saving…" : "Save"}
@@ -275,7 +263,7 @@ function CategoriesPanel({
               type="button"
               onClick={() => setEditing(null)}
               disabled={saving}
-              className="rounded-lg border border-border px-3 py-2 text-xs transition-colors hover:bg-accent"
+              className="adm-btn"
             >
               Cancel
             </button>
@@ -291,7 +279,7 @@ function CategoriesPanel({
             items={categories}
             onReorder={(ids) => void handleCategoryReorder(ids)}
             renderItem={(category, handle) => (
-              <div className="glass-card p-4">
+              <div className="panel p-4">
                 <div className="flex items-center gap-3">
                   {handle}
                   <button
@@ -310,7 +298,7 @@ function CategoriesPanel({
 
                   {(() => {
                     const Icon = resolveSkillCategoryIcon(category.icon);
-                    return <Icon className="h-4 w-4 shrink-0 text-accent-gold" aria-hidden />;
+                    return <Icon className="h-4 w-4 shrink-0 text-foreground" aria-hidden />;
                   })()}
 
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{category.title}</span>
@@ -453,7 +441,7 @@ function SkillsEditor({
             type="button"
             onClick={handleAdd}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="adm-btn adm-btn-primary"
           >
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
             Add
@@ -462,7 +450,7 @@ function SkillsEditor({
             type="button"
             onClick={() => setAdding(false)}
             disabled={busy}
-            className="rounded-lg border border-border px-3 py-2 text-xs transition-colors hover:bg-accent"
+            className="adm-btn"
           >
             Cancel
           </button>
@@ -504,7 +492,7 @@ function SkillsEditor({
                     type="button"
                     onClick={() => setEditing(null)}
                     disabled={busy}
-                    className="rounded-lg border border-border px-3 py-2 text-xs transition-colors hover:bg-accent"
+                    className="adm-btn"
                   >
                     Cancel
                   </button>
@@ -619,7 +607,7 @@ function SpotlightEditor({
           type="button"
           onClick={handleSave}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="adm-btn adm-btn-primary"
         >
           {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
           Save spotlight
@@ -660,9 +648,9 @@ function QuotePanel({
   }
 
   return (
-    <section className="glass-card mt-6 space-y-4 p-5">
+    <section className="panel mt-6 space-y-4 p-5">
       <div className="flex items-center gap-2">
-        <Quote className="h-4 w-4 text-accent-gold" aria-hidden />
+        <Quote className="h-4 w-4 text-foreground" aria-hidden />
         <h2 className="text-sm font-semibold">Philosophy quote</h2>
       </div>
 
@@ -672,7 +660,11 @@ function QuotePanel({
         </p>
       ) : null}
 
-      <Field label="Quote" htmlFor="q-text">
+      <Field
+        label="Quote"
+        htmlFor="q-text"
+        hint="Shown large under the skills list. Wrap words in ==double equals== to strike them with the yellow marker."
+      >
         <TextArea id="q-text" value={text} onChange={setText} rows={4} disabled={busy} />
       </Field>
 
@@ -686,7 +678,7 @@ function QuotePanel({
         type="button"
         onClick={handleSave}
         disabled={busy}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+        className="adm-btn adm-btn-primary"
       >
         {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
         {busy ? "Saving…" : "Save quote"}
@@ -761,7 +753,7 @@ function TickerPanel({
 
   return (
     <section className="mt-6">
-      <div className="glass-card space-y-4 p-5">
+      <div className="panel space-y-4 p-5">
         <Field label="Add ticker skill" htmlFor="tk-label">
           <div className="flex flex-wrap items-end gap-2">
             <div className="min-w-[12rem] flex-1">
@@ -777,7 +769,7 @@ function TickerPanel({
               type="button"
               onClick={handleAdd}
               disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="adm-btn adm-btn-primary"
             >
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
               Add
@@ -821,13 +813,13 @@ function TickerPanel({
                     type="button"
                     onClick={() => setEditing(null)}
                     disabled={busy}
-                    className="rounded-lg border border-border px-3 py-2 text-xs transition-colors hover:bg-accent"
+                    className="adm-btn"
                   >
                     Cancel
                   </button>
                 </div>
               ) : (
-                <div className="glass-card flex items-center gap-3 p-3">
+                <div className="panel flex items-center gap-3 p-3">
                   {handle}
                   <span className="min-w-0 flex-1 truncate text-sm">{item.label}</span>
                   <button

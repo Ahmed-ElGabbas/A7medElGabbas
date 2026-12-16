@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   DndContext,
   KeyboardSensor,
@@ -40,6 +40,7 @@ export function SortableList<T extends { id: string }>({
   disabled?: boolean;
 }) {
   const [activeId, setActiveId] = useState<string | null>(null);
+  const dndId = useId();
 
   const sensors = useSensors(
     // A small activation distance keeps a click on a row's own buttons from
@@ -62,6 +63,9 @@ export function SortableList<T extends { id: string }>({
 
   return (
     <DndContext
+      // A stable id: without one dnd-kit numbers its aria-describedby from a
+      // module counter, which differs between the server render and the browser.
+      id={dndId}
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragStart={(event) => setActiveId(String(event.active.id))}

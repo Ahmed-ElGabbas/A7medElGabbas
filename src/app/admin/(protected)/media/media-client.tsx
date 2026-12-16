@@ -1,15 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, Copy, Trash2 } from "lucide-react";
+import { Copy, Trash2 } from "lucide-react";
 import {
   adminApi,
   formatBytes,
   type AdminMediaAsset,
   type MediaStatus,
 } from "@/lib/admin-api";
-import { ErrorNote, SuccessNote } from "@/components/admin/field";
+import { ErrorNote, notify } from "@/components/admin/field";
 import { AssetThumb, UploadDropzone } from "@/components/admin/upload-dropzone";
 
 export default function AdminMediaClient({
@@ -25,7 +24,7 @@ export default function AdminMediaClient({
     initialItems === null ? "Could not load the media library from the API." : null,
   );
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const setNotice = notify;
 
   /** Refetch after a mutation. Never called on mount — the page server-fetches. */
   async function load() {
@@ -64,26 +63,16 @@ export default function AdminMediaClient({
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
-      <Link
-        href="/admin/dashboard"
-        className="mb-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-3 w-3" aria-hidden />
-        dashboard
-      </Link>
+    <div className="adm-page">
 
-      <h1 className="mb-1 text-xl font-semibold tracking-tight">
-        <span className="gold-text">{"//"}</span> media
-      </h1>
-      <p className="mb-6 text-xs text-muted-foreground">
+      <h1 className="adm-title">Media</h1>
+      <p className="mt-2 mb-6 max-w-2xl text-sm text-muted-foreground">
         Uploads go straight to Cloudflare R2 through a short-lived presigned link.
       </p>
 
       <ErrorNote>{error ?? loadError}</ErrorNote>
-      <SuccessNote>{notice}</SuccessNote>
 
-      <section className="glass-card mb-8 p-5">
+      <section className="panel mb-8 p-5">
         <h2 className="mb-3 text-sm font-semibold">Upload</h2>
         {status ? (
           <UploadDropzone
@@ -112,7 +101,7 @@ export default function AdminMediaClient({
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {assets.map((asset) => (
-            <li key={asset.id} className="glass-card space-y-2 p-3">
+            <li key={asset.id} className="panel space-y-2 p-3">
               <AssetThumb asset={asset} className="h-28 w-full" />
               <div className="min-w-0">
                 <p className="truncate text-xs font-medium">

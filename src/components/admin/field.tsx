@@ -8,11 +8,13 @@
  * classes here means one place to restyle every field later.
  */
 
-export const inputClass =
-  "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30 disabled:opacity-60";
+import { useEffect } from "react";
+import { toast } from "sonner";
 
-export const labelClass =
-  "block text-xs uppercase tracking-wider text-muted-foreground";
+export const inputClass =
+  "min-h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-[0.9375rem] outline-none transition-colors placeholder:text-muted-foreground focus:border-foreground focus:ring-1 focus:ring-foreground disabled:opacity-60";
+
+export const labelClass = "eyebrow block text-foreground";
 
 export function Field({
   label,
@@ -31,7 +33,7 @@ export function Field({
         {label}
       </label>
       {children}
-      {hint ? <p className="text-[11px] text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="text-[0.8125rem] leading-snug text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -110,7 +112,7 @@ export function CheckboxField({
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="h-4 w-4 accent-[var(--color-accent-gold)]"
+        className="h-4 w-4 accent-[var(--foreground)]"
       />
       <span>{label}</span>
     </label>
@@ -153,12 +155,28 @@ export function ListField({
   );
 }
 
+/**
+ * "Saved" messages are toasts: they confirm and leave, wherever on the page
+ * the save button was. Named and shaped like the state setter it replaced.
+ */
+export function notify(message: string | null) {
+  if (message) toast.success(message);
+}
+
+/**
+ * Errors stay on the page until they are fixed, and are also raised as a toast
+ * because the note sits at the top while the form that failed may be far below.
+ */
 export function ErrorNote({ children }: { children: React.ReactNode }) {
+  useEffect(() => {
+    if (typeof children === "string" && children) toast.error(children);
+  }, [children]);
+
   if (!children) return null;
   return (
     <p
       role="alert"
-      className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+      className="mb-4 rounded-lg border border-destructive px-3 py-2.5 text-sm font-medium text-destructive"
     >
       {children}
     </p>
@@ -168,7 +186,7 @@ export function ErrorNote({ children }: { children: React.ReactNode }) {
 export function SuccessNote({ children }: { children: React.ReactNode }) {
   if (!children) return null;
   return (
-    <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+    <p role="status" className="mb-4 inline-block rounded-lg bg-marker px-3 py-2 text-sm font-medium text-marker-foreground">
       {children}
     </p>
   );

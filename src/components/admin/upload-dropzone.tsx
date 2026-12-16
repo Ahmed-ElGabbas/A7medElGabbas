@@ -91,14 +91,14 @@ export function UploadDropzone({
           blockedReason
             ? "cursor-not-allowed border-border opacity-60"
             : isDragActive
-              ? "cursor-copy border-accent-gold bg-accent/10"
-              : "cursor-pointer border-border hover:border-accent-gold/60 hover:bg-muted/30"
+              ? "cursor-copy border-foreground bg-accent"
+              : "cursor-pointer border-border hover:border-foreground hover:bg-muted/30"
         }`}
       >
         <input {...getInputProps()} />
         <div className="flex flex-col items-center gap-2">
           {busy ? (
-            <Loader2 className="h-5 w-5 animate-spin text-accent-gold" aria-hidden />
+            <Loader2 className="h-5 w-5 animate-spin text-foreground" aria-hidden />
           ) : (
             <UploadCloud className="h-5 w-5 text-muted-foreground" aria-hidden />
           )}

@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import {
-  ArrowLeft,
   GraduationCap,
   Loader2,
   Pencil,
@@ -23,7 +21,7 @@ import {
   ErrorNote,
   Field,
   ListField,
-  SuccessNote,
+  notify,
   TextArea,
   TextInput,
 } from "@/components/admin/field";
@@ -78,7 +76,7 @@ export default function ExperienceClient({ initial }: { initial: ExperiencePaylo
 
   const [tab, setTab] = useState<Tab>("roles");
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const setNotice = notify;
 
   async function reload() {
     try {
@@ -97,24 +95,14 @@ export default function ExperienceClient({ initial }: { initial: ExperiencePaylo
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
-      <Link
-        href="/admin/dashboard"
-        className="mb-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-3 w-3" aria-hidden />
-        dashboard
-      </Link>
+    <div className="adm-page">
 
-      <h1 className="text-xl font-semibold tracking-tight">
-        <span className="gold-text">{"//"}</span> experience
-      </h1>
-      <p className="mt-1 text-xs text-muted-foreground">
+      <h1 className="adm-title">Experience</h1>
+      <p className="mt-2 mb-6 max-w-2xl text-sm text-muted-foreground">
         Roles, education, and the future-goals callout. Course lists are now editable here.
       </p>
 
       <ErrorNote>{initial === null ? "Could not load experience data from the API." : error}</ErrorNote>
-      <SuccessNote>{notice}</SuccessNote>
 
       <div role="tablist" aria-label="Experience sections" className="mt-6 flex gap-1.5">
         {TABS.map(({ key, label }) => (
@@ -230,7 +218,7 @@ function RolesPanel({
             setFormError(null);
             setEditing("new");
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          className="adm-btn adm-btn-primary"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden />
           Add role
@@ -238,7 +226,7 @@ function RolesPanel({
       </div>
 
       {editing ? (
-        <div className="glass-card mt-4 space-y-4 p-5">
+        <div className="panel mt-4 space-y-4 p-5">
           <h2 className="text-sm font-semibold">{editing === "new" ? "New role" : "Edit role"}</h2>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -293,7 +281,7 @@ function RolesPanel({
               type="button"
               onClick={handleSave}
               disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="adm-btn adm-btn-primary"
             >
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
               {busy ? "Saving…" : "Save"}
@@ -302,7 +290,7 @@ function RolesPanel({
               type="button"
               onClick={() => setEditing(null)}
               disabled={busy}
-              className="rounded-lg border border-border px-3 py-2 text-xs transition-colors hover:bg-accent"
+              className="adm-btn"
             >
               Cancel
             </button>
@@ -318,7 +306,7 @@ function RolesPanel({
             items={items}
             onReorder={(ids) => void handleReorder(ids)}
             renderItem={(item, handle) => (
-              <div className="glass-card p-4">
+              <div className="panel p-4">
                 <div className="flex items-center gap-3">
                   {handle}
                   <div className="min-w-0 flex-1">
@@ -445,7 +433,7 @@ function EducationPanel({
             setFormError(null);
             setEditing("new");
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          className="adm-btn adm-btn-primary"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden />
           Add education
@@ -453,7 +441,7 @@ function EducationPanel({
       </div>
 
       {editing ? (
-        <div className="glass-card mt-4 space-y-4 p-5">
+        <div className="panel mt-4 space-y-4 p-5">
           <h2 className="text-sm font-semibold">
             {editing === "new" ? "New education entry" : "Edit education entry"}
           </h2>
@@ -519,7 +507,7 @@ function EducationPanel({
               type="button"
               onClick={handleSave}
               disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="adm-btn adm-btn-primary"
             >
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
               {busy ? "Saving…" : "Save"}
@@ -528,7 +516,7 @@ function EducationPanel({
               type="button"
               onClick={() => setEditing(null)}
               disabled={busy}
-              className="rounded-lg border border-border px-3 py-2 text-xs transition-colors hover:bg-accent"
+              className="adm-btn"
             >
               Cancel
             </button>
@@ -544,10 +532,10 @@ function EducationPanel({
             items={items}
             onReorder={(ids) => void handleReorder(ids)}
             renderItem={(item, handle) => (
-              <div className="glass-card p-4">
+              <div className="panel p-4">
                 <div className="flex items-center gap-3">
                   {handle}
-                  <GraduationCap className="h-4 w-4 shrink-0 text-accent-gold" aria-hidden />
+                  <GraduationCap className="h-4 w-4 shrink-0 text-foreground" aria-hidden />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-medium">{item.degree}</div>
                     <div className="truncate text-[11px] text-muted-foreground">
@@ -626,9 +614,9 @@ function GoalsPanel({
   }
 
   return (
-    <section className="glass-card mt-6 space-y-4 p-5">
+    <section className="panel mt-6 space-y-4 p-5">
       <div className="flex items-center gap-2">
-        <Target className="h-4 w-4 text-accent-gold" aria-hidden />
+        <Target className="h-4 w-4 text-foreground" aria-hidden />
         <h2 className="text-sm font-semibold">Future goals</h2>
       </div>
 
@@ -666,7 +654,7 @@ function GoalsPanel({
         type="button"
         onClick={handleSave}
         disabled={busy}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+        className="adm-btn adm-btn-primary"
       >
         {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
         {busy ? "Saving…" : "Save future goals"}

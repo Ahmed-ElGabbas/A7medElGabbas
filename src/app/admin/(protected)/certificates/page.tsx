@@ -5,7 +5,6 @@ import { readDeepLinkParams } from "@/lib/admin-deep-link";
 import type {
   AdminCertificate,
   AdminCertificateStat,
-  AdminIssuingOrganization,
   CategoryOption,
 } from "@/lib/admin-api";
 import AdminCertificatesClient from "./certificates-client";
@@ -29,17 +28,13 @@ export default async function AdminCertificatesPage({
   const cookieHeader = (await cookies()).toString();
   const deepLink = readDeepLinkParams(await searchParams);
 
-  const [certificates, categories, stats, organizations] = await Promise.all([
+  const [certificates, categories, stats] = await Promise.all([
     adminServerFetch<{ items: AdminCertificate[] }>("/certificates", cookieHeader),
     adminServerFetch<{ categories: CategoryOption[] }>(
       "/certificates/categories",
       cookieHeader,
     ),
     adminServerFetch<{ items: AdminCertificateStat[] }>("/certificates/stats", cookieHeader),
-    adminServerFetch<{ items: AdminIssuingOrganization[] }>(
-      "/certificates/issuing-organizations",
-      cookieHeader,
-    ),
   ]);
 
   return (
@@ -47,7 +42,6 @@ export default async function AdminCertificatesPage({
       initialItems={certificates?.items ?? null}
       initialCategories={categories?.categories ?? null}
       initialStats={stats?.items ?? null}
-      initialOrganizations={organizations?.items ?? null}
       deepLinkId={deepLink.targetId}
       openNew={deepLink.openNew}
     />

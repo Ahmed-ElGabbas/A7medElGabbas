@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useState, useSyncExternalStore } from "react";
 import {
-  ArrowLeft,
   Loader2,
   Pencil,
   Plus,
@@ -21,19 +19,32 @@ import {
 import {
   ErrorNote,
   Field,
+  inputClass,
   ListField,
-  SuccessNote,
+  notify,
   TextInput,
 } from "@/components/admin/field";
 import { SortableList } from "@/components/admin/sortable-list";
+import { UI_TEXT_FIELDS } from "@/lib/ui-text";
 
-type Tab = "identity" | "links" | "nav" | "headings";
+type Tab = "identity" | "links" | "nav" | "headings" | "labels";
+
+/**
+ * Every zone the browser knows, read on the client only: the server's list can
+ * differ, and a different <option> list would break hydration.
+ */
+let zoneCache: string[] | null = null;
+const NO_ZONES: string[] = [];
+const readZones = () => (zoneCache ??= Intl.supportedValuesOf("timeZone"));
+const subscribeNever = () => () => {};
+const LABEL_GROUPS = [...new Set(UI_TEXT_FIELDS.map((field) => field.group))];
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: "identity", label: "Identity" },
   { id: "links", label: "Social links" },
   { id: "nav", label: "Navigation" },
   { id: "headings", label: "Section headings" },
+  { id: "labels", label: "Labels" },
 ];
 
 /**
@@ -64,6 +75,7 @@ export default function SiteConfigClient({
   initialTab?: Tab;
 }) {
   const [tab, setTab] = useState<Tab>(initialTab ?? "identity");
+  const zones = useSyncExternalStore(subscribeNever, readZones, () => NO_ZONES);
 
   const [config, setConfig] = useState<AdminSiteConfig | null>(initialConfig);
   const [links, setLinks] = useState<AdminSocialLinks | null>(initialLinks);
@@ -79,7 +91,7 @@ export default function SiteConfigClient({
       : null,
   );
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const setNotice = notify;
   const [saving, setSaving] = useState(false);
 
   // Heading drafts are held separately so switching tabs never discards a
@@ -115,6 +127,14 @@ export default function SiteConfigClient({
         status: config.status?.trim() || null,
         statusSubtext: config.statusSubtext?.trim() || null,
         roles: config.roles,
+        defaultTheme: config.defaultTheme ?? "light",
+        timeZone: config.timeZone ?? "Africa/Cairo",
+        // Blank labels are dropped, which puts the default back.
+        uiText: Object.fromEntries(
+          Object.entries(config.uiText ?? {})
+            .map(([key, value]) => [key, value.trim()])
+            .filter(([, value]) => value),
+        ),
       });
       setConfig(updated);
       setNotice("Site config saved.");
@@ -239,20 +259,11 @@ export default function SiteConfigClient({
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
-      <Link
-        href="/admin/dashboard"
-        className="mb-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-3 w-3" aria-hidden />
-        dashboard
-      </Link>
+    <div className="adm-page">
 
-      <h1 className="text-xl font-semibold tracking-tight">
-        <span className="gold-text">{"//"}</span> site config
-      </h1>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Identity, social links, navigation, and the six section headings.
+      <h1 className="adm-title">Site config</h1>
+      <p className="mt-2 mb-6 max-w-2xl text-sm text-muted-foreground">
+        Identity, social links, navigation, the six section headings, and the button labels.
       </p>
 
       <div className="mt-6 flex flex-wrap gap-2">
@@ -264,11 +275,10 @@ export default function SiteConfigClient({
       </div>
 
       <ErrorNote>{error ?? loadError}</ErrorNote>
-      <SuccessNote>{notice}</SuccessNote>
 
       {/* ----------------------------- identity ----------------------------- */}
       {tab === "identity" ? (
-        <section className="glass-card mt-6 space-y-4 p-5">
+        <section className="panel mt-6 space-y-4 p-5">
           {config === null ? (
             <p className="text-sm text-muted-foreground">
               No site config row found. Run the seed script, or save once here to create it.
@@ -314,7 +324,7 @@ export default function SiteConfigClient({
                 />
               </Field>
 
-              <Field label="Headline" htmlFor="sc-headline" hint="Optional one-liner above the title.">
+              <Field label="Headline" htmlFor="sc-headline" hint="The paragraph under the rotating role in the hero. Wrap words in ==double equals== to mark them.">
                 <TextInput
                   id="sc-headline"
                   value={config.headline ?? ""}
@@ -381,6 +391,42 @@ export default function SiteConfigClient({
               </Field>
 
               <div className="grid gap-4 sm:grid-cols-2">
+                <Field
+                  label="Starting theme"
+                  htmlFor="sc-theme"
+                  hint="What a first-time visitor sees. Once they use the switch, their own choice is remembered."
+                >
+                  <select
+                    id="sc-theme"
+                    value={config.defaultTheme ?? "light"}
+                    onChange={(event) =>
+                      setConfig({ ...config, defaultTheme: event.target.value === "dark" ? "dark" : "light" })
+                    }
+                    disabled={saving}
+                    className={inputClass}
+                  >
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                  </select>
+                </Field>
+                <Field label="Clock time zone" htmlFor="sc-zone" hint="The local time shown in the navbar.">
+                  <select
+                    id="sc-zone"
+                    value={config.timeZone ?? "Africa/Cairo"}
+                    onChange={(event) => setConfig({ ...config, timeZone: event.target.value })}
+                    disabled={saving}
+                    className={inputClass}
+                  >
+                    {[...new Set([config.timeZone ?? "Africa/Cairo", ...zones])].map((zone) => (
+                      <option key={zone} value={zone}>
+                        {zone.replace(/_/g, " ")}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Availability status" htmlFor="sc-status" hint="Short label, e.g. Available For Hire.">
                   <TextInput
                     id="sc-status"
@@ -403,7 +449,7 @@ export default function SiteConfigClient({
                 type="button"
                 onClick={handleConfigSave}
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+                className="adm-btn adm-btn-primary"
               >
                 {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Save className="h-3.5 w-3.5" aria-hidden />}
                 {saving ? "Saving…" : "Save site config"}
@@ -413,9 +459,61 @@ export default function SiteConfigClient({
         </section>
       ) : null}
 
+      {/* ------------------------------ labels ------------------------------ */}
+      {tab === "labels" ? (
+        <section className="panel mt-6 space-y-6 p-5">
+          {config === null ? (
+            <p className="text-sm text-muted-foreground">
+              No site config row found. Save the Identity tab once to create it.
+            </p>
+          ) : (
+            <>
+              <div>
+                <h2 className="text-sm font-semibold">Button labels and form placeholders</h2>
+                <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+                  The grey text in each box is what the site says now. Type to replace it; clear a box to go
+                  back to it.
+                </p>
+              </div>
+
+              {LABEL_GROUPS.map((group) => (
+                <fieldset key={group} className="space-y-4 border-t border-border pt-4">
+                  <legend className="float-left mb-4 w-full text-sm font-semibold">{group}</legend>
+                  <div className="clear-both grid gap-4 sm:grid-cols-2">
+                    {UI_TEXT_FIELDS.filter((field) => field.group === group).map((field) => (
+                      <Field key={field.key} label={field.name} htmlFor={`ui-${field.key}`}>
+                        <TextInput
+                          id={`ui-${field.key}`}
+                          value={config.uiText?.[field.key] ?? ""}
+                          onChange={(value) =>
+                            setConfig({ ...config, uiText: { ...config.uiText, [field.key]: value } })
+                          }
+                          placeholder={field.fallback}
+                          disabled={saving}
+                        />
+                      </Field>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+
+              <button
+                type="button"
+                onClick={handleConfigSave}
+                disabled={saving}
+                className="adm-btn adm-btn-primary"
+              >
+                {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Save className="h-3.5 w-3.5" aria-hidden />}
+                {saving ? "Saving…" : "Save labels"}
+              </button>
+            </>
+          )}
+        </section>
+      ) : null}
+
       {/* --------------------------- social links --------------------------- */}
       {tab === "links" ? (
-        <section className="glass-card mt-6 space-y-4 p-5">
+        <section className="panel mt-6 space-y-4 p-5">
           <h2 className="text-sm font-semibold">Social links</h2>
           {links === null ? (
             <p className="text-sm text-muted-foreground">No social links row found. Run the seed script.</p>
@@ -475,7 +573,7 @@ export default function SiteConfigClient({
                 type="button"
                 onClick={handleLinksSave}
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+                className="adm-btn adm-btn-primary"
               >
                 {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Save className="h-3.5 w-3.5" aria-hidden />}
                 {saving ? "Saving…" : "Save social links"}
@@ -488,16 +586,21 @@ export default function SiteConfigClient({
       {/* ---------------------------- navigation ---------------------------- */}
       {tab === "nav" ? (
         <>
-          <section className="glass-card mt-6 space-y-4 p-5">
+          <section className="panel mt-6 space-y-4 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold">Navigation</h2>
+              <div>
+                <h2 className="text-sm font-semibold">Navigation</h2>
+                <p className="mt-1 text-[0.8125rem] text-muted-foreground">
+                  The page follows this order: drag a link and its section moves with it.
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => {
                   setNavDraft({ label: "", href: "" });
                   setNavEditing("new");
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                className="adm-btn adm-btn-primary"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden />
                 Add item
@@ -527,7 +630,7 @@ export default function SiteConfigClient({
                     type="button"
                     onClick={handleNavSave}
                     disabled={saving}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+                    className="adm-btn adm-btn-primary"
                   >
                     {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
                     {saving ? "Saving…" : "Save"}
@@ -536,7 +639,7 @@ export default function SiteConfigClient({
                     type="button"
                     onClick={() => setNavEditing(null)}
                     disabled={saving}
-                    className="rounded-lg border border-border px-3 py-2 text-xs transition-colors hover:bg-accent"
+                    className="adm-btn"
                   >
                     Cancel
                   </button>
@@ -553,7 +656,7 @@ export default function SiteConfigClient({
                 items={nav}
                 onReorder={(ids) => void handleNavReorder(ids)}
                 renderItem={(item, handle) => (
-                  <div className="glass-card flex items-center gap-3 p-4">
+                  <div className="panel flex items-center gap-3 p-4">
                     {handle}
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium">{item.label}</div>
@@ -605,7 +708,7 @@ export default function SiteConfigClient({
             const row = headings.find((h) => h.key === key) ?? null;
             const dirty = key in headingDrafts;
             return (
-              <div key={key} className="glass-card space-y-3 p-5">
+              <div key={key} className="panel space-y-3 p-5">
                 <div className="flex items-center justify-between gap-2">
                   <code className="text-[11px] text-muted-foreground">{key}</code>
                   {row === null ? <span className="text-[11px] text-muted-foreground">not seeded</span> : null}
@@ -642,7 +745,11 @@ export default function SiteConfigClient({
                   />
                 </Field>
 
-                <Field label="Subtitle" htmlFor={`h-${key}-subtitle`}>
+                <Field
+                  label="Subtitle"
+                  htmlFor={`h-${key}-subtitle`}
+                  hint="Shown as the handwritten note beside the heading, so keep it to a line or two."
+                >
                   <TextInput
                     id={`h-${key}-subtitle`}
                     value={row ? headingValue(row, "subtitle") : ""}
@@ -656,7 +763,7 @@ export default function SiteConfigClient({
                   type="button"
                   onClick={() => void handleHeadingSave(key)}
                   disabled={!dirty || savingHeading !== null}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
+                  className="adm-btn adm-btn-primary disabled:opacity-40"
                 >
                   {savingHeading === key ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />

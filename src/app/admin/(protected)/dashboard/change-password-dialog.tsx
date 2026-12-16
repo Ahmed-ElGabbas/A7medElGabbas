@@ -97,15 +97,15 @@ export default function AdminChangePasswordDialog({ email }: { email: string }) 
       <button
         type="button"
         onClick={openDialog}
-        className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-xs transition-colors hover:border-accent-gold/45 hover:bg-accent/10"
+        className="adm-btn"
       >
-        <KeyRound className="h-3.5 w-3.5 gold-text" aria-hidden />
+        <KeyRound className="h-3.5 w-3.5 text-foreground" aria-hidden />
         Change password
       </button>
 
       {open ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) close();
           }}
@@ -115,14 +115,14 @@ export default function AdminChangePasswordDialog({ email }: { email: string }) 
             role="dialog"
             aria-modal="true"
             aria-labelledby="change-password-title"
-            className="glass-panel w-full max-w-md p-6"
+            className="panel w-full max-w-md p-6"
           >
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
                 <h2 id="change-password-title" className="text-base font-semibold tracking-tight">
-                  <span className="gold-text">{"//"}</span> change password
+                  Change password
                 </h2>
-                <p className="mt-1 text-xs text-muted-foreground">{email}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{email}</p>
               </div>
               <button
                 type="button"
@@ -136,8 +136,8 @@ export default function AdminChangePasswordDialog({ email }: { email: string }) 
 
             {done ? (
               <div className="space-y-4">
-                <p className="flex items-start gap-2 rounded-xl border border-accent-gold/40 bg-accent/10 px-3 py-3 text-xs text-foreground">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 gold-text" aria-hidden />
+                <p className="flex items-start gap-2 rounded-xl border border-foreground bg-accent px-3 py-3 text-xs text-foreground">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-foreground" aria-hidden />
                   <span>
                     Password updated, and every other signed-in device has been signed out. This
                     browser stays signed in; anything else will need the new password.
@@ -146,7 +146,7 @@ export default function AdminChangePasswordDialog({ email }: { email: string }) 
                 <button
                   type="button"
                   onClick={close}
-                  className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                  className="adm-btn adm-btn-primary w-full"
                 >
                   Done
                 </button>
@@ -156,7 +156,7 @@ export default function AdminChangePasswordDialog({ email }: { email: string }) 
                 <div className="space-y-2">
                   <label
                     htmlFor="current-password"
-                    className="text-xs uppercase tracking-wider text-muted-foreground"
+                    className="eyebrow"
                   >
                     Current password
                   </label>
@@ -169,14 +169,14 @@ export default function AdminChangePasswordDialog({ email }: { email: string }) 
                     value={currentPassword}
                     onChange={(event) => setCurrentPassword(event.target.value)}
                     disabled={busy}
-                    className="w-full rounded-lg border border-border bg-background py-2.5 px-3 text-sm outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30 disabled:opacity-60"
+                    className="h-11 w-full rounded-lg border border-input bg-card px-3 text-[0.9375rem] outline-none transition-colors focus:border-foreground focus:ring-1 focus:ring-foreground disabled:opacity-60"
                   />
                 </div>
 
                 <div className="space-y-2">
                   <label
                     htmlFor="new-password"
-                    className="text-xs uppercase tracking-wider text-muted-foreground"
+                    className="eyebrow"
                   >
                     New password
                   </label>
@@ -189,7 +189,7 @@ export default function AdminChangePasswordDialog({ email }: { email: string }) 
                     value={newPassword}
                     onChange={(event) => setNewPassword(event.target.value)}
                     disabled={busy}
-                    className="w-full rounded-lg border border-border bg-background py-2.5 px-3 text-sm outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30 disabled:opacity-60"
+                    className="h-11 w-full rounded-lg border border-input bg-card px-3 text-[0.9375rem] outline-none transition-colors focus:border-foreground focus:ring-1 focus:ring-foreground disabled:opacity-60"
                   />
                   <p className="text-[11px] text-muted-foreground">
                     At least {MIN_LENGTH} characters. A passphrase you can remember beats a short
@@ -200,7 +200,7 @@ export default function AdminChangePasswordDialog({ email }: { email: string }) 
                 <div className="space-y-2">
                   <label
                     htmlFor="confirm-password"
-                    className="text-xs uppercase tracking-wider text-muted-foreground"
+                    className="eyebrow"
                   >
                     Confirm new password
                   </label>
@@ -213,7 +213,7 @@ export default function AdminChangePasswordDialog({ email }: { email: string }) 
                     value={confirmPassword}
                     onChange={(event) => setConfirmPassword(event.target.value)}
                     disabled={busy}
-                    className="w-full rounded-lg border border-border bg-background py-2.5 px-3 text-sm outline-none transition-colors focus:border-ring focus:ring-2 focus:ring-ring/30 disabled:opacity-60"
+                    className="h-11 w-full rounded-lg border border-input bg-card px-3 text-[0.9375rem] outline-none transition-colors focus:border-foreground focus:ring-1 focus:ring-foreground disabled:opacity-60"
                   />
                 </div>
 
@@ -229,7 +229,7 @@ export default function AdminChangePasswordDialog({ email }: { email: string }) 
                 <button
                   type="submit"
                   disabled={busy}
-                  className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+                  className="adm-btn adm-btn-primary w-full"
                 >
                   {busy ? "Updating…" : "Update password"}
                 </button>

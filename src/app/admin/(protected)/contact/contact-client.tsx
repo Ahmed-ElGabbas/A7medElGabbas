@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, Mail, MailOpen, Reply } from "lucide-react";
+import { Mail, MailOpen, Reply } from "lucide-react";
 import {
   adminApi,
   type AdminContactSubmission,
   type ContactInbox,
 } from "@/lib/admin-api";
-import { ErrorNote, SuccessNote } from "@/components/admin/field";
+import { ErrorNote, notify } from "@/components/admin/field";
 
 type Filter = "all" | "unread";
 
@@ -32,7 +31,7 @@ export default function AdminContactClient({
   const loadError =
     initialInbox === null ? "Could not load the contact inbox from the API." : null;
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const setNotice = notify;
   const [filter, setFilter] = useState<Filter>("all");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -91,31 +90,21 @@ export default function AdminContactClient({
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
-      <Link
-        href="/admin/dashboard"
-        className="mb-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-3 w-3" aria-hidden />
-        dashboard
-      </Link>
+    <div className="adm-page">
 
       <div className="mb-1 flex flex-wrap items-baseline gap-2">
-        <h1 className="text-xl font-semibold tracking-tight">
-          <span className="gold-text">{"//"}</span> contact inbox
-        </h1>
+        <h1 className="adm-title">Contact inbox</h1>
         {unreadCount > 0 ? (
-          <span className="rounded-full border border-accent-gold/40 bg-accent/10 px-2 py-0.5 text-[10px] uppercase tracking-wider text-accent-gold">
+          <span className="rounded-full border border-foreground bg-accent px-2 py-0.5 text-[10px] uppercase tracking-wider text-foreground">
             {unreadCount} unread
           </span>
         ) : null}
       </div>
-      <p className="mb-6 text-xs text-muted-foreground">
+      <p className="mt-2 mb-6 max-w-2xl text-sm text-muted-foreground">
         Replying opens your own mail client — there is no in-app composer.
       </p>
 
       <ErrorNote>{error ?? loadError}</ErrorNote>
-      <SuccessNote>{notice}</SuccessNote>
 
       {notifications && !notifications.configured ? (
         <p className="mb-4 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
@@ -142,7 +131,7 @@ export default function AdminContactClient({
               onClick={() => setFilter(value)}
               className={`rounded-md px-3 py-1 text-xs transition-colors ${
                 filter === value
-                  ? "bg-accent/15 text-accent-gold"
+                  ? "bg-accent text-foreground"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -166,8 +155,8 @@ export default function AdminContactClient({
               <li
                 key={submission.id}
                 ref={isHighlighted ? highlightedRef : undefined}
-                className={`glass-card p-4 transition-colors ${
-                  isHighlighted ? "border-accent-gold/60" : ""
+                className={`panel p-4 transition-colors ${
+                  isHighlighted ? "border-foreground" : ""
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -175,7 +164,7 @@ export default function AdminContactClient({
                     <div className="flex flex-wrap items-center gap-2">
                       {!submission.read ? (
                         <span
-                          className="h-2 w-2 shrink-0 rounded-full bg-accent-gold"
+                          className="h-2 w-2 shrink-0 rounded-full bg-marker"
                           aria-label="Unread"
                         />
                       ) : null}
@@ -223,7 +212,7 @@ export default function AdminContactClient({
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <a
                     href={mailtoFor(submission)}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-[11px] transition-colors hover:border-accent-gold hover:bg-accent/10"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-[11px] transition-colors hover:border-foreground hover:bg-accent"
                   >
                     <Reply className="h-3 w-3" aria-hidden />
                     Reply
@@ -233,7 +222,7 @@ export default function AdminContactClient({
                     type="button"
                     onClick={() => void toggleRead(submission)}
                     disabled={pendingId === submission.id}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-[11px] transition-colors hover:bg-accent/10 disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-[11px] transition-colors hover:bg-accent disabled:opacity-60"
                   >
                     {submission.read ? (
                       <Mail className="h-3 w-3" aria-hidden />
@@ -252,7 +241,7 @@ export default function AdminContactClient({
                   </button>
 
                   {!submission.read ? (
-                    <span className="ml-auto rounded-full border border-accent-gold/40 bg-accent/10 px-2 py-0.5 text-[10px] uppercase tracking-wider text-accent-gold">
+                    <span className="ml-auto rounded-full border border-foreground bg-accent px-2 py-0.5 text-[10px] uppercase tracking-wider text-foreground">
                       unread
                     </span>
                   ) : null}

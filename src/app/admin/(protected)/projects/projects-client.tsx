@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, Loader2, Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { Loader2, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import {
   AdminApiError,
   adminApi,
@@ -13,7 +12,7 @@ import {
   ErrorNote,
   Field,
   ListField,
-  SuccessNote,
+  notify,
   TextArea,
   TextInput,
 } from "@/components/admin/field";
@@ -30,6 +29,9 @@ interface ProjectDraft {
   imageUrl: string;
   githubUrl: string;
   demoUrl: string;
+  body: string;
+  /** One media reference per line. */
+  gallery: string;
 }
 
 const EMPTY: ProjectDraft = {
@@ -41,6 +43,8 @@ const EMPTY: ProjectDraft = {
   imageUrl: "",
   githubUrl: "",
   demoUrl: "",
+  body: "",
+  gallery: "",
 };
 
 function toDraft(project: AdminProject): ProjectDraft {
@@ -53,6 +57,8 @@ function toDraft(project: AdminProject): ProjectDraft {
     imageUrl: project.imageUrl ?? "",
     githubUrl: project.githubUrl ?? "",
     demoUrl: project.demoUrl ?? "",
+    body: project.body ?? "",
+    gallery: (project.gallery ?? []).join("\n"),
   };
 }
 
@@ -67,6 +73,11 @@ function toPayload(draft: ProjectDraft) {
     imageUrl: draft.imageUrl.trim() || null,
     githubUrl: draft.githubUrl.trim() || null,
     demoUrl: draft.demoUrl.trim() || null,
+    body: draft.body.trim(),
+    gallery: draft.gallery
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean),
   };
 }
 
@@ -91,7 +102,7 @@ export default function AdminProjectsClient({
     initialItems === null ? "Could not load projects from the API." : null,
   );
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const setNotice = notify;
 
   // null = list view; "new" = blank draft; an id = editing that project.
   const [editing, setEditing] = useState<string | "new" | null>(null);
@@ -185,28 +196,19 @@ export default function AdminProjectsClient({
   });
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
-      <Link
-        href="/admin/dashboard"
-        className="mb-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-3 w-3" aria-hidden />
-        dashboard
-      </Link>
+    <div className="adm-page">
 
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">
-            <span className="gold-text">{"//"}</span> projects
-          </h1>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <h1 className="adm-title">Projects</h1>
+          <p className="mt-2 mb-6 max-w-2xl text-sm text-muted-foreground">
             Drag the handle to reorder. Changes go live immediately.
           </p>
         </div>
         <button
           type="button"
           onClick={startCreate}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          className="adm-btn adm-btn-primary"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden />
           Add project
@@ -214,10 +216,9 @@ export default function AdminProjectsClient({
       </div>
 
       <ErrorNote>{error ?? loadError}</ErrorNote>
-      <SuccessNote>{notice}</SuccessNote>
 
       {editing ? (
-        <section className="glass-card mb-6 space-y-4 p-5">
+        <section className="panel mb-6 space-y-4 p-5">
           <h2 className="text-sm font-semibold">
             {editing === "new" ? "New project" : "Edit project"}
           </h2>
@@ -262,7 +263,7 @@ export default function AdminProjectsClient({
                   type="button"
                   onClick={() => setDraft({ ...draft, category })}
                   disabled={saving}
-                  className="rounded-full border border-border px-2.5 py-0.5 text-[11px] transition-colors hover:border-accent-gold hover:bg-accent/10"
+                  className="rounded-full border border-border px-2.5 py-0.5 text-[11px] transition-colors hover:border-foreground hover:bg-accent"
                 >
                   {category}
                 </button>
@@ -298,6 +299,36 @@ export default function AdminProjectsClient({
             hint="Optional. Must be https."
           />
 
+          <Field
+            label="Project page: write-up"
+            htmlFor="pr-body"
+            hint="Optional. Shown on the project's own page under the summary. Leave a blank line between paragraphs, start a line with ## for a heading, and wrap words in ==double equals== to mark them."
+          >
+            <TextArea
+              id="pr-body"
+              rows={10}
+              value={draft.body}
+              onChange={(body) => setDraft({ ...draft, body })}
+              placeholder={"## The problem\nWhat needed solving, and for whom.\n\n## What I built\nThe approach and the parts that mattered.\n\n## Result\nWhat changed once it shipped."}
+              disabled={saving}
+            />
+          </Field>
+
+          <Field
+            label="Project page: more screenshots"
+            htmlFor="pr-gallery"
+            hint="Optional, up to 12. One image address per line: upload in Media, then paste the copied URL here."
+          >
+            <TextArea
+              id="pr-gallery"
+              rows={3}
+              value={draft.gallery}
+              onChange={(gallery) => setDraft({ ...draft, gallery })}
+              placeholder={"https://…/screen-1.png\nhttps://…/screen-2.png"}
+              disabled={saving}
+            />
+          </Field>
+
           <CheckboxField
             label="Featured"
             checked={draft.featured}
@@ -311,7 +342,7 @@ export default function AdminProjectsClient({
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="adm-btn adm-btn-primary"
             >
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
               {saving ? "Saving…" : "Save"}
@@ -320,7 +351,7 @@ export default function AdminProjectsClient({
               type="button"
               onClick={() => setEditing(null)}
               disabled={saving}
-              className="rounded-lg border border-border px-3 py-2 text-xs transition-colors hover:bg-accent"
+              className="adm-btn"
             >
               Cancel
             </button>
@@ -337,14 +368,14 @@ export default function AdminProjectsClient({
           items={items}
           onReorder={(ids) => void handleReorder(ids)}
           renderItem={(project, handle) => (
-            <div className="glass-card flex items-center gap-3 p-4">
+            <div className="panel flex items-center gap-3 p-4">
               {handle}
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="truncate text-sm font-medium">{project.title}</span>
                   {project.featured ? (
                     <Star
-                      className="h-3.5 w-3.5 shrink-0 fill-accent-gold text-accent-gold"
+                      className="h-3.5 w-3.5 shrink-0 fill-marker text-foreground"
                       aria-label="Featured"
                     />
                   ) : null}
