@@ -476,3 +476,61 @@ Worth recording because it looks like a validation gap and is not one. The globa
 default `10`. `?limit=1.5` still fails with 400 because `1.5` is a real number that
 `ParseIntPipe` rejects. All three behaviours are pinned by tests in
 `dashboard-routes.spec.ts` rather than left to be rediscovered.
+
+---
+
+## Stage 5 — Vercel deployment (backend and website as two projects)
+
+The repository deploys as **two Vercel projects** from the same GitHub repo: the
+website with the repository root as its Root Directory, and the API with
+`backend/` as its Root Directory. `railway.json` is left in place for the
+earlier Railway setup and is ignored by Vercel.
+
+### 1. The API needs no adapter, only a build command
+
+Vercel's NestJS preset finds `src/main.ts`, compiles it and serves the app that
+`app.listen()` starts as one function. `backend/vercel.json` names the preset
+and a build command; nothing in `src/` changed. Checked locally with
+`vercel build`: the output starts with `node src/main.js` and `/health` reports
+the schema as current.
+
+### 2. Migrations run in the build, through the direct database address
+
+The preset has no build command of its own, so `vercel.json` points it at
+`npm run vercel-build`, which runs `prisma generate` and `prisma migrate deploy`.
+Neon's pooled address (`-pooler` in the host) is what the running API should
+use, but migrations need a direct connection, so the script swaps in
+`DIRECT_URL` for that one command and falls back to `DATABASE_URL` when it is
+not set. This keeps `schema.prisma` free of a `directUrl` that every other
+environment would then have to define.
+
+Every deployment, previews included, migrates the one database. That is
+acceptable while there is a single database and migrations only add columns.
+
+### 3. `postinstall` generates the Prisma client
+
+Vercel caches `node_modules` between builds, and a cached install does not
+re-run Prisma's own generate hook. `"postinstall": "prisma generate"` makes the
+client match the schema on every install, on Vercel and locally alike.
+
+### 4. Node is pinned to 24.x for the API
+
+`engines.node` in `backend/package.json` was `>=20`, which on Vercel means
+"the newest major", and the first local build picked Node 26. The API is tested
+on 24, so that is what is pinned. Railway reads the *root* `package.json` for
+its Node version (Stage 4, item 1), so this pin does not affect it.
+
+### 5. Seeding stays manual
+
+As on Railway, the seed is never part of a deploy: it rewrites the admin's
+password hash. A new database is seeded once from a developer machine with
+`ADMIN_EMAIL` and `ADMIN_PASSWORD` given inline; after that,
+`npm run seed:projects` is the only seed that is safe to repeat.
+
+### 6. Known limits on Vercel
+
+- The contact form's rate limit is kept in memory, so it is per function
+  instance rather than global. Fluid compute reuses instances, which keeps it
+  useful, but it is no longer a hard limit.
+- Request bodies are capped at 4.5 MB. Media uploads are unaffected because
+  they go straight to R2 through a presigned URL.
