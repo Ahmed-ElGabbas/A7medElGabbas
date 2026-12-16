@@ -479,24 +479,38 @@ default `10`. `?limit=1.5` still fails with 400 because `1.5` is a real number t
 
 ---
 
-## Stage 5 — Vercel deployment (backend and website as two projects)
+## Stage 5 — Vercel deployment (website and API in one project)
 
-The repository deploys as **two Vercel projects** from the same GitHub repo: the
-website with the repository root as its Root Directory, and the API with
-`backend/` as its Root Directory. `railway.json` is left in place for the
-earlier Railway setup and is ignored by Vercel.
+The whole repository deploys as **one Vercel project** using Vercel Services
+(in beta at the time of writing). The root `vercel.json` declares two services,
+`web` (the Next.js site, repository root) and `api` (the NestJS app in
+`backend/`), and routes `/api/*` to the API and everything else to the site.
+One project means one address, one set of environment variables, and a site and
+API that always ship together. `railway.json` is left over from the earlier
+Railway setup and is ignored by Vercel.
 
-### 1. The API needs no adapter, only a build command
+### 1. The API needs no adapter, only a build command and a prefix rule
 
 Vercel's NestJS preset finds `src/main.ts`, compiles it and serves the app that
-`app.listen()` starts as one function. `backend/vercel.json` names the preset
-and a build command; nothing in `src/` changed. Checked locally with
-`vercel build`: the output starts with `node src/main.js` and `/health` reports
-the schema as current.
+`app.listen()` starts as one function; nothing in `backend/src/` changed for it.
+Public requests arrive with their original path, so the `api` service has one
+rewrite of its own that drops the `/api` prefix before Nest sees it.
+
+The site's server code reaches the API through `src/lib/api-origin.ts`: the
+private address Vercel injects as `API_INTERNAL_URL` when it is there, then
+`NEXT_PUBLIC_API_URL` for an API hosted elsewhere, then a local backend. The
+middleware cannot rely on the injected address, so it calls the site's own
+`/api` path, which leads to the API on Vercel (the route above) and locally
+(the proxy in `next.config.ts`) alike.
+
+Checked with `vercel build` on the combined project: the compiled API starts,
+`/health` reports the schema as current, guards and login work, and the site's
+login and admin wall work against it. `vercel dev` is not a valid test of the
+API: its on-the-fly compile drops the decorator metadata Nest's injection needs.
 
 ### 2. Migrations run in the build, through the direct database address
 
-The preset has no build command of its own, so `vercel.json` points it at
+The preset has no build command of its own, so the `api` service points it at
 `npm run vercel-build`, which runs `prisma generate` and `prisma migrate deploy`.
 Neon's pooled address (`-pooler` in the host) is what the running API should
 use, but migrations need a direct connection, so the script swaps in
@@ -506,6 +520,10 @@ environment would then have to define.
 
 Every deployment, previews included, migrates the one database. That is
 acceptable while there is a single database and migrations only add columns.
+
+`NODE_ENV` must not be added to the project's variables: Vercel sets it at
+runtime, and setting it by hand makes `npm install` skip the dev dependencies
+that both builds need.
 
 ### 3. `postinstall` generates the Prisma client
 
