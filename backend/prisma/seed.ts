@@ -27,6 +27,9 @@ interface PortfolioProject {
   technologies: string[];
   category: string;
   featured: boolean;
+  imageUrl?: string;
+  body?: string;
+  gallery?: string[];
 }
 
 interface PortfolioCertificate {
@@ -241,7 +244,12 @@ async function seedAdmin(): Promise<void> {
   console.log(`[seed] admin user ready: ${admin.email}`);
 }
 
-async function seedProjects(projects: PortfolioProject[]): Promise<void> {
+/**
+ * `fillOnly` is the mode for a database that is already live: an existing
+ * project keeps every field it has and only gains a cover, a write-up or a
+ * gallery where it has none.
+ */
+async function seedProjects(projects: PortfolioProject[], fillOnly = false): Promise<void> {
   for (const [index, project] of projects.entries()) {
     const data = {
       description: project.description,
@@ -256,10 +264,27 @@ async function seedProjects(projects: PortfolioProject[]): Promise<void> {
     // here because seeding is single-threaded.
     const existing = await prisma.project.findFirst({ where: { title: project.title } });
 
+    // The cover, the write-up and the gallery are filled in only where the row
+    // has none, so a re-seed never replaces a real screenshot or text that was
+    // added from the admin.
+    const extras = {
+      imageUrl: project.imageUrl ?? null,
+      body: project.body ?? null,
+      gallery: project.gallery ?? [],
+    };
+
     if (existing) {
-      await prisma.project.update({ where: { id: existing.id }, data });
+      await prisma.project.update({
+        where: { id: existing.id },
+        data: {
+          ...(fillOnly ? {} : data),
+          ...(existing.imageUrl ? {} : { imageUrl: extras.imageUrl }),
+          ...(existing.body ? {} : { body: extras.body }),
+          ...(existing.gallery.length > 0 ? {} : { gallery: extras.gallery }),
+        },
+      });
     } else {
-      await prisma.project.create({ data: { title: project.title, ...data } });
+      await prisma.project.create({ data: { title: project.title, ...data, ...extras } });
     }
   }
   console.log(`[seed] ${projects.length} project(s) ready`);
@@ -590,6 +615,14 @@ async function seedFutureGoals(goals: FutureGoalsSeed): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  // `npm run seed:projects`: add the project covers, write-ups and galleries to
+  // a live database without touching the admin account or any other content.
+  if (process.env.SEED_ONLY === 'projects') {
+    const data = loadPortfolioData();
+    if (data) await seedProjects((data.projects ?? []) as PortfolioProject[], true);
+    return;
+  }
+
   await seedAdmin();
   await seedSectionMeta();
 

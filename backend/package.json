@@ -18,6 +18,7 @@
     "prisma:deploy": "prisma migrate deploy",
     "prisma:studio": "prisma studio",
     "seed": "prisma db seed",
+    "seed:projects": "SEED_ONLY=projects prisma db seed",
     "test": "jest",
     "test:watch": "jest --watch"
   },
