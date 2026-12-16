@@ -1,16 +1,111 @@
+import { readFile } from "node:fs/promises";
+import { join, normalize, sep } from "node:path";
 import { ImageResponse } from "next/og";
-import { personalInfo, stats } from "@/data/portfolio";
+import { loadSite, loadStats } from "@/lib/content";
 
 export const runtime = "nodejs";
 
-export const alt = `${personalInfo.name} — Full-Stack Developer & Mobile Engineer`;
+export const alt = "Portfolio share image: name, role, key numbers and portrait";
 export const size = {
   width: 1200,
   height: 630,
 };
 export const contentType = "image/png";
 
+// Marker Signature colours. The image is drawn outside the page, so it cannot
+// read the CSS variables: change them here when globals.css changes.
+const PAPER = "#fcfcfa";
+const INK = "#171717";
+const MUTED = "#6b6b68";
+const LINE = "#e4e4e0";
+const MARKER = "#ffe45c";
+
+type Weight = 500 | 600;
+
+/**
+ * Geist at the weights the site uses, fetched as TrueType (the image renderer
+ * cannot read woff2). If Google Fonts cannot be reached the image still
+ * renders, in the Geist Regular that ships with next/og.
+ */
+async function loadGeist(weight: Weight): Promise<ArrayBuffer | null> {
+  try {
+    const css = await fetch(`https://fonts.googleapis.com/css2?family=Geist:wght@${weight}`, {
+      cache: "force-cache",
+    }).then((res) => res.text());
+    const url = /src: url\((.+?)\) format\('(?:opentype|truetype)'\)/.exec(css)?.[1];
+    if (!url) return null;
+    const font = await fetch(url, { cache: "force-cache" });
+    return font.ok ? await font.arrayBuffer() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The portrait as something the renderer can load: a remote URL as is, a file
+ * under /public as a data URI. Anything that would resolve outside /public is
+ * refused, since the path comes from the admin.
+ *
+ * Reading the file works wherever the server runs from the project folder. On
+ * hosts that deploy the server code without /public beside it the read fails,
+ * so the same file is then fetched over HTTP from the site's own address (the
+ * one set in the admin, never the request's Host header, which a caller can
+ * forge). If both fail the card is drawn without a portrait.
+ */
+async function loadPortrait(photoUrl: string | null, siteUrl: string | null): Promise<string | null> {
+  if (!photoUrl) return null;
+  if (/^https?:\/\//.test(photoUrl)) return photoUrl;
+
+  const type = /\.png$/i.test(photoUrl) ? "png" : "jpeg";
+  const asDataUri = (bytes: Buffer) => `data:image/${type};base64,${bytes.toString("base64")}`;
+
+  try {
+    const root = join(process.cwd(), "public");
+    const file = normalize(join(root, decodeURIComponent(photoUrl)));
+    if (!file.startsWith(root + sep)) return null;
+    return asDataUri(await readFile(file));
+  } catch {
+    /* not on disk here: try the site itself */
+  }
+
+  if (!siteUrl) return null;
+  try {
+    const response = await fetch(new URL(encodeURI(decodeURI(photoUrl)), siteUrl), {
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!response.ok || !response.headers.get("content-type")?.startsWith("image/")) return null;
+    return asDataUri(Buffer.from(await response.arrayBuffer()));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The link preview. Built from the same site config and stats the admin edits,
+ * so a new name, role, photo or number shows up here too.
+ */
 export default async function Image() {
+  const [site, stats, medium, semibold] = await Promise.all([
+    loadSite(),
+    loadStats(),
+    loadGeist(500),
+    loadGeist(600),
+  ]);
+  const portrait = await loadPortrait(site.photoUrl, site.url);
+
+  // Same split as the hero: the last word of the name takes the marker.
+  const cut = site.name.lastIndexOf(" ");
+  const first = site.firstName ?? (cut > 0 ? site.name.slice(0, cut) : "");
+  const last = site.firstName ? (site.lastName ?? "") : cut > 0 ? site.name.slice(cut + 1) : site.name;
+  const role = site.title.replace(`${site.name} — `, "");
+  const facts = [site.status, site.location].filter(Boolean).join("  /  ");
+  const host = (site.url ?? "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+
+  const fonts = [
+    medium ? { name: "Geist", data: medium, weight: 500 as const, style: "normal" as const } : null,
+    semibold ? { name: "Geist", data: semibold, weight: 600 as const, style: "normal" as const } : null,
+  ].filter((font) => font !== null);
+
   return new ImageResponse(
     (
       <div
@@ -18,251 +113,125 @@ export default async function Image() {
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: "60px 80px",
-          backgroundColor: "#0c0c0d",
-          color: "#f3f1ec",
-          fontFamily: "system-ui, -apple-system, sans-serif",
-          position: "relative",
+          padding: 56,
+          gap: 56,
+          backgroundColor: PAPER,
+          color: INK,
+          fontFamily: "Geist",
+          fontWeight: 500,
         }}
       >
-        {/* Subtle decorative outer frame */}
-        <div
-          style={{
-            position: "absolute",
-            top: "24px",
-            left: "24px",
-            right: "24px",
-            bottom: "24px",
-            border: "1px solid #2b2b2e",
-            borderRadius: "20px",
-            pointerEvents: "none",
-          }}
-        />
-
-        {/* Top Header */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            width: "100%",
-          }}
-        >
-          {/* Status badge */}
+        {/* Words */}
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1 }}>
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "10px",
-              padding: "8px 18px",
-              borderRadius: "999px",
-              backgroundColor: "rgba(255, 90, 31, 0.1)",
-              border: "1px solid rgba(255, 90, 31, 0.3)",
-            }}
-          >
-            <div
-              style={{
-                width: "10px",
-                height: "10px",
-                borderRadius: "50%",
-                backgroundColor: "#ff5a1f",
-              }}
-            />
-            <span
-              style={{
-                color: "#ff5a1f",
-                fontSize: "14px",
-                fontWeight: 600,
-                letterSpacing: "1.5px",
-                textTransform: "uppercase",
-              }}
-            >
-              {personalInfo.status} • {personalInfo.location}
-            </span>
-          </div>
-
-          {/* Domain tag */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              color: "#ff5a1f",
-              fontSize: "15px",
-              fontWeight: 600,
-              letterSpacing: "1px",
+              gap: 12,
+              fontSize: 17,
+              letterSpacing: 1.6,
               textTransform: "uppercase",
             }}
           >
-            <span>PORTFOLIO</span>
-            <span style={{ color: "rgba(255, 255, 255, 0.3)" }}>/</span>
-            <span style={{ color: "rgba(255, 255, 255, 0.7)" }}>ROBOTICS & WEB</span>
-          </div>
-        </div>
-
-        {/* Center Main Content */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "18px",
-            marginTop: "20px",
-          }}
-        >
-          {/* Main Name Heading */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "18px",
-              fontSize: "76px",
-              fontWeight: 900,
-              letterSpacing: "-2px",
-              lineHeight: 1,
-            }}
-          >
-            <span style={{ color: "#f3f1ec" }}>{personalInfo.firstName}</span>
-            <span
-              style={{
-                color: "#ff5a1f",
-              }}
-            >
-              {personalInfo.lastName}
-            </span>
-          </div>
-
-          {/* Role Subtitle */}
-          <div
-            style={{
-              fontSize: "28px",
-              color: "#e2e8f0",
-              fontWeight: 500,
-              letterSpacing: "-0.5px",
-            }}
-          >
-            Full-Stack Software Engineer & Mobile Application Developer
-          </div>
-
-          {/* Core Specialization Pillars */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "12px",
-              marginTop: "4px",
-            }}
-          >
-            {["Flutter & Dart", "React & Next.js", "ASP.NET Core", "Robotics & AI"].map(
-              (tech) => (
-                <div
-                  key={tech}
-                  style={{
-                    padding: "6px 14px",
-                    borderRadius: "8px",
-                    backgroundColor: "rgba(255, 255, 255, 0.05)",
-                    border: "1px solid rgba(255, 255, 255, 0.1)",
-                    color: "rgba(255, 255, 255, 0.8)",
-                    fontSize: "14px",
-                    fontWeight: 500,
-                  }}
-                >
-                  {tech}
-                </div>
-              )
-            )}
-          </div>
-        </div>
-
-        {/* Bottom Metrics & Website Link */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            paddingTop: "24px",
-            borderTop: "1px solid rgba(255, 255, 255, 0.1)",
-            width: "100%",
-          }}
-        >
-          {/* Key Metric Numbers */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "40px",
-            }}
-          >
-            {stats.map((stat) => (
-              <div
-                key={stat.label}
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "2px",
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: "26px",
-                    fontWeight: 800,
-                    color: "#ff5a1f",
-                    lineHeight: 1,
-                  }}
-                >
-                  {stat.value}
-                </span>
-                <span
-                  style={{
-                    fontSize: "12px",
-                    color: "rgba(255, 255, 255, 0.6)",
-                    textTransform: "uppercase",
-                    letterSpacing: "1px",
-                  }}
-                >
-                  {stat.label}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          {/* Website Domain Pill */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-              padding: "10px 22px",
-              borderRadius: "999px",
-              backgroundColor: "rgba(255, 90, 31, 0.12)",
-              border: "1px solid rgba(255, 90, 31, 0.4)",
-            }}
-          >
             <div
               style={{
-                width: "8px",
-                height: "8px",
-                borderRadius: "50%",
-                backgroundColor: "#ff5a1f",
+                width: 13,
+                height: 13,
+                borderRadius: 7,
+                backgroundColor: MARKER,
+                border: `2px solid ${INK}`,
               }}
             />
-            <span
+            {facts}
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div
               style={{
-                fontSize: "15px",
-                fontWeight: 700,
-                color: "#ff5a1f",
-                letterSpacing: "0.5px",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "flex-start",
+                fontSize: 138,
+                fontWeight: 600,
+                letterSpacing: -9,
+                lineHeight: 0.98,
               }}
             >
-              ahmedelgabbas.me
-            </span>
+              {first ? <span>{first}</span> : null}
+              <span
+                style={{
+                  backgroundColor: MARKER,
+                  padding: "0 18px 8px 12px",
+                  marginLeft: -12,
+                  borderRadius: 10,
+                }}
+              >
+                {last}
+              </span>
+            </div>
+            <div style={{ display: "flex", marginTop: 26, fontSize: 31, letterSpacing: -0.8 }}>{role}</div>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+            <div style={{ display: "flex", gap: 40, borderTop: `2px solid ${INK}`, paddingTop: 18 }}>
+              {stats.slice(0, 4).map((stat) => (
+                <div key={stat.id} style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                  <span style={{ fontSize: 42, fontWeight: 600, letterSpacing: -2.2, lineHeight: 1 }}>
+                    {stat.value}
+                  </span>
+                  <span style={{ fontSize: 13, letterSpacing: 1.1, textTransform: "uppercase", color: MUTED }}>
+                    {stat.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Portrait on its yellow block, whole, as on the site. Without a
+            photo the block carries the address instead. */}
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 348 }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              fontSize: 17,
+              letterSpacing: 1.6,
+              textTransform: "uppercase",
+              color: MUTED,
+            }}
+          >
+            {host}
+          </div>
+
+          <div style={{ display: "flex", position: "relative", width: 330, height: 474 }}>
+            <div
+              style={{
+                position: "absolute",
+                top: 18,
+                left: 18,
+                width: 312,
+                height: 456,
+                borderRadius: 14,
+                backgroundColor: MARKER,
+              }}
+            />
+            {portrait ? (
+              <img
+                src={portrait}
+                alt=""
+                width={312}
+                height={456}
+                style={{ position: "absolute", top: 0, left: 0, borderRadius: 14, objectFit: "cover", border: `1px solid ${LINE}` }}
+              />
+            ) : null}
           </div>
         </div>
       </div>
     ),
     {
       ...size,
-    }
+      fonts: fonts.length > 0 ? fonts : undefined,
+    },
   );
 }

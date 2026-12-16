@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
+import { loadSite } from "@/lib/content";
 
-export const dynamic = "force-static";
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const site = await loadSite();
+  const base = (site.url ?? "https://www.ahmedelgabbas.me").replace(/\/$/, "");
 
-export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
@@ -11,5 +13,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin", "/admin/", "/api/"],
       },
     ],
+    sitemap: `${base}/sitemap.xml`,
+    host: base,
   };
 }
