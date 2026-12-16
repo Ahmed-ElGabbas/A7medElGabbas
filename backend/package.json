@@ -4,10 +4,12 @@
   "private": true,
   "description": "NestJS + Prisma backend and admin API for the Ahmed ElGabbas portfolio",
   "engines": {
-    "node": ">=20"
+    "node": "24.x"
   },
   "scripts": {
     "build": "nest build",
+    "postinstall": "prisma generate",
+    "vercel-build": "prisma generate && DATABASE_URL=\"${DIRECT_URL:-$DATABASE_URL}\" prisma migrate deploy",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main",
