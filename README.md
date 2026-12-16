@@ -47,7 +47,7 @@ Whenever you need to update any information in the future, simply open and edit 
 | **UI Library** | [React 19](https://react.dev/) | Component architecture & modern hooks |
 | **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) | Next-generation utility-first styling with `@theme inline` |
 | **Components** | [shadcn/ui](https://ui.shadcn.com/) | Accessible, customizable UI primitives (Button, Card, Badge, Input, Textarea, Separator) |
-| **Animations** | [Framer Motion](https://www.framer.com/motion/) & [GSAP](https://gsap.com/) | Scroll-triggered animations, interactive hover states, and smooth transitions |
+| **Animations** | [Framer Motion](https://www.framer.com/motion/) & [Lenis](https://lenis.darkroom.engineering/) | Scroll-triggered animations, interactive hover states, and smooth scrolling |
 | **Icons** | [Lucide React](https://lucide.dev/) | Clean, consistent SVG icon set |
 | **Type Safety** | [TypeScript 5](https://www.typescriptlang.org/) | Strict end-to-end type validation |
 
@@ -110,7 +110,7 @@ my-wedsite/
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/Elagbbas/my-wedsite.git
+   git clone https://github.com/Ahmed-ElGabbas/my-wedsite.git
    cd my-wedsite
    ```
 
@@ -143,7 +143,7 @@ my-wedsite/
 - **Name**: Ahmed ElGabbas
 - **Email**: [ahmedelgabbas769@gmail.com](mailto:ahmedelgabbas769@gmail.com)
 - **LinkedIn**: [Ahmed ElGabbas](https://www.linkedin.com/in/ahmed-elgabbas-33a186344)
-- **GitHub**: [@Elagbbas](https://github.com/Elagbbas)
+- **GitHub**: [@Ahmed-ElGabbas](https://github.com/Ahmed-ElGabbas)
 - **Location**: Cairo, Egypt
 
 ---
