@@ -38,6 +38,10 @@ export class SiteConfigService {
         status: rest.status ?? null,
         statusSubtext: rest.statusSubtext ?? null,
         roles: roles ?? [],
+        // Left undefined these take the column defaults.
+        defaultTheme: rest.defaultTheme,
+        timeZone: rest.timeZone,
+        uiText: rest.uiText,
       },
       update: {
         ...rest,

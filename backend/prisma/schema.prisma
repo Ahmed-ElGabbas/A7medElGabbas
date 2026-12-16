@@ -67,6 +67,14 @@ model SiteConfig {
   statusSubtext     String?  @map("status_subtext")
   /// Rotating roles shown in the Hero typewriter.
   roles             String[] @default([])
+  /// Theme a first-time visitor sees: "light" or "dark". Their own choice,
+  /// once they toggle, is kept in the browser and wins over this.
+  defaultTheme      String   @default("light") @map("default_theme")
+  /// IANA zone for the clock in the navbar, e.g. "Africa/Cairo".
+  timeZone          String   @default("Africa/Cairo") @map("time_zone")
+  /// Button labels and form placeholders the admin has overridden, keyed like
+  /// "nav.cta". Missing keys fall back to the defaults in src/lib/ui-text.ts.
+  uiText            Json     @default("{}") @map("ui_text")
   updatedAt         DateTime @updatedAt @map("updated_at")
 
   @@map("site_config")
@@ -302,6 +310,11 @@ model Project {
   imageUrl     String?  @map("image_url")
   githubUrl    String?  @map("github_url")
   demoUrl      String?  @map("demo_url")
+  /// The long write-up on the project's own page. Plain text: blank lines
+  /// split paragraphs, a line starting with "## " is a heading.
+  body         String?
+  /// Extra screenshots for the project's page, as media references.
+  gallery      String[] @default([])
   order        Int      @default(0)
   updatedAt    DateTime @updatedAt @map("updated_at")
 

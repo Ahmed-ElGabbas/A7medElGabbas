@@ -74,6 +74,23 @@ export class CreateProjectDto {
   @MaxLength(2048)
   @Matches(MEDIA_REF, { message: 'demoUrl must be an https URL or a root-relative path' })
   demoUrl?: string;
+
+  /// Plain text for the project's own page; see the schema comment.
+  @IsOptional()
+  @IsString()
+  @MaxLength(20000)
+  body?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  @MaxLength(2048, { each: true })
+  @Matches(MEDIA_REF, {
+    each: true,
+    message: 'each gallery entry must be an https URL or a root-relative path',
+  })
+  @ArrayMaxSize(12)
+  gallery?: string[];
 }
 
 export class UpdateProjectDto {
@@ -129,5 +146,22 @@ export class UpdateProjectDto {
   @MaxLength(2048)
   @Matches(MEDIA_REF, { message: 'demoUrl must be an https URL or a root-relative path' })
   demoUrl?: string;
+
+  /// Plain text for the project's own page; see the schema comment.
+  @IsOptional()
+  @IsString()
+  @MaxLength(20000)
+  body?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  @MaxLength(2048, { each: true })
+  @Matches(MEDIA_REF, {
+    each: true,
+    message: 'each gallery entry must be an https URL or a root-relative path',
+  })
+  @ArrayMaxSize(12)
+  gallery?: string[];
 }
 
