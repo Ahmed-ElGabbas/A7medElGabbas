@@ -21,7 +21,7 @@ import {
   buildRefreshCookie,
 } from './auth.cookies';
 import { Public } from '../common/public.decorator';
-import { AuthenticatedUser, RequestWithUser } from '../common/auth.guard';
+import type { AuthenticatedUser, RequestWithUser } from '../common/auth.guard';
 import { ACCESS_COOKIE, REFRESH_COOKIE } from '../common/token.constants';
 
 @Controller('auth')
