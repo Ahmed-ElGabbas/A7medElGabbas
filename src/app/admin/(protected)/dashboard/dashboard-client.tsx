@@ -93,8 +93,7 @@ export default function AdminDashboardClient() {
       <div className="adm-page">
         <h1 className="adm-title">Dashboard</h1>
         <p className="mt-3 text-[0.9375rem] font-medium text-destructive">
-          Could not load the dashboard from the API. Check that the backend is running, then
-          reload.
+          Could not load the dashboard. Check that the database is reachable, then reload.
         </p>
       </div>
     );

@@ -113,13 +113,14 @@ export interface AdminSiteConfig {
   uiText?: Record<string, string>;
 }
 
+/** A blank link is stored as null. */
 export interface AdminSocialLinks {
-  email: string;
-  phone: string;
-  github: string;
-  linkedin: string;
-  twitter: string;
-  facebook: string;
+  email: string | null;
+  phone: string | null;
+  github: string | null;
+  linkedin: string | null;
+  twitter: string | null;
+  facebook: string | null;
 }
 
 export interface SiteConfigPayload {
@@ -355,7 +356,18 @@ function extractMessage(payload: unknown, fallback: string): string {
   return fallback;
 }
 
-export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+let renewal: Promise<boolean> | null = null;
+
+/** Renews an expired session. Requests that fail together share one renewal. */
+function renewSession(): Promise<boolean> {
+  return (renewal ??= fetch("/api/auth/refresh", { method: "POST" })
+    .then((res) => res.ok, () => false)
+    .finally(() => {
+      renewal = null;
+    }));
+}
+
+export async function apiFetch<T>(path: string, init?: RequestInit, retry = true): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {
@@ -366,7 +378,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
       },
     });
   } catch {
-    throw new AdminApiError("Could not reach the API. Is the backend running?", 0);
+    throw new AdminApiError("Could not reach the server. Check your connection, then try again.", 0);
   }
 
   if (res.status === 204) return undefined as T;
@@ -374,7 +386,13 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   const payload = await res.json().catch(() => null);
 
   if (!res.ok) {
-    throw new AdminApiError(extractMessage(payload, `Request failed (${res.status})`), res.status);
+    const message = extractMessage(payload, `Request failed (${res.status})`);
+    // Only an expired session is worth renewing. A wrong current password is a
+    // 401 too, and sending that again would count as a second attempt.
+    if (retry && res.status === 401 && message.includes("access token") && (await renewSession())) {
+      return apiFetch<T>(path, init, false);
+    }
+    throw new AdminApiError(message, res.status);
   }
 
   return payload as T;
@@ -650,7 +668,7 @@ export interface PresignResult {
 }
 
 /**
- * Three-step direct-to-R2 upload (BACKEND_PLAN.md §5):
+ * Three-step direct-to-R2 upload:
  * ask the API to sign a PUT, send the bytes straight to R2, then record the
  * finished object in media_assets so it can be reused later.
  *

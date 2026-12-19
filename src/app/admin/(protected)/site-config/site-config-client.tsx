@@ -152,12 +152,12 @@ export default function SiteConfigClient({
     setNotice(null);
     try {
       const updated = await adminApi.updateSocialLinks({
-        email: links.email.trim(),
-        phone: links.phone.trim(),
-        github: links.github.trim(),
-        linkedin: links.linkedin.trim(),
-        twitter: links.twitter.trim(),
-        facebook: links.facebook.trim(),
+        email: links.email?.trim() ?? "",
+        phone: links.phone?.trim() ?? "",
+        github: links.github?.trim() ?? "",
+        linkedin: links.linkedin?.trim() ?? "",
+        twitter: links.twitter?.trim() ?? "",
+        facebook: links.facebook?.trim() ?? "",
       });
       setLinks(updated);
       setNotice("Social links saved.");
@@ -175,16 +175,14 @@ export default function SiteConfigClient({
     setError(null);
     setNotice(null);
     try {
+      // Only the edited fields are sent, so the others keep their stored value.
       const updated = await adminApi.updateSectionMeta(key, {
-        index: draft.index?.trim() ?? "",
-        label: draft.label?.trim() ?? "",
-        title: draft.title?.trim() ?? "",
-        subtitle: draft.subtitle?.trim() ?? "",
-        order: draft.order,
+        index: draft.index?.trim(),
+        label: draft.label?.trim(),
+        title: draft.title?.trim(),
+        subtitle: draft.subtitle?.trim(),
       });
-      setHeadings((current) =>
-        current.map((row) => (row.key === key ? { ...row, ...updated } : row)),
-      );
+      setHeadings((current) => [...current.filter((row) => row.key !== key), updated]);
       // Drop the draft so the row falls back to the stored value.
       setHeadingDrafts((current) => {
         const next = { ...current };
@@ -252,10 +250,9 @@ export default function SiteConfigClient({
     }
   }
 
-  function headingValue(row: AdminSectionMeta, field: "index" | "label" | "title" | "subtitle") {
-    const draft = headingDrafts[row.key];
-    if (draft && field in draft) return (draft[field] as string | null) ?? "";
-    return (row[field] as string | null) ?? "";
+  function headingValue(key: string, field: "index" | "label" | "title" | "subtitle") {
+    const stored = headings.find((row) => row.key === key);
+    return headingDrafts[key]?.[field] ?? stored?.[field] ?? "";
   }
 
   return (
@@ -523,7 +520,7 @@ export default function SiteConfigClient({
                 <TextInput
                   id="sl-email"
                   type="email"
-                  value={links.email}
+                  value={links.email ?? ""}
                   onChange={(email) => setLinks({ ...links, email })}
                   disabled={saving}
                 />
@@ -531,7 +528,7 @@ export default function SiteConfigClient({
               <Field label="Phone / WhatsApp" htmlFor="sl-phone">
                 <TextInput
                   id="sl-phone"
-                  value={links.phone}
+                  value={links.phone ?? ""}
                   onChange={(phone) => setLinks({ ...links, phone })}
                   disabled={saving}
                 />
@@ -539,7 +536,7 @@ export default function SiteConfigClient({
               <Field label="GitHub" htmlFor="sl-github" hint="Must be https.">
                 <TextInput
                   id="sl-github"
-                  value={links.github}
+                  value={links.github ?? ""}
                   onChange={(github) => setLinks({ ...links, github })}
                   disabled={saving}
                 />
@@ -547,7 +544,7 @@ export default function SiteConfigClient({
               <Field label="LinkedIn" htmlFor="sl-linkedin" hint="Must be https.">
                 <TextInput
                   id="sl-linkedin"
-                  value={links.linkedin}
+                  value={links.linkedin ?? ""}
                   onChange={(linkedin) => setLinks({ ...links, linkedin })}
                   disabled={saving}
                 />
@@ -555,7 +552,7 @@ export default function SiteConfigClient({
               <Field label="Twitter / X" htmlFor="sl-twitter" hint="Must be https.">
                 <TextInput
                   id="sl-twitter"
-                  value={links.twitter}
+                  value={links.twitter ?? ""}
                   onChange={(twitter) => setLinks({ ...links, twitter })}
                   disabled={saving}
                 />
@@ -563,7 +560,7 @@ export default function SiteConfigClient({
               <Field label="Facebook" htmlFor="sl-facebook" hint="Must be https.">
                 <TextInput
                   id="sl-facebook"
-                  value={links.facebook}
+                  value={links.facebook ?? ""}
                   onChange={(facebook) => setLinks({ ...links, facebook })}
                   disabled={saving}
                 />
@@ -718,7 +715,7 @@ export default function SiteConfigClient({
                   <Field label="Index" htmlFor={`h-${key}-index`}>
                     <TextInput
                       id={`h-${key}-index`}
-                      value={row ? headingValue(row, "index") : ""}
+                      value={headingValue(key, "index")}
                       onChange={(value) =>
                         setHeadingDrafts((d) => ({ ...d, [key]: { ...d[key], index: value } }))
                       }
@@ -727,7 +724,7 @@ export default function SiteConfigClient({
                   <Field label="Label" htmlFor={`h-${key}-label`}>
                     <TextInput
                       id={`h-${key}-label`}
-                      value={row ? headingValue(row, "label") : ""}
+                      value={headingValue(key, "label")}
                       onChange={(value) =>
                         setHeadingDrafts((d) => ({ ...d, [key]: { ...d[key], label: value } }))
                       }
@@ -738,7 +735,7 @@ export default function SiteConfigClient({
                 <Field label="Title" htmlFor={`h-${key}-title`}>
                   <TextInput
                     id={`h-${key}-title`}
-                    value={row ? headingValue(row, "title") : ""}
+                    value={headingValue(key, "title")}
                     onChange={(value) =>
                       setHeadingDrafts((d) => ({ ...d, [key]: { ...d[key], title: value } }))
                     }
@@ -752,7 +749,7 @@ export default function SiteConfigClient({
                 >
                   <TextInput
                     id={`h-${key}-subtitle`}
-                    value={row ? headingValue(row, "subtitle") : ""}
+                    value={headingValue(key, "subtitle")}
                     onChange={(value) =>
                       setHeadingDrafts((d) => ({ ...d, [key]: { ...d[key], subtitle: value } }))
                     }

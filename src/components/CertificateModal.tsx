@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { cn, safeUrl } from "@/lib/utils";
-import type { Certificate } from "@/data/portfolio";
+import type { CertificateItem } from "@/lib/content";
 
 const CertificatePdfViewer = dynamic(
   () => import("@/components/CertificatePdfViewer"),
@@ -37,7 +37,7 @@ const ZOOM_STEP = 0.25;
 const ZOOM_DEFAULT = 1;
 
 interface CertificateModalProps {
-  certificate: Certificate;
+  certificate: CertificateItem;
   onClose: () => void;
 }
 

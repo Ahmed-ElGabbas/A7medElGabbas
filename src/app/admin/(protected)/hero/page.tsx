@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
-import { adminServerFetch } from "@/lib/admin-session";
+import { adminRead } from "@/lib/admin-session";
 import type { AdminStat } from "@/lib/admin-api";
+import { listStats } from "@/server/services/stats";
 import HeroClient from "./hero-client";
 
 export const dynamic = "force-dynamic";
@@ -17,8 +17,7 @@ export const metadata: Metadata = {
  * This page exists to avoid editing one row from two places.
  */
 export default async function AdminHeroPage() {
-  const cookieHeader = (await cookies()).toString();
-  const stats = await adminServerFetch<{ items: AdminStat[] }>("/stats", cookieHeader);
+  const stats = await adminRead<{ items: AdminStat[] }>(listStats);
 
   return <HeroClient initialItems={stats?.items ?? null} />;
 }

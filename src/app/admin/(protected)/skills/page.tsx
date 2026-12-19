@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
-import { adminServerFetch } from "@/lib/admin-session";
+import { adminRead } from "@/lib/admin-session";
 import type { SkillsPayload } from "@/lib/admin-api";
+import { getSkills } from "@/server/services/skills";
 import SkillsClient from "./skills-client";
 
 export const dynamic = "force-dynamic";
@@ -17,8 +17,7 @@ export const metadata: Metadata = {
  * section.
  */
 export default async function AdminSkillsPage() {
-  const cookieHeader = (await cookies()).toString();
-  const payload = await adminServerFetch<SkillsPayload>("/skills", cookieHeader);
+  const payload = await adminRead<SkillsPayload>(getSkills);
 
   return <SkillsClient initial={payload ?? null} />;
 }

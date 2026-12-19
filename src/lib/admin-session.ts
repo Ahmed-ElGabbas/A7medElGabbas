@@ -1,61 +1,34 @@
-import { API_ORIGIN } from "@/lib/api-origin";
+import { cookies } from "next/headers";
+import { cache } from "react";
+import { requireAdmin, type AdminSession } from "@/server/auth/session";
+import { HttpError } from "@/server/errors";
 
-export interface AdminUser {
-  id: string;
-  email: string;
-}
-
-/**
- * Reads the session on the server by calling the backend directly with the
- * incoming cookie header. Returns null when the access token is missing or
- * expired — the /api/* rewrite is not involved here because a server-side
- * fetch has no browser origin to rewrite.
- */
-export async function getSession(
-  cookieHeader: string | undefined,
-): Promise<AdminUser | null> {
+/** The signed-in admin for a page, or null when there is no valid session. */
+export const getSession = cache(async (cookieHeader: string): Promise<AdminSession | null> => {
   if (!cookieHeader) return null;
-
   try {
-    const res = await fetch(`${API_ORIGIN}/auth/me`, {
-      headers: { cookie: cookieHeader },
-      cache: "no-store",
-    });
-
-    if (!res.ok) return null;
-
-    const data = (await res.json()) as { admin: AdminUser | null };
-    return data.admin ?? null;
-  } catch {
+    return await requireAdmin(new Headers({ cookie: cookieHeader }));
+  } catch (error) {
+    if (!(error instanceof HttpError)) console.error("[session] could not be checked", error);
     return null;
   }
-}
-
-export { API_ORIGIN };
+});
 
 /**
- * Server-side fetch against the backend for /admin manager pages.
+ * Loads content for an admin page, or returns null when that fails, which the
+ * page shows as "could not load".
  *
- * Calls the backend origin directly (not the /api/* rewrite) because a
- * server-side fetch has no browser origin to rewrite, and forwards the incoming
- * cookie so the admin AuthGuard still sees the session.
- *
- * Returns null on any failure — callers treat that as "could not load" and
- * render an error rather than crashing the page.
+ * It checks the session itself: Next.js renders a page alongside its layout, so
+ * the layout's redirect alone would not keep the page from reading. The result
+ * goes through JSON to have the same shape the admin gets from the API, where
+ * dates are text.
  */
-export async function adminServerFetch<T>(
-  path: string,
-  cookieHeader: string,
-): Promise<T | null> {
+export async function adminRead<T>(read: () => Promise<unknown>): Promise<T | null> {
+  if (!(await getSession((await cookies()).toString()))) return null;
   try {
-    const res = await fetch(`${API_ORIGIN}${path}`, {
-      headers: { cookie: cookieHeader },
-      cache: "no-store",
-    });
-
-    if (!res.ok) return null;
-    return (await res.json()) as T;
-  } catch {
+    return JSON.parse(JSON.stringify(await read())) as T;
+  } catch (error) {
+    console.error("[admin] could not load content", error);
     return null;
   }
 }

@@ -101,7 +101,7 @@ export function MediaField({
             blockedReason={
               status.configured
                 ? null
-                : `Storage is not configured yet — set ${status.missing.join(", ")} in backend/.env to enable uploads.`
+                : `Storage is not configured yet — set ${status.missing.join(", ")} in the site's environment variables to enable uploads.`
             }
             onUploaded={(asset) => {
               onChange(asset.url);

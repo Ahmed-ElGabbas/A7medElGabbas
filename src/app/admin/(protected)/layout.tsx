@@ -1,7 +1,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { adminServerFetch, getSession } from "@/lib/admin-session";
+import { adminRead, getSession } from "@/lib/admin-session";
 import type { AdminDashboardOverview } from "@/lib/admin-api";
+import { getOverview } from "@/server/services/dashboard";
 import AdminShell from "./admin-shell";
 
 export const dynamic = "force-dynamic";
@@ -19,17 +20,13 @@ export default async function AdminSectionLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const cookieHeader = (await cookies()).toString();
-  const session = await getSession(cookieHeader);
+  const session = await getSession((await cookies()).toString());
 
   if (!session) {
     redirect("/admin");
   }
 
-  const overview = await adminServerFetch<AdminDashboardOverview>(
-    "/dashboard/overview?limit=10",
-    cookieHeader,
-  );
+  const overview = await adminRead<AdminDashboardOverview>(() => getOverview());
 
   return (
     <AdminShell overview={overview} email={session.email}>

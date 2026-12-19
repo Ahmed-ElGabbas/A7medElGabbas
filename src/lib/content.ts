@@ -1,16 +1,12 @@
 /**
  * Server-side content loading for the public site.
  *
- * BACKEND_PLAN.md §6 requires each section to cut over to the API one at a time
- * while keeping a static fallback, so every helper here resolves to live data
- * when the backend answers and falls back to src/data/portfolio.ts when it does
- * not. That means the site still renders during a backend deploy, an API outage,
- * or a fresh clone whose database has not been seeded yet.
- *
- * These run on the server only (imported from the Server Component page), so
- * `cache: "no-store"` gives request-time reads without shipping a client fetch.
+ * Every loader reads the database and falls back to src/data/portfolio.ts when
+ * it cannot, so the site still renders during an outage or in a fresh clone with
+ * no database.
  */
 import { cache } from "react";
+import { connection } from "next/server";
 import { safeTimeZone, slugify } from "@/lib/ui-text";
 import {
   personalInfo,
@@ -31,39 +27,35 @@ import {
   type Certificate,
 } from "@/data/portfolio";
 
-import { API_ORIGIN } from "@/lib/api-origin";
+import { getAbout } from "@/server/services/about";
+import {
+  listCertificateCategories,
+  listCertificates,
+  listCertificateStats,
+} from "@/server/services/certificates";
+import { getExperience } from "@/server/services/experience";
+import { listNavItems } from "@/server/services/nav";
+import { listProjectCategories, listProjects } from "@/server/services/projects";
+import { getSiteConfig, listSectionMeta } from "@/server/services/site-config";
+import { getSkills } from "@/server/services/skills";
+import { listStats } from "@/server/services/stats";
 
-/** Logged once per distinct endpoint so a persistent outage does not flood logs. */
-const warned = new Set<string>;
+/** Logged once per kind of content so a persistent outage does not flood logs. */
+const warned = new Set<string>();
 
-/**
- * Next.js signals "this route must be server-rendered on demand" by throwing from
- * inside a `no-store` fetch during static generation. That is not an outage, and
- * swallowing it would both log a false warning and hide the reason the route
- * became dynamic — so it is re-thrown for Next.js to handle.
- */
-function isDynamicUsageError(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "digest" in error &&
-    typeof (error as { digest?: unknown }).digest === "string" &&
-    (error as { digest: string }).digest.startsWith("DYNAMIC_SERVER_USAGE")
-  );
-}
+/** Reads live content, or returns the static copy when the database cannot answer. */
+async function readContent<T>(name: string, read: () => Promise<T>, fallback: T): Promise<T> {
+  // Keeps every page that shows content rendered per request. Without it Next.js
+  // would freeze the sitemap, robots.txt and the share image at build time.
+  await connection();
 
-async function fetchContent<T>(path: string, fallback: T): Promise<T> {
   try {
-    const res = await fetch(`${API_ORIGIN}${path}`, { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return (await res.json()) as T;
+    return await read();
   } catch (error) {
-    if (isDynamicUsageError(error)) throw error;
-
-    if (!warned.has(path) && process.env.NODE_ENV !== "test") {
-      warned.add(path);
+    if (!warned.has(name) && process.env.NODE_ENV !== "test") {
+      warned.add(name);
       console.warn(
-        `[content] ${path} unavailable, using static fallback (${
+        `[content] ${name} unavailable, using static fallback (${
           error instanceof Error ? error.message : "unknown error"
         })`,
       );
@@ -206,7 +198,9 @@ export function withSlugs(projects: Project[]): ProjectWithSlug[] {
  * A certificate row plus the `categoryLabel` the API resolves from the enum.
  * `credentialUrl`, `previewImage`, and `file` are optional on the DB row.
  */
-export interface CertificateItem extends Omit<Certificate, "categoryLabel"> {
+export interface CertificateItem extends Omit<Certificate, "category"> {
+  /** The enum value, e.g. "WEB_FRONTEND"; the filter tabs match on it. */
+  category: string;
   categoryLabel: string;
 }
 
@@ -347,8 +341,12 @@ const staticProjects: Project[] = staticProjectsRaw.map((project, index) => ({
   ...project,
 }));
 
+/** The static rows hold the label, so the enum value is looked up from it. */
 const staticCertificates: CertificateItem[] = staticCertificatesRaw.map((cert) => ({
   ...cert,
+  category:
+    listCertificateCategories().categories.find(({ label }) => label === cert.category)?.value ??
+    cert.category,
   categoryLabel: cert.category,
 }));
 
@@ -417,12 +415,26 @@ const STATIC_SECTION_META: ResolvedSectionMeta[] = [
 /* ------------------------------- loaders -------------------------------- */
 
 /**
- * /site-config returns { config, links }. It is read by the layout, the
- * metadata, the page and the share image, so one request shares one fetch.
+ * Read by the layout, the metadata, the page and the share image, so one request
+ * shares one query. The label overrides are stored as JSON, hence the cast.
  */
 const loadSiteConfig = cache(() =>
-  fetchContent<{ config: Partial<SiteConfig> | null; links: SocialLinks | null }>(
-    "/site-config",
+  readContent<{ config: Partial<SiteConfig> | null; links: SocialLinks | null }>(
+    "site config",
+    async () => {
+      const { config, links } = await getSiteConfig();
+      return {
+        config: config as Partial<SiteConfig> | null,
+        links: links && {
+          email: links.email ?? "",
+          phone: links.phone ?? "",
+          github: links.github ?? "",
+          linkedin: links.linkedin ?? "",
+          twitter: links.twitter ?? "",
+          facebook: links.facebook ?? "",
+        },
+      };
+    },
     { config: null, links: null },
   ),
 );
@@ -431,8 +443,6 @@ export async function loadSite(): Promise<SiteConfig> {
   const { config } = await loadSiteConfig();
   const fallback = toStaticSite();
   if (!config) return fallback;
-  // The three newest fields are defaulted here, so an API that has not been
-  // migrated yet (it will not send them) still renders.
   return {
     ...fallback,
     ...config,
@@ -448,46 +458,51 @@ export async function loadLinks(): Promise<SocialLinks> {
 }
 
 export async function loadNav(): Promise<Array<{ label: string; href: string }>> {
-  const body = await fetchContent<{ items?: Array<{ label: string; href: string }> }>(
-    "/nav-items",
-    { items: navItems },
-  );
-  return body.items ?? navItems;
+  const { items } = await readContent("navigation", listNavItems, { items: navItems });
+  return items;
 }
 
 export async function loadStats(): Promise<Stat[]> {
-  const body = await fetchContent<{ items?: Stat[] }>("/stats", {
+  const { items } = await readContent<{ items: Stat[] }>("stats", listStats, {
     items: staticStats.map((s, index) => ({ id: `static-stat-${index}`, ...s })),
   });
-  return body.items ?? [];
+  return items;
 }
 
 export async function loadAbout(): Promise<AboutContent> {
-  return fetchContent<AboutContent>("/about", staticAbout);
+  return readContent<AboutContent>(
+    "about",
+    async () => (await getAbout()) ?? staticAbout,
+    staticAbout,
+  );
 }
 
-export async function loadSkills(): Promise<SkillCategory[]> {
-  const body = await fetchContent<{ categories?: SkillCategory[] }>("/skills", {
+/** Three loaders below share this one query per request. */
+const loadSkillsSection = cache(() =>
+  readContent<{
+    categories: SkillCategory[];
+    philosophyQuote: PhilosophyQuote | null;
+    tickerSkills: TickerSkill[];
+  }>("skills", getSkills, {
     categories: staticSkills,
-  });
-  return body.categories ?? [];
-}
-
-export async function loadPhilosophyQuote(): Promise<PhilosophyQuote | null> {
-  const body = await fetchContent<{ philosophyQuote: PhilosophyQuote | null }>("/skills", {
     philosophyQuote: { id: 1, ...staticPhilosophyQuote },
-  });
-  return body.philosophyQuote;
-}
-
-export async function loadTickerSkills(): Promise<TickerSkill[]> {
-  const body = await fetchContent<{ tickerSkills?: TickerSkill[] }>("/skills", {
     tickerSkills: staticTickerSkills.map((label, index) => ({
       id: `static-ticker-${index}`,
       label,
     })),
-  });
-  return body.tickerSkills ?? [];
+  }),
+);
+
+export async function loadSkills(): Promise<SkillCategory[]> {
+  return (await loadSkillsSection()).categories;
+}
+
+export async function loadPhilosophyQuote(): Promise<PhilosophyQuote | null> {
+  return (await loadSkillsSection()).philosophyQuote;
+}
+
+export async function loadTickerSkills(): Promise<TickerSkill[]> {
+  return (await loadSkillsSection()).tickerSkills;
 }
 
 export async function loadExperience(): Promise<{
@@ -495,85 +510,80 @@ export async function loadExperience(): Promise<{
   education: Education[];
   futureGoals: FutureGoals | null;
 }> {
-  return fetchContent("/experience", {
+  return readContent<{
+    experiences: Experience[];
+    education: Education[];
+    futureGoals: FutureGoals | null;
+  }>("experience", getExperience, {
     experiences: staticExperiences.map((e, index) => ({ id: `static-exp-${index}`, ...e })),
     education: staticEducation.map((e, index) => ({ id: `static-edu-${index}`, ...e })),
     futureGoals: { id: 1, ...staticFutureGoals },
   });
 }
 
+/** Shared by the page body and its metadata. */
+const loadProjectRows = cache(() =>
+  readContent<{ items: Project[] }>("projects", listProjects, { items: staticProjects }),
+);
+
 export async function loadProjects(): Promise<Project[]> {
-  const body = await fetchContent<{ items?: Project[] }>("/projects", {
-    items: staticProjects,
-  });
-  return body.items ?? [];
+  return (await loadProjectRows()).items;
 }
 
 /**
  * Categories come from the rows themselves rather than a literal list, so a
  * category added in the admin (project.category is free text) gets a working
- * filter tab without a code change. Sorted alphabetically with "All" first.
+ * filter tab without a code change.
  */
 export async function loadProjectCategories(): Promise<string[]> {
-  const body = await fetchContent<{ categories?: string[] }>("/projects/categories", {
+  const { categories } = await readContent("project categories", listProjectCategories, {
     categories: Array.from(new Set(staticProjects.map((p) => p.category))).sort(),
   });
-  return body.categories ?? [];
+  return categories;
 }
 
 /**
- * The API returns certificate rows with the DB column names (`previewImageUrl`,
- * `fileUrl`), while the static data and the components use `previewImage` and
- * `file`. Both spellings are accepted here so the page gets one shape. Without
- * this, live certificates had no cover and no document to open.
+ * Database rows name the files `previewImageUrl` and `fileUrl`, while the static
+ * data and the components use `previewImage` and `file`.
  */
-type ApiCertificate = CertificateItem & {
-  previewImageUrl?: string | null;
-  fileUrl?: string | null;
-};
-
 export async function loadCertificates(): Promise<CertificateItem[]> {
-  const body = await fetchContent<{ items?: ApiCertificate[] }>("/certificates", {
-    items: staticCertificates,
-  });
-  return (body.items ?? []).map(({ previewImageUrl, fileUrl, ...cert }) => ({
-    ...cert,
-    previewImage: cert.previewImage ?? previewImageUrl ?? undefined,
-    file: cert.file ?? fileUrl ?? undefined,
-  }));
+  return readContent<CertificateItem[]>(
+    "certificates",
+    async () =>
+      (await listCertificates()).items.map(
+        ({ previewImageUrl, fileUrl, credentialUrl, ...cert }) => ({
+          ...cert,
+          credentialUrl: credentialUrl ?? undefined,
+          previewImage: previewImageUrl ?? undefined,
+          file: fileUrl ?? undefined,
+        }),
+      ),
+    staticCertificates,
+  );
 }
 
 /** The four-metric plaque under the certificates grid. */
 export async function loadCertificateStats(): Promise<CertificateStat[]> {
-  const body = await fetchContent<{ items?: CertificateStat[] }>(
-    "/certificates/stats",
+  const { items } = await readContent<{ items: CertificateStat[] }>(
+    "certificate stats",
+    listCertificateStats,
     { items: staticCertificateStats },
   );
-  return body.items ?? [];
+  return items;
 }
 
-/**
- * The certificate category is a fixed enum (BACKEND_PLAN.md §10 amendment 3),
- * so the server sends both the value and a display label and the tabs are built
- * from that instead of being hardcoded in the component.
- */
+/** The certificate category is a fixed enum, so this list needs no query. */
 export async function loadCertificateCategories(): Promise<CategoryOption[]> {
-  return fetchContent<{ categories?: CategoryOption[] }>(
-    "/certificates/categories",
-    {
-      categories: Array.from(new Set(staticCertificates.map((c) => c.category))).map(
-        (value) => ({ value, label: value }),
-      ),
-    },
-  ).then((body) => body.categories ?? []);
+  return listCertificateCategories().categories;
 }
 
 export async function loadSectionMeta(): Promise<Record<string, ResolvedSectionMeta>> {
-  const body = await fetchContent<{ items?: SectionMeta[] }>("/section-meta", {
-    items: STATIC_SECTION_META,
-  });
+  const { items: rows } = await readContent<{ items: SectionMeta[] }>(
+    "section headings",
+    listSectionMeta,
+    { items: STATIC_SECTION_META },
+  );
 
-  const rows = body.items ?? [];
   const map: Record<string, ResolvedSectionMeta> = {};
 
   for (const meta of rows) {
@@ -584,7 +594,7 @@ export async function loadSectionMeta(): Promise<Record<string, ResolvedSectionM
     };
   }
 
-  // Fill any heading the API did not return so a partially seeded database still
+  // Fill any heading the database does not have so a partially seeded database still
   // renders every section.
   for (const fallback of STATIC_SECTION_META) {
     if (!map[fallback.key]) map[fallback.key] = fallback;
@@ -592,5 +602,3 @@ export async function loadSectionMeta(): Promise<Record<string, ResolvedSectionM
 
   return map;
 }
-
-export { API_ORIGIN };

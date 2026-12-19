@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
-import { adminServerFetch } from "@/lib/admin-session";
+import { adminRead } from "@/lib/admin-session";
 import { readDeepLinkParams } from "@/lib/admin-deep-link";
 import type {
   AdminCertificate,
   AdminCertificateStat,
   CategoryOption,
 } from "@/lib/admin-api";
+import {
+  listCertificateCategories,
+  listCertificates,
+  listCertificateStats,
+} from "@/server/services/certificates";
 import AdminCertificatesClient from "./certificates-client";
 
 export const dynamic = "force-dynamic";
@@ -25,16 +29,12 @@ export default async function AdminCertificatesPage({
 }: {
   searchParams: Promise<{ id?: string | string[]; new?: string | string[] }>;
 }) {
-  const cookieHeader = (await cookies()).toString();
   const deepLink = readDeepLinkParams(await searchParams);
 
   const [certificates, categories, stats] = await Promise.all([
-    adminServerFetch<{ items: AdminCertificate[] }>("/certificates", cookieHeader),
-    adminServerFetch<{ categories: CategoryOption[] }>(
-      "/certificates/categories",
-      cookieHeader,
-    ),
-    adminServerFetch<{ items: AdminCertificateStat[] }>("/certificates/stats", cookieHeader),
+    adminRead<{ items: AdminCertificate[] }>(listCertificates),
+    adminRead<{ categories: CategoryOption[] }>(async () => listCertificateCategories()),
+    adminRead<{ items: AdminCertificateStat[] }>(listCertificateStats),
   ]);
 
   return (
