@@ -47,7 +47,7 @@ export default function AdminLoginForm() {
 
       setError(message ?? "That email and password do not match. Check both and try again.");
     } catch {
-      setError("Could not reach the API. Check that the backend is running, then try again.");
+      setError("Could not reach the server. Check your connection, then try again.");
     } finally {
       setStatus("idle");
     }

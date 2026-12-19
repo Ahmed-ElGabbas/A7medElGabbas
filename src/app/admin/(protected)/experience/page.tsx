@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
-import { adminServerFetch } from "@/lib/admin-session";
+import { adminRead } from "@/lib/admin-session";
 import type { ExperiencePayload } from "@/lib/admin-api";
+import { getExperience } from "@/server/services/experience";
 import ExperienceClient from "./experience-client";
 
 export const dynamic = "force-dynamic";
@@ -11,8 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminExperiencePage() {
-  const cookieHeader = (await cookies()).toString();
-  const payload = await adminServerFetch<ExperiencePayload>("/experience", cookieHeader);
+  const payload = await adminRead<ExperiencePayload>(getExperience);
 
   return <ExperienceClient initial={payload ?? null} />;
 }

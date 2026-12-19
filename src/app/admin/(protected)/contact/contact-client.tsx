@@ -112,8 +112,7 @@ export default function AdminContactClient({
           <span className="font-mono text-foreground">
             {notifications.missing.join(", ")}
           </span>{" "}
-          in <span className="font-mono text-foreground">backend/.env</span>. Submissions
-          are still saved and listed here.
+          in the site&apos;s environment variables. Submissions are still saved and listed here.
         </p>
       ) : null}
 

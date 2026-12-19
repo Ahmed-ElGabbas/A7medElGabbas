@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
-import { adminServerFetch } from "@/lib/admin-session";
+import { adminRead } from "@/lib/admin-session";
 import { readDeepLinkParams } from "@/lib/admin-deep-link";
 import type { AdminProject } from "@/lib/admin-api";
+import { listProjectCategories, listProjects } from "@/server/services/projects";
 import AdminProjectsClient from "./projects-client";
 
 export const dynamic = "force-dynamic";
@@ -25,12 +25,11 @@ export default async function AdminProjectsPage({
 }: {
   searchParams: Promise<{ id?: string | string[]; new?: string | string[] }>;
 }) {
-  const cookieHeader = (await cookies()).toString();
   const deepLink = readDeepLinkParams(await searchParams);
 
   const [projects, categories] = await Promise.all([
-    adminServerFetch<{ items: AdminProject[] }>("/projects", cookieHeader),
-    adminServerFetch<{ categories: string[] }>("/projects/categories", cookieHeader),
+    adminRead<{ items: AdminProject[] }>(listProjects),
+    adminRead<{ categories: string[] }>(listProjectCategories),
   ]);
 
   return (

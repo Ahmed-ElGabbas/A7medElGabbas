@@ -80,7 +80,7 @@ export default function AdminMediaClient({
             blockedReason={
               status.configured
                 ? null
-                : `Storage is not configured yet — set ${status.missing.join(", ")} in backend/.env, then restart the API. Everything else works without it.`
+                : `Storage is not configured yet — set ${status.missing.join(", ")} in the site's environment variables, then redeploy. Everything else works without it.`
             }
             onUploaded={() => {
               setNotice("Upload complete.");

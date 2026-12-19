@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
-import { adminServerFetch } from "@/lib/admin-session";
+import { adminRead } from "@/lib/admin-session";
 import type {
   AdminNavItem,
   AdminSectionMeta,
   SiteConfigPayload,
 } from "@/lib/admin-api";
+import { listNavItems } from "@/server/services/nav";
+import { getSiteConfig, listSectionMeta } from "@/server/services/site-config";
 import SiteConfigClient from "./site-config-client";
 
 export const dynamic = "force-dynamic";
@@ -32,15 +33,14 @@ export default async function AdminSiteConfigPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const cookieHeader = (await cookies()).toString();
   const requested = (await searchParams).tab;
   const raw = Array.isArray(requested) ? requested[0] : requested;
   const initialTab: Tab = TABS.includes(raw as Tab) ? (raw as Tab) : "identity";
 
   const [payload, nav, headings] = await Promise.all([
-    adminServerFetch<SiteConfigPayload>("/site-config", cookieHeader),
-    adminServerFetch<{ items: AdminNavItem[] }>("/nav-items", cookieHeader),
-    adminServerFetch<{ items: AdminSectionMeta[] }>("/section-meta", cookieHeader),
+    adminRead<SiteConfigPayload>(getSiteConfig),
+    adminRead<{ items: AdminNavItem[] }>(listNavItems),
+    adminRead<{ items: AdminSectionMeta[] }>(listSectionMeta),
   ]);
 
   return (

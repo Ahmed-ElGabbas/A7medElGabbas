@@ -6,10 +6,6 @@
  * one only ever talks to the unauthenticated `POST /contact`. Keeping them
  * apart means the public form cannot accidentally acquire admin behaviour, and a
  * visitor-facing error string can never leak an admin-shaped message.
- *
- * Posts through the relative /api/* path so Next's rewrite proxies it to the
- * backend on the same origin — no CORS, and the visitor's IP is seen as coming
- * from our own server, which is what the rate limit keys on.
  */
 
 export interface ContactSubmissionInput {

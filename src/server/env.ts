@@ -1,0 +1,8 @@
+import "server-only";
+
+/** Reads a required server variable. The error names it, never its value. */
+export function requireEnv(name: string): string {
+  const value = process.env[name]?.trim();
+  if (!value) throw new Error(`Missing environment variable: ${name}`);
+  return value;
+}
