@@ -12,8 +12,8 @@ import {
 import { ErrorNote, SuccessNote } from "./field";
 
 /**
- * Drag-and-drop uploader (BACKEND_PLAN.md §5). Files go straight from the
- * browser to R2 via a presigned PUT — the bytes never pass through NestJS.
+ * Drag-and-drop uploader. Files go straight from the
+ * browser to R2 via a presigned PUT — the bytes never pass through the server.
  *
  * `blockedReason` is non-null when /media/status reports R2 is unconfigured; the
  * dropzone then disables itself and explains which env vars are missing instead

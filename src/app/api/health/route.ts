@@ -15,8 +15,7 @@ export const GET = publicRoute(async () => {
   const missingTables = TABLES.filter((table) => !found.has(table));
   if (missingTables.length > 0) return incomplete({ missingTables });
 
-  // A migration that was rolled back and then fixed is history, not a fault. The
-  // NestJS check counted those too, and would have failed forever after one.
+  // A migration that was rolled back and then fixed is history, not a fault.
   const [{ count }] = await db().$queryRaw<{ count: number }[]>`
     SELECT count(*)::int AS count FROM _prisma_migrations
     WHERE finished_at IS NULL AND rolled_back_at IS NULL

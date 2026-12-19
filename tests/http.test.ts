@@ -57,7 +57,7 @@ describe("adminRoute", () => {
 });
 
 describe("errors", () => {
-  it("keeps the NestJS error shape", async () => {
+  it("answers errors in the shape the admin reads", async () => {
     const response = await publicRoute(async () => {
       throw notFound("No such thing");
     })(call(), args);

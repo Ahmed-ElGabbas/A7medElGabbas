@@ -160,7 +160,7 @@ export interface SectionMeta {
  * A project row as the API returns it. `id`/`createdAt`/`updatedAt`/`order` are
  * added by the backend; the rest mirror src/data/portfolio.ts.
  *
- * `category` stays free text (BACKEND_PLAN.md §10 amendment 3), so the filter
+ * `category` stays free text, so the filter
  * tabs are derived from the rows rather than from a hardcoded list.
  */
 export interface Project {

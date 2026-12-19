@@ -21,8 +21,8 @@ type Tab = (typeof TABS)[number];
 /**
  * Four singletons/short lists share one page because they are all "global site
  * settings" an editor expects to find in the same place: identity, social
- * links, nav order, and the six section headings. Server-fetched on first paint
- * per BACKEND_PLAN.md §6; the client refetches only after a mutation.
+ * links, nav order, and the six section headings. Server-fetched on first paint;
+ * the client refetches only after a mutation.
  *
  * `?tab=` is read here rather than in the client so the dashboard can deep-link
  * straight to a panel without needing useSearchParams (and its Suspense

@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -41,4 +42,4 @@ yarn-error.log*
 next-env.d.ts
 
 # local session scratch (Stage 3 progress notes)
-backend/.stage3-progress.md
+/.stage3-progress.md

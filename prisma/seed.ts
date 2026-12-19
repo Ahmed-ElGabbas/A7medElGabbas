@@ -1,20 +1,18 @@
-// The certificate DTO uses class-validator decorators, which need reflect-metadata
-// to be loaded before that module is imported.
-import 'reflect-metadata';
-import { readFileSync, existsSync } from 'node:fs';
-import * as path from 'node:path';
-import { PrismaClient, CertificateCategory } from '@prisma/client';
-import * as bcrypt from 'bcryptjs';
-import * as ts from 'typescript';
-import { CERTIFICATE_CATEGORY_LABELS } from '../src/certificates/dto/certificate.dto';
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient, type CertificateCategory } from "@prisma/client";
+import bcrypt from "bcryptjs";
+// Node runs this file itself, so the import needs the full file name.
+import * as portfolio from "../src/data/portfolio.ts";
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: requireEnv("DATABASE_URL") }),
+});
 
 function requireEnv(name: string): string {
   const value = process.env[name];
   if (!value || !value.trim()) {
     console.error(
-      `\n[seed] ${name} is not set. Add it to backend/.env (see backend/.env.example) and re-run.\n`,
+      `\n[seed] ${name} is not set. Add it to .env (see .env.example) and re-run.\n`,
     );
     process.exit(1);
   }
@@ -103,31 +101,6 @@ interface FutureGoalsSeed {
 }
 
 /**
- * Loads the live frontend data module so the seeded rows cannot drift from
- * src/data/portfolio.ts. That file is pure data with no imports, so it can be
- * transpiled and evaluated in isolation; a JSON copy would rot silently.
- */
-function loadPortfolioData(): Record<string, unknown> | null {
-  const source = path.resolve(__dirname, '..', '..', 'src', 'data', 'portfolio.ts');
-
-  if (!existsSync(source)) {
-    console.log(
-      `[seed] src/data/portfolio.ts not found at ${source} — skipping content seed.`,
-    );
-    return null;
-  }
-
-  const { outputText } = ts.transpileModule(readFileSync(source, 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2023 },
-  });
-
-  const exports: Record<string, unknown> = {};
-  new Function('exports', 'require', outputText)(exports, require);
-
-  return exports;
-}
-
-/**
  * The six section headings. `key` is the stable machine name the frontend looks
  * up; index/label/title/subtitle are the literals currently hardcoded in the
  * six SectionHeading call sites, so seeding them reproduces today's rendering
@@ -206,9 +179,13 @@ interface SectionMetaSeed {
  */
 const QUICK_FACT_ICONS = ['graduation', 'location', 'sparkles', 'terminal'] as const;
 
-const CATEGORY_BY_LABEL = new Map<string, CertificateCategory>(
-  Object.entries(CERTIFICATE_CATEGORY_LABELS).map(([value, label]) => [label, value as CertificateCategory]),
-);
+/** The labels src/data/portfolio.ts uses for the database's categories. */
+const CATEGORY_BY_LABEL = new Map<string, CertificateCategory>([
+  ["Mobile & Flutter", "MOBILE_FLUTTER"],
+  ["Web & Frontend", "WEB_FRONTEND"],
+  ["Backend & APIs", "BACKEND_APIS"],
+  ["Algorithms & AI", "ALGORITHMS_AI"],
+]);
 
 function toCategory(label: string): CertificateCategory {
   const mapped = CATEGORY_BY_LABEL.get(label);
@@ -617,18 +594,15 @@ async function seedFutureGoals(goals: FutureGoalsSeed): Promise<void> {
 async function main(): Promise<void> {
   // `npm run seed:projects`: add the project covers, write-ups and galleries to
   // a live database without touching the admin account or any other content.
-  if (process.env.SEED_ONLY === 'projects') {
-    const data = loadPortfolioData();
-    if (data) await seedProjects((data.projects ?? []) as PortfolioProject[], true);
+  if (process.argv.includes('projects')) {
+    await seedProjects(portfolio.projects as PortfolioProject[], true);
     return;
   }
 
   await seedAdmin();
   await seedSectionMeta();
 
-  const data = loadPortfolioData();
-  if (!data) return;
-
+  const data = portfolio as Record<string, unknown>;
   const personal = (data.personalInfo ?? {}) as Record<string, unknown>;
   await seedSiteConfig(personal);
   await seedSocialLinks((data.socialLinks ?? {}) as Record<string, unknown>);

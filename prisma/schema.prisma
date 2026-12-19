@@ -1,6 +1,3 @@
-// The Next.js copy of backend/prisma/schema.prisma, used while both backends run.
-// Everything below the generator must stay identical to it (tests/schema.test.ts
-// checks). Migrations still live only in backend/prisma/migrations.
 generator client {
   provider   = "prisma-client-js"
   // No native query engine: queries go through the pg driver adapter.

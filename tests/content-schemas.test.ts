@@ -61,7 +61,7 @@ describe("other content", () => {
     expect(problems(projectSchema.partial(), { imageUrl: null })).toBeNull();
   });
 
-  it("names the field, as the NestJS messages did", () => {
+  it("names the field in its messages", () => {
     expect(problems(projectSchema.partial(), { technologies: ["ok", 5] })).toEqual([
       "each value in technologies must be a string",
     ]);

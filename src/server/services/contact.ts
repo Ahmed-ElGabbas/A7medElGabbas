@@ -8,8 +8,8 @@ import { notFound } from "@/server/errors";
 import type { contactSchema, markReadSchema } from "@/server/schemas/contact";
 
 /**
- * Enough to recognise the same sender twice, without storing an address. The same
- * digest the NestJS API wrote, so old and new messages still match.
+ * Enough to recognise the same sender twice, without storing an address. Changing
+ * it, or the secret, would stop new messages from matching the stored ones.
  */
 function hashIp(ip: string): string {
   const secret = process.env.CONTACT_IP_HASH_SALT?.trim() || requireEnv("JWT_SECRET");

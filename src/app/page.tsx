@@ -30,7 +30,7 @@ import {
 
 /**
  * Content is fetched here, on the server, once per request rather than per
- * section, and passed down as props (BACKEND_PLAN.md §6). Every loader falls
+ * section, and passed down as props. Every loader falls
  * back to src/data/portfolio.ts, so a backend outage or an unseeded database
  * still renders the full site. Because the reads are per request, the route can
  * never be prerendered; declaring that is clearer than letting Next.js infer it.
