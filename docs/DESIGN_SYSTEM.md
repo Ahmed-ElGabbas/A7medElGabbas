@@ -144,6 +144,7 @@ Classes live in the `@layer components` block of `src/app/globals.css`; React pi
 | Taped photo | `.taped` | The featured certificate. |
 | Yellow section | `.sun` | Contact section, login side panel. |
 | Project cover | `ProjectCover` in `sections/projects.tsx` | On a project's own page. The screenshot if the project has an image that loads; otherwise a poster tile with the project's number that turns yellow on hover. |
+| Projects in numbers | `sections/project-stats.tsx` | One row between hairlines: three counts, the first one marked, and the four technologies used in most projects. Below `lg` the chips go underneath. |
 | Projects showcase | `Showcase` in `sections/projects.tsx` | From `lg` up: a pinned browser frame on the left shows the project whose block is at the middle of the screen; the other blocks are dimmed. Below `lg`: stacked blocks, each with its own frame, nothing pinned or dimmed. |
 | Progress line | `.progress-line` on a range input | Click, drag or use the arrow keys to jump between projects. |
 | Technology chip | (utilities) in `sections/projects.tsx` | A mono pill on `bg-wash` with a hairline. |
@@ -200,7 +201,7 @@ Everything a visitor reads comes from the admin (with `src/data/portfolio.ts` as
 | Skill domains and the "In practice" panel | Skills | Categories, skills, spotlights |
 | Large quote | Skills | Quote (`==marks==`) |
 | Roles with big years, education panel, "Next" | Experience | Roles, education, future goals |
-| Projects: picture, highlight, description, chips, buttons, badge, marker on the title | Projects | Image, highlight, description, technologies, demo URL, GitHub URL, status, featured. A button without its link is hidden. The numbers and the total are counted from the list. |
+| Projects: picture, highlight, description, chips, buttons, badge, marker on the title | Projects | Image, highlight, description, technologies, demo URL, GitHub URL, status, featured. A button without its link is hidden. The numbers and the total are counted from the list, and so is the strip above it (kinds of work are the different categories). |
 | Each project's own page | Projects | Write-up (`## ` headings, `==marks==`), more screenshots |
 | Project covers and gallery images | Projects | Image URL, more screenshots. The six seeded ones are concept mockups in `public/assets/projects/`, each labelled "MOCKUP"; they are drawn by `scripts/project-mockups.py` and meant to be replaced by real screenshots. |
 | Certificates and the numbers strip | Certificates | Certificates, stats |

@@ -46,7 +46,8 @@ const CATEGORY_OF = new Map(
   ),
 );
 
-const techKey = (name: string) => {
+/** What a technology is compared by: its name in lower case, or the usual one for an alias. */
+export const techKey = (name: string) => {
   const key = name.trim().toLowerCase();
   return (TECH_ALIASES[key] ?? key).toLowerCase();
 };

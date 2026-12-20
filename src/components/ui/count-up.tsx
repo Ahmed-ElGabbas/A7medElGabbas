@@ -6,9 +6,9 @@ import { useInView, useReducedMotion } from "framer-motion";
 /**
  * "500+" counts up to 500 once, the first time it is seen; anything after the
  * leading digits ("+", "%") is kept as written. A value with no leading number
- * is shown as is.
+ * is shown as is. `padded` keeps it as wide as it ends up, as in 00 to 06.
  */
-export function CountUp({ value }: { value: string }) {
+export function CountUp({ value, padded = false }: { value: string; padded?: boolean }) {
   const match = /^(\d+)(.*)$/.exec(value.trim());
   const target = match ? Number(match[1]) : 0;
   const ref = useRef<HTMLSpanElement>(null);
@@ -36,7 +36,7 @@ export function CountUp({ value }: { value: string }) {
     <span ref={ref}>
       <span className="sr-only">{value}</span>
       <span aria-hidden="true" className="tabular-nums">
-        {n}
+        {String(n).padStart(padded ? match[1].length : 0, "0")}
         {match[2]}
       </span>
     </span>

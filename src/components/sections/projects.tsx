@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BadgeCheck, Github, Globe } from "lucide-react";
+import { ProjectStats } from "@/components/sections/project-stats";
 import { Mark } from "@/components/ui/mark";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { scrollToTarget } from "@/components/ui/smooth-scroll";
@@ -102,7 +103,9 @@ export default function Projects({ projects, links, heading, text }: ProjectsPro
         title={heading.title}
         subtitle={heading.subtitle ?? undefined}
         meta={`${pad(projects.length)} ${projects.length === 1 ? "project" : "projects"}`}
+        className="mb-9 md:mb-9"
       />
+      <ProjectStats projects={projects} />
 
       {projects.length > 0 ? <Showcase projects={projects} text={text} /> : null}
 
