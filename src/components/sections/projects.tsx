@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CircleCheck, Github } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BadgeCheck, Github, Globe } from "lucide-react";
 import { Mark } from "@/components/ui/mark";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { scrollToTarget } from "@/components/ui/smooth-scroll";
@@ -16,10 +16,11 @@ const pad = (n: number) => String(n).padStart(2, "0");
 /** The address as a browser bar shows it: no protocol, no "www.", no last slash. */
 const barUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
+/** What each status in the database is called here, and its dot with a faint ring. */
 const STATUS: Record<Project["status"], { label: string; dot: string }> = {
-  DEPLOYED: { label: "Live", dot: "bg-live" },
-  COMPLETED: { label: "Completed", dot: "bg-muted-foreground" },
-  IN_PROGRESS: { label: "In progress", dot: "border border-foreground bg-marker" },
+  DEPLOYED: { label: "Live", dot: "bg-live ring-4 ring-live/15" },
+  COMPLETED: { label: "Completed", dot: "bg-muted-foreground ring-4 ring-muted-foreground/15" },
+  IN_PROGRESS: { label: "In Progress", dot: "bg-marker outline outline-foreground ring-4 ring-marker/40" },
 };
 
 /**
@@ -41,7 +42,7 @@ function ProjectPicture({ project, number, alt }: { project: Project; number: st
         unoptimized
         sizes="(min-width: 1024px) 700px, 100vw"
         onError={() => setFailed(project.imageUrl ?? null)}
-        className="object-cover transition-transform duration-700 ease-marker group-hover:scale-[1.04]"
+        className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
       />
     );
   }
@@ -72,15 +73,15 @@ export function ProjectCover({ project, number }: { project: Project; number: st
 function BrowserFrame({ url, children }: { url?: string | null; children: React.ReactNode }) {
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <div className="flex h-10 items-center gap-4 border-b border-border px-4">
+      <div className="flex h-[2.375rem] items-center gap-[1.125rem] border-b border-border px-3.5">
         <span aria-hidden="true" className="flex shrink-0 gap-1.5">
-          <i className="size-2.5 rounded-full border border-foreground bg-marker" />
-          <i className="size-2.5 rounded-full bg-border" />
-          <i className="size-2.5 rounded-full bg-border" />
+          <i className="size-2 rounded-full border border-foreground bg-marker" />
+          <i className="size-2 rounded-full bg-foreground/20" />
+          <i className="size-2 rounded-full bg-foreground/20" />
         </span>
-        {url ? <span className="truncate font-mono text-xs text-muted-foreground">{barUrl(url)}</span> : null}
+        {url ? <span className="truncate font-mono text-[0.71875rem] text-muted-foreground">{barUrl(url)}</span> : null}
       </div>
-      <div className="relative aspect-[16/10] overflow-hidden bg-wash">{children}</div>
+      <div className="relative aspect-[1200/630] overflow-hidden bg-wash">{children}</div>
     </div>
   );
 }
@@ -155,13 +156,17 @@ function Showcase({ projects, text }: { projects: ProjectWithSlug[]; text: UiTex
 
   useEffect(() => {
     const blocks = [...(list.current?.children ?? [])];
-    // The root is squeezed to a line across the middle of the screen. The blocks
-    // touch each other, so exactly one of them crosses it.
+    // The root is everything above the middle of the screen, however far up. The
+    // last block that has reached into it is the one at the middle, also after a
+    // jump right past the list.
+    const reached = new Set<number>();
     const observer = new IntersectionObserver(
       (entries) => {
-        const hit = entries.findLast((entry) => entry.isIntersecting);
-        if (!hit) return;
-        const index = blocks.indexOf(hit.target);
+        for (const { target, isIntersecting } of entries) {
+          if (isIntersecting) reached.add(blocks.indexOf(target));
+          else reached.delete(blocks.indexOf(target));
+        }
+        const index = Math.max(0, ...reached);
         setCurrent(index);
         if (index === goal.current.index || performance.now() > goal.current.until) {
           goal.current.until = 0;
@@ -169,7 +174,7 @@ function Showcase({ projects, text }: { projects: ProjectWithSlug[]; text: UiTex
         }
         setMounted((before) => new Set([...before, index - 1, index, index + 1]));
       },
-      { rootMargin: "-50% 0px" },
+      { rootMargin: "1000000px 0px -50%" },
     );
     blocks.forEach((block) => observer.observe(block));
     return () => observer.disconnect();
@@ -182,68 +187,63 @@ function Showcase({ projects, text }: { projects: ProjectWithSlug[]; text: UiTex
     goal.current = { index, until: performance.now() + 1500 };
     setSlider(index);
     const { top, height } = block.getBoundingClientRect();
-    // To its middle, or to its top when it is taller than the screen.
-    scrollToTarget(window.scrollY + top + Math.min(0, (height - window.innerHeight) / 2));
+    // To its middle, or to its top when it is too tall for that. 24px and the
+    // block's own padding keep its first line below the navbar.
+    scrollToTarget(window.scrollY + top - Math.max(24, (window.innerHeight - height) / 2));
   }
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)] lg:gap-x-16">
-      <div className="hidden lg:block">
-        {/* As tall as the screen, so its middle stays level with the active
-            block. The top padding is the navbar's height. */}
-        <div className="sticky top-0 flex h-svh flex-col justify-center pt-16">
-          {/* Narrower on a short screen, so the line below the picture always fits */}
-          <div className="w-full max-w-[calc((100svh-15rem)*1.6)]">
-            {/* The same picture and name are in the list, so readers skip these */}
-            <div aria-hidden="true">
-              <BrowserFrame url={projects[active].demoUrl}>
-                {projects.map((project, i) =>
-                  mounted.has(i) ? (
-                    <div
-                      key={project.id}
-                      className={cn(
-                        "absolute inset-0 transition-[opacity,transform] duration-700 ease-marker starting:opacity-0",
-                        i < active && "-translate-y-6 scale-[1.03] opacity-0",
-                        i > active && "translate-y-6 scale-[1.03] opacity-0",
-                      )}
-                    >
-                      <ProjectPicture project={project} number={pad(i + 1)} alt="" />
-                    </div>
-                  ) : null,
-                )}
-              </BrowserFrame>
-            </div>
+    <div className="lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-x-16 2xl:gap-x-20">
+      {/* 12vh down, but never under the navbar */}
+      <div className="sticky top-[max(12vh,5rem)] hidden self-start lg:block">
+        {/* The same picture, name and link are in the list, so readers and the
+            Tab key skip this one */}
+        <Link href={`/projects/${projects[active].slug}`} aria-hidden="true" tabIndex={-1} className="group block">
+          <BrowserFrame url={projects[active].demoUrl}>
+            {projects.map((project, i) =>
+              mounted.has(i) ? (
+                <div
+                  key={project.id}
+                  className={cn(
+                    "absolute inset-0 transition-[opacity,scale] duration-700 ease-out starting:scale-[1.04] starting:opacity-0",
+                    i !== active && "scale-[1.04] opacity-0",
+                  )}
+                >
+                  <ProjectPicture project={project} number={pad(i + 1)} alt="" />
+                </div>
+              ) : null,
+            )}
+          </BrowserFrame>
+        </Link>
 
-            <div className="mt-5 flex items-center gap-5">
-              <p aria-hidden="true" className="flex shrink-0 items-baseline gap-2">
-                <span className="min-w-[1.2em] text-[clamp(3rem,4.6vw,4.25rem)] leading-none font-semibold tracking-[-0.06em]">
-                  {pad(active + 1)}
-                </span>
-                <span className="font-mono text-sm text-muted-foreground">/ {pad(total)}</span>
-              </p>
-              <input
-                type="range"
-                min={1}
-                max={total}
-                value={aim + 1}
-                onChange={(event) => jump(Number(event.target.value) - 1)}
-                onKeyDown={(event) => {
-                  // A slider's own up and down keys run against the page.
-                  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-                  if (!step) return;
-                  event.preventDefault();
-                  jump(aim + step);
-                }}
-                aria-label="Jump to a project"
-                aria-valuetext={`${aim + 1} of ${total}: ${projects[aim].title}`}
-                className="progress-line"
-                style={{ "--done": `${((active + 1) / total) * 100}%` } as React.CSSProperties}
-              />
-              <p aria-hidden="true" className="max-w-[45%] shrink-0 truncate font-medium">
-                {projects[active].title}
-              </p>
-            </div>
-          </div>
+        <div className="mt-6 flex items-center gap-5">
+          <p aria-hidden="true" className="flex min-w-[6.75rem] shrink-0 items-baseline gap-1">
+            <span className="text-[3.5rem] leading-none font-light tracking-[-0.04em]">
+              {pad(active + 1)}
+            </span>
+            <span className="font-mono text-sm text-muted-foreground">/ {pad(total)}</span>
+          </p>
+          <input
+            type="range"
+            min={1}
+            max={total}
+            value={aim + 1}
+            onChange={(event) => jump(Number(event.target.value) - 1)}
+            onKeyDown={(event) => {
+              // A slider's own up and down keys run against the page.
+              const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+              if (!step) return;
+              event.preventDefault();
+              jump(aim + step);
+            }}
+            aria-label="Jump to a project"
+            aria-valuetext={`${aim + 1} of ${total}: ${projects[aim].title}`}
+            className="progress-line"
+            style={{ "--done": `${((active + 1) / total) * 100}%` } as React.CSSProperties}
+          />
+          <p aria-hidden="true" className="max-w-[40%] shrink-0 truncate text-sm text-muted-foreground">
+            {projects[active].title}
+          </p>
         </div>
       </div>
 
@@ -271,97 +271,107 @@ interface ProjectBlockProps {
   text: UiText;
 }
 
+/** The buttons in a block: a little smaller than `btn-sm`, to suit its text. */
+const BLOCK_BTN = "btn h-[2.625rem] gap-2 px-[1.125rem] text-sm";
+
 function ProjectBlock({ project, number, total, dimmed, text }: ProjectBlockProps) {
   const status = STATUS[project.status];
 
   return (
-    <article className="border-t border-border py-12 first:border-t-0 first:pt-0 lg:flex lg:min-h-[85svh] lg:flex-col lg:justify-center lg:py-16 lg:first:pt-16">
-      {/* Only the contents dim: the dividers stay even. A block that holds the
-          keyboard focus is never dimmed. */}
-      <div
-        className={cn(
-          "transition-opacity duration-500 ease-marker focus-within:opacity-100",
-          dimmed && "lg:not-focus-within:opacity-25",
-        )}
-      >
-        <div className="mb-8 lg:hidden">
-          <BrowserFrame url={project.demoUrl}>
-            <ProjectPicture project={project} number={number} alt={`${project.title} preview`} />
-          </BrowserFrame>
-        </div>
+    <article
+      className={cn(
+        "border-t border-border py-12 first:border-t-0 first:pt-0",
+        "lg:flex lg:min-h-[62vh] lg:flex-col lg:justify-center lg:py-14 lg:first:border-t lg:first:pt-14",
+        // Away from the middle of the screen a block is dimmed, unless it is
+        // pointed at or holds the keyboard focus.
+        "transition-opacity duration-500 ease-in-out",
+        dimmed && "lg:not-hover:not-focus-within:opacity-[0.28]",
+      )}
+    >
+      <div className="group mb-6 lg:hidden">
+        <BrowserFrame url={project.demoUrl}>
+          <ProjectPicture project={project} number={number} alt={`${project.title} preview`} />
+        </BrowserFrame>
+      </div>
 
-        <div className="flex items-center justify-between gap-4">
-          <p className="eyebrow">
-            {number} / {total}
-          </p>
-          <p className="eyebrow flex items-center gap-2 text-foreground">
-            <span aria-hidden="true" className={cn("size-2 rounded-full", status.dot)} />
-            {status.label}
-          </p>
-        </div>
+      <div className="flex items-center justify-between gap-3">
+        <p className="eyebrow">
+          {number} / {total}
+        </p>
+        <p className="flex items-center gap-2.5 font-mono text-xs leading-[1.125rem] whitespace-nowrap text-soft">
+          <span aria-hidden="true" className={cn("size-[7px] rounded-full", status.dot)} />
+          {status.label}
+        </p>
+      </div>
 
-        <h3 className="mt-5 text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.08] font-semibold tracking-[-0.045em] text-balance">
-          <Link href={`/projects/${project.slug}`} className="link-draw">
-            {project.featured ? <Mark>{project.title}</Mark> : project.title}
-          </Link>
-        </h3>
+      <h3 className="mt-3 text-[clamp(1.5rem,1.1rem+1.2vw,2.15rem)] leading-[1.15] font-medium tracking-[-0.025em] text-balance">
+        <Link href={`/projects/${project.slug}`} className="link-draw">
+          {project.featured ? <Mark>{project.title}</Mark> : project.title}
+        </Link>
+      </h3>
 
-        {project.highlight ? (
-          <p className="mt-4 flex items-start gap-2 font-medium">
-            <CircleCheck aria-hidden="true" size={18} strokeWidth={1.75} className="mt-[0.3em] shrink-0" />
-            {project.highlight}
-          </p>
-        ) : null}
+      {project.highlight ? (
+        <p className="mt-3.5 flex items-start gap-2 text-sm leading-[1.3125rem] font-medium">
+          <BadgeCheck
+            aria-hidden="true"
+            size={16}
+            strokeWidth={2}
+            className="mt-[0.15625rem] shrink-0 text-muted-foreground"
+          />
+          {project.highlight}
+        </p>
+      ) : null}
 
-        <p className="mt-5 text-[1.0625rem] leading-[1.65] whitespace-pre-line text-soft">{project.description}</p>
+      <p className="mt-4 max-w-[62ch] text-[0.96875rem] leading-[1.75] whitespace-pre-line text-soft">
+        {project.description}
+      </p>
 
-        {project.technologies.length > 0 ? (
-          <ul aria-label="Built with" className="mt-6 flex flex-wrap gap-2">
-            {project.technologies.map((technology) => (
-              <li
-                key={technology}
-                className="rounded-full border border-border bg-wash px-3 py-1 font-mono text-[0.8125rem] leading-5"
-              >
-                {technology}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-3">
-          {project.demoUrl ? (
-            <a
-              href={project.demoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${text["projects.visit"]}: ${project.title}`}
-              className="btn btn-primary btn-sm"
+      {project.technologies.length > 0 ? (
+        <ul aria-label="Built with" className="mt-5 flex flex-wrap gap-1.5">
+          {project.technologies.map((technology) => (
+            <li
+              key={technology}
+              className="rounded-full border border-border bg-wash px-2.5 py-[3px] font-mono text-xs leading-[1.125rem] text-soft"
             >
-              {text["projects.visit"]} <ArrowUpRight size={16} strokeWidth={1.75} />
-            </a>
-          ) : null}
-          {project.githubUrl ? (
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${text["projects.code"]}: ${project.title}`}
-              className="btn btn-sm"
-            >
-              <Github size={16} strokeWidth={1.75} /> {text["projects.code"]}
-            </a>
-          ) : null}
-          <Link
-            href={`/projects/${project.slug}`}
-            aria-label={`${text["projects.view"]}: ${project.title}`}
-            className={cn(
-              "link-draw inline-flex items-center gap-1.5 py-2.5 text-[0.9375rem] font-medium",
-              (project.demoUrl || project.githubUrl) && "ml-2",
-            )}
+              {technology}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      <div className="mt-6 flex flex-wrap items-center gap-2.5">
+        {project.demoUrl ? (
+          <a
+            href={project.demoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${text["projects.visit"]}: ${project.title}`}
+            className={cn(BLOCK_BTN, "btn-primary")}
           >
-            {text["projects.view"]} <ArrowRight size={16} strokeWidth={1.75} />
-          </Link>
-        </div>
+            <Globe size={16} strokeWidth={2} /> {text["projects.visit"]}
+          </a>
+        ) : null}
+        {project.githubUrl ? (
+          <a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${text["projects.code"]}: ${project.title}`}
+            className={BLOCK_BTN}
+          >
+            <Github size={16} strokeWidth={2} /> {text["projects.code"]}
+          </a>
+        ) : null}
+        <Link
+          href={`/projects/${project.slug}`}
+          aria-label={`${text["projects.view"]}: ${project.title}`}
+          className={cn(
+            "link-draw inline-flex items-center gap-1.5 py-2.5 text-sm font-medium",
+            (project.demoUrl || project.githubUrl) && "ml-2",
+          )}
+        >
+          {text["projects.view"]} <ArrowRight size={16} strokeWidth={1.75} />
+        </Link>
       </div>
     </article>
   );

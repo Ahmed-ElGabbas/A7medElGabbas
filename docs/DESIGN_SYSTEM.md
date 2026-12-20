@@ -170,8 +170,8 @@ One curve for entrances: `cubic-bezier(0.2, 0.8, 0.2, 1)` (`EASE` in `ui/motion.
 | Stats | Count up from zero | 1.2s, once |
 | Pen marks | Wipe in after the text | 0.8s, 0.6s delay |
 | Certificate cards | Rise in, reflow when the filter changes | 0.5s |
-| Pinned project picture | Cross-fades with a slight slide and scale in the direction of the scroll; the line under it grows | 0.7s |
-| Project blocks | Dim to 25% away from the middle of the screen | 0.5s |
+| Pinned project picture | Cross-fades while the new one settles from 104% to 100%; the line under it grows | 0.7s, line 0.5s, `ease-out` |
+| Project blocks | Dim to 28% away from the middle of the screen; pointing at one or focusing it brings it back | 0.5s |
 | Nav marker | Slides to the active link | 0.45s |
 | Theme switch | Circle grows from the button (View Transitions) | 0.55s |
 | Status dot | Soft pulse | 2.2s, loops |
