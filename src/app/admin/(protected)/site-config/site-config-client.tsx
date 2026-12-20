@@ -385,7 +385,7 @@ export default function SiteConfigClient({
                     disabled={saving}
                   />
                 </Field>
-                <Field label="Resume path" htmlFor="sc-resume" hint="Root-relative or https URL.">
+                <Field label="Resume path" htmlFor="sc-resume" hint="Not linked from the site any more: the CV buttons open /resume. Import from portfolio (Resume page) copies it as the uploadable PDF.">
                   <TextInput
                     id="sc-resume"
                     value={config.resumeUrl ?? ""}

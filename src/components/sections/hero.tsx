@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Check, Copy, Download, Facebook, Github, Linkedin, Twitter } from "lucide-react";
+import { ArrowRight, Check, Copy, Facebook, FileText, Github, Linkedin, Twitter } from "lucide-react";
+import Link from "next/link";
 import { CountUp } from "@/components/ui/count-up";
 import { Mark } from "@/components/ui/mark";
 import { MarkedText } from "@/components/ui/marked-text";
@@ -177,16 +178,9 @@ export default function Hero({ site, links, stats, tickerSkills, text }: HeroPro
                   {text["hero.cta"]} <ArrowRight size={18} strokeWidth={1.75} className="go" />
                 </a>
                 {links.email ? <CopyEmail email={links.email} text={text} /> : null}
-                {site.resumeUrl ? (
-                  <a
-                    href={site.resumeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link-draw ml-1 inline-flex items-center gap-2 py-3 font-medium"
-                  >
-                    <Download size={18} strokeWidth={1.75} /> {text["hero.resume"]}
-                  </a>
-                ) : null}
+                <Link href="/resume" className="link-draw ml-1 inline-flex items-center gap-2 py-3 font-medium">
+                  <FileText size={18} strokeWidth={1.75} /> {text["hero.resume"]}
+                </Link>
               </motion.div>
 
               {socials.length > 0 ? (

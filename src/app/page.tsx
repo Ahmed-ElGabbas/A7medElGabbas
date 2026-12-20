@@ -163,7 +163,6 @@ export default async function Home() {
         timeZone={site.timeZone}
         text={text}
         projects={projectItems.map(({ title, slug, category }) => ({ title, slug, category }))}
-        resumeUrl={site.resumeUrl}
       />
       <main className="min-h-screen">
         <Hero site={site} links={links} stats={stats} tickerSkills={tickerSkills} text={text} />
