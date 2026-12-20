@@ -690,34 +690,108 @@
     background: transparent;
   }
 
-  /* The GitHub heatmap's grid. Exactly --weeks columns fill the card; the older
-     ones are a scroll away. On a narrow card the squares stop shrinking and fewer
-     weeks show. The 0.5rem is the grid's own padding. */
-  .heat-grid {
-    --weeks: 34;
-    --gap: 5px;
-    --size: max(1.25rem, (100cqw - 0.5rem - (var(--weeks) - 1) * var(--gap)) / var(--weeks));
+  /* The GitHub heatmap's glass card. Solid where the browser cannot blur. */
+  .heat-card {
+    --glass-edge: color-mix(in srgb, var(--foreground) 12%, transparent);
+    --glass-light: color-mix(in srgb, var(--card) 90%, transparent);
+    --glass-shadow: color-mix(in srgb, var(--foreground) 14%, transparent);
+    position: relative;
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--radius-xl);
+    background: var(--card);
+    box-shadow:
+      inset 0 1px 0 var(--glass-light),
+      0 1px 2px var(--glass-shadow),
+      0 28px 64px -28px var(--glass-shadow);
+  }
+  .dark .heat-card {
+    --glass-edge: color-mix(in srgb, var(--foreground) 10%, transparent);
+    --glass-light: color-mix(in srgb, var(--foreground) 12%, transparent);
+    --glass-shadow: color-mix(in srgb, var(--background) 85%, transparent);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .heat-card {
+      background: color-mix(in srgb, var(--card) 58%, transparent);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      backdrop-filter: blur(20px) saturate(160%);
+    }
+    .dark .heat-card {
+      background: color-mix(in srgb, var(--card) 50%, transparent);
+    }
   }
 
-  /* A square in it: a neutral a step away from the card, then up to the full
-     marker. Pale yellow is hard to see on paper, so an outline gets darker along
-     with it. */
-  .heat {
-    --edge: 8%;
-    background: color-mix(in oklab, var(--foreground) 8%, var(--card));
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) var(--edge), transparent);
+  /* Soft yellow light behind the glass. Kept inside the card's width, so it can
+     never widen the page, and each light fades out before its box ends. */
+  .heat-glow {
+    position: absolute;
+    inset: -2.5rem 3%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(30% 50% at 22% 40%, color-mix(in srgb, var(--marker) 30%, transparent), transparent 70%),
+      radial-gradient(26% 44% at 78% 62%, color-mix(in srgb, var(--marker) 22%, transparent), transparent 70%);
   }
-  .heat[data-level="1"] { --edge: 16%; background: color-mix(in oklab, var(--marker) 40%, var(--card)); }
-  .heat[data-level="2"] { --edge: 24%; background: color-mix(in oklab, var(--marker) 62%, var(--card)); }
-  .heat[data-level="3"] { --edge: 34%; background: color-mix(in oklab, var(--marker) 82%, var(--card)); }
-  .heat[data-level="4"] { --edge: 48%; background: var(--marker); }
-  .dark .heat { --edge: 8%; }
-  .dark .heat:not([data-level="0"]) { --edge: 0%; }
-  /* Mixed with a dark card, yellow turns olive. Here only its lightness drops. */
-  @supports (color: oklch(from red l c h)) {
-    .dark .heat[data-level="1"] { background: oklch(from var(--marker) calc(l * 0.56) c h); }
-    .dark .heat[data-level="2"] { background: oklch(from var(--marker) calc(l * 0.7) c h); }
-    .dark .heat[data-level="3"] { background: oklch(from var(--marker) calc(l * 0.85) c h); }
+  .dark .heat-glow {
+    opacity: 0.75;
+  }
+
+  /* The squares share the card's width. Below 640px they keep a minimum size and
+     the card scrolls, with a thin scrollbar you can see. */
+  .heat-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--foreground) 22%, transparent) transparent;
+  }
+  .heat-scroll::-webkit-scrollbar {
+    height: 6px;
+  }
+  .heat-scroll::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--foreground) 22%, transparent);
+  }
+  .heat-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .heat-grid {
+    --gap: clamp(2px, 0.3cqw, 4px);
+  }
+  @media (max-width: 639px) {
+    .heat-grid {
+      min-width: calc(var(--weeks) * 0.6875rem + (var(--weeks) - 1) * var(--gap));
+    }
+  }
+  @media (min-width: 640px) {
+    .heat-scroll {
+      overflow-x: visible;
+    }
+  }
+
+  /* A square: faint glass when empty, then the marker, more solid with each
+     level. The busiest days glow. On a light card pale yellow needs an edge. */
+  .heat {
+    background: color-mix(in srgb, var(--foreground) 6%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 9%, transparent);
+  }
+  .heat[data-level="1"] { background: color-mix(in srgb, var(--marker) 30%, transparent); }
+  .heat[data-level="2"] { background: color-mix(in srgb, var(--marker) 52%, transparent); }
+  .heat[data-level="3"] { background: color-mix(in srgb, var(--marker) 76%, transparent); }
+  .heat[data-level="4"] {
+    background: var(--marker);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--foreground) 9%, transparent),
+      0 0 10px color-mix(in srgb, var(--marker) 60%, transparent);
+  }
+  .dark .heat {
+    background: color-mix(in srgb, var(--foreground) 7%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 7%, transparent);
+  }
+  .dark .heat[data-level="1"] { background: color-mix(in srgb, var(--marker) 26%, transparent); box-shadow: none; }
+  .dark .heat[data-level="2"] { background: color-mix(in srgb, var(--marker) 48%, transparent); box-shadow: none; }
+  .dark .heat[data-level="3"] { background: color-mix(in srgb, var(--marker) 74%, transparent); box-shadow: none; }
+  .dark .heat[data-level="4"] {
+    background: var(--marker);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--marker) 55%, transparent);
   }
 
   /* Skills belt */

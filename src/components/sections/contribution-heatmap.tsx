@@ -8,13 +8,18 @@ import { describeDay, monthLabels, weekday, type ContributionWeek } from "@/lib/
 /** How far each arrow key moves: a day down the column, or a week along the row. */
 const STEPS: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 };
 
-// The scroller runs right to left and its contents left to right, so it opens on
-// the latest weeks, with no script needed. `heat-grid` sizes the squares.
-const SCROLLER = "@container overflow-x-auto overscroll-x-contain [direction:rtl]";
-const GRID = "heat-grid w-max p-1 pb-3 [direction:ltr]";
-const ROWS = "flex gap-(--gap)";
-const WEEK = "grid w-(--size) shrink-0 grid-rows-7 gap-(--gap)";
-const SQUARE = "heat aspect-square w-full rounded-[20%]";
+// One column per week, sharing the card's width, so a year fits with no
+// scrollbar. Below 640px the squares would get too small: `heat-grid` then
+// keeps a minimum width and the card scrolls. The scroller runs right to left
+// and its contents left to right, so it opens on the latest weeks.
+const SCROLLER = "heat-scroll @container [direction:rtl]";
+const GRID = "heat-grid p-1 pb-2 [direction:ltr]";
+const COLUMNS = "grid grid-cols-[repeat(var(--weeks),minmax(0,1fr))] gap-(--gap)";
+const WEEK = "grid grid-rows-7 gap-(--gap)";
+const SQUARE = "heat aspect-square w-full rounded-[22%]";
+
+/** The number of weeks, for the grid's columns. */
+const columns = (weeks: number) => ({ "--weeks": weeks }) as React.CSSProperties;
 
 interface Tip {
   text: string;
@@ -96,10 +101,12 @@ const Squares = memo(function Squares({ weeks }: { weeks: ContributionWeek[] }) 
   }
 
   return (
-    <div className={GRID}>
-      <div aria-hidden="true" className="relative mb-2 h-4 font-mono text-[0.6875rem] leading-4 text-muted-foreground">
+    <div className={GRID} style={columns(weeks.length)}>
+      {/* On the same columns as the squares. A name may run past its column but
+          never off the card: the last one is at least two weeks from the end. */}
+      <div aria-hidden="true" className={`${COLUMNS} mb-2 h-4 font-mono text-[0.6875rem] leading-4 text-muted-foreground`}>
         {monthLabels(weeks).map(({ week, name }) => (
-          <span key={week} className="absolute" style={{ left: `calc(${week} * (var(--size) + var(--gap)))` }}>
+          <span key={week} className="whitespace-nowrap" style={{ gridColumnStart: week + 1, gridRowStart: 1 }}>
             {name}
           </span>
         ))}
@@ -108,7 +115,7 @@ const Squares = memo(function Squares({ weeks }: { weeks: ContributionWeek[] }) 
       <motion.div
         role="group"
         aria-label="GitHub contributions per day over the last 12 months. Use the arrow keys to move between days."
-        className={ROWS}
+        className={COLUMNS}
         initial="hidden"
         whileInView="shown"
         viewport={VIEWPORT}
@@ -133,7 +140,7 @@ const Squares = memo(function Squares({ weeks }: { weeks: ContributionWeek[] }) 
                   aria-label={describeDay(day)}
                   tabIndex={index === current ? 0 : -1}
                   onFocus={() => setCurrent(index)}
-                  className={`${SQUARE} cursor-default transition-transform duration-150 hover:scale-115`}
+                  className={`${SQUARE} cursor-default transition-transform duration-150 motion-safe:hover:scale-125`}
                   style={{ gridRowStart: weekday(day.date) + 1 }}
                 />
               );
@@ -150,9 +157,9 @@ export function HeatmapSkeleton() {
   return (
     <div role="status" aria-label="Loading GitHub activity">
       <div aria-hidden="true" className={SCROLLER}>
-        <div className={`${GRID} animate-pulse`}>
+        <div className={`${GRID} animate-pulse motion-reduce:animate-none`} style={columns(53)}>
           <div className="mb-2 h-4" />
-          <div className={ROWS}>
+          <div className={COLUMNS}>
             {Array.from({ length: 53 }, (_, week) => (
               <div key={week} className={WEEK}>
                 {Array.from({ length: 7 }, (_, day) => (
@@ -163,7 +170,7 @@ export function HeatmapSkeleton() {
           </div>
         </div>
       </div>
-      <div aria-hidden="true" className="mt-5 h-5 w-56 max-w-full animate-pulse rounded-sm bg-wash" />
+      <div aria-hidden="true" className="mt-5 h-5 w-56 max-w-full animate-pulse rounded-sm bg-wash motion-reduce:animate-none" />
     </div>
   );
 }
