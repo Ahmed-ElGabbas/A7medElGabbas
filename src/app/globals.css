@@ -767,7 +767,6 @@
   .heat-bleed {
     margin-inline: min(0px, calc((100% - min(100vw - 6rem, 1540px)) / 2));
   }
-
   @media (max-width: 639px) {
     .heat-grid {
       min-width: calc(var(--weeks) * 0.6875rem + (var(--weeks) - 1) * var(--gap));
@@ -804,6 +803,105 @@
   .dark .heat[data-level="4"] {
     background: var(--marker);
     box-shadow: 0 0 12px color-mix(in srgb, var(--marker) 55%, transparent);
+  }
+
+  /* The resume's sheet: frosted glass in the middle of the page, over two soft
+     marker lights. Solid where the browser cannot blur. Tokens only. */
+  .resume-sheet {
+    --sheet-line: color-mix(in srgb, var(--foreground) 12%, transparent);
+    --sheet-edge: color-mix(in srgb, var(--foreground) 12%, transparent);
+    --sheet-light: color-mix(in srgb, var(--card) 90%, transparent);
+    --sheet-shadow: color-mix(in srgb, var(--foreground) 14%, transparent);
+    position: relative;
+    border: 1px solid var(--sheet-edge);
+    border-radius: var(--radius-3xl);
+    background: color-mix(in srgb, var(--card) 94%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--sheet-light),
+      0 1px 2px var(--sheet-shadow),
+      0 40px 80px -40px var(--sheet-shadow);
+  }
+  .dark .resume-sheet {
+    --sheet-line: color-mix(in srgb, var(--foreground) 11%, transparent);
+    --sheet-edge: color-mix(in srgb, var(--foreground) 11%, transparent);
+    --sheet-light: color-mix(in srgb, var(--foreground) 12%, transparent);
+    --sheet-shadow: color-mix(in srgb, var(--background) 85%, transparent);
+    background: color-mix(in srgb, var(--card) 92%, transparent);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .resume-sheet {
+      background: color-mix(in srgb, var(--card) 62%, transparent);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      backdrop-filter: blur(20px) saturate(160%);
+    }
+    .dark .resume-sheet {
+      background: color-mix(in srgb, var(--card) 55%, transparent);
+    }
+  }
+
+  /* Fixed behind the page, so the glass always has light to blur. */
+  .resume-glow {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(28% 38% at 22% 30%, color-mix(in srgb, var(--marker) 26%, transparent), transparent 70%),
+      radial-gradient(26% 36% at 80% 72%, color-mix(in srgb, var(--marker) 18%, transparent), transparent 70%);
+  }
+  .dark .resume-glow {
+    opacity: 0.7;
+  }
+
+  /* Section names in the marker: a highlight on the light sheet, where yellow
+     text would not read, and yellow text on the dark one. */
+  .resume-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    line-height: 1.6;
+    text-transform: uppercase;
+    background: var(--marker);
+    color: var(--marker-foreground);
+    padding: 0.15em 0.45em;
+    border-radius: var(--radius-sm);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .dark .resume-label {
+    background: none;
+    color: var(--marker);
+    padding: 0;
+  }
+  .resume-accent {
+    color: var(--muted-foreground);
+  }
+  .dark .resume-accent,
+  .dark .resume-bullets li::marker {
+    color: var(--marker);
+  }
+  .resume-bullets li::marker {
+    color: var(--muted-foreground);
+  }
+  .resume-where {
+    color: var(--foreground);
+  }
+
+  /* Skills and tools as translucent pills. */
+  .resume-pill {
+    border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--foreground) 5%, transparent);
+    padding: 2px 10px;
+    font-family: var(--font-mono);
+    font-size: 0.71875rem;
+    line-height: 1.125rem;
+    color: var(--soft);
+  }
+  .dark .resume-pill {
+    border-color: color-mix(in srgb, var(--marker) 26%, transparent);
+    background: color-mix(in srgb, var(--marker) 9%, transparent);
   }
 
   /* Skills belt */
@@ -1035,6 +1133,47 @@
   .resume {
     max-width: none;
     padding: 0 !important;
+  }
+
+  /* The sheet becomes the paper: no glass, frame, shadow or lights. */
+  .resume-page {
+    padding: 0 !important;
+  }
+  .resume-page > div {
+    max-width: none;
+  }
+  .resume-sheet,
+  .dark .resume-sheet {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    margin: 0;
+  }
+  .resume-sheet {
+    --sheet-line: color-mix(in srgb, black 18%, white);
+  }
+  .resume-label,
+  .dark .resume-label {
+    background: none;
+    color: black;
+    padding: 0;
+    font-weight: 600;
+  }
+  .resume-accent,
+  .dark .resume-accent,
+  .resume-bullets li::marker,
+  .dark .resume-bullets li::marker,
+  .resume-where {
+    color: black;
+  }
+  .resume-pill,
+  .dark .resume-pill {
+    border-color: color-mix(in srgb, black 25%, white);
+    background: none;
+    color: black;
   }
 
   .resume .mark {
