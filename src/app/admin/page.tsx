@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/admin-session";
+import { loadSite } from "@/lib/content";
 import AdminLoginForm from "./login-form";
 
 export const dynamic = "force-dynamic";
@@ -13,5 +14,6 @@ export default async function AdminPage() {
     redirect("/admin/dashboard");
   }
 
-  return <AdminLoginForm />;
+  const { iconUrl } = await loadSite();
+  return <AdminLoginForm iconUrl={iconUrl} />;
 }

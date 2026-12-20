@@ -88,6 +88,7 @@ export default async function ProjectPage({ params }: Params) {
         navItems={nav}
         links={links}
         siteName={site.name}
+        iconUrl={site.iconUrl}
         timeZone={site.timeZone}
         text={text}
         projects={projects.map(({ title, slug: s, category }) => ({ title, slug: s, category }))}

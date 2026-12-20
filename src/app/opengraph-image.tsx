@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join, normalize, sep } from "node:path";
 import { ImageResponse } from "next/og";
+import { driveImageAt, IMAGES, isDriveImage } from "@/config/images";
 import { loadSite, loadStats } from "@/lib/content";
 
 export const runtime = "nodejs";
@@ -42,19 +43,29 @@ async function loadGeist(weight: Weight): Promise<ArrayBuffer | null> {
 }
 
 /**
- * The portrait as something the renderer can load: a remote URL as is, a file
- * under /public as a data URI. Anything that would resolve outside /public is
+ * The portrait as something the renderer can load: a data URI, made from a remote
+ * URL or from a file under /public. Anything that would resolve outside /public is
  * refused, since the path comes from the admin.
  *
  * Reading the file works wherever the server runs from the project folder. On
  * hosts that deploy the server code without /public beside it the read fails,
  * so the same file is then fetched over HTTP from the site's own address (the
  * one set in the admin, never the request's Host header, which a caller can
- * forge). If both fail the card is drawn without a portrait.
+ * forge). It gives null when the picture cannot be had either way.
  */
-async function loadPortrait(photoUrl: string | null, siteUrl: string | null): Promise<string | null> {
-  if (!photoUrl) return null;
-  if (/^https?:\/\//.test(photoUrl)) return photoUrl;
+async function loadPortrait(photoUrl: string, siteUrl: string | null): Promise<string | null> {
+  if (/^https?:\/\//.test(photoUrl)) {
+    try {
+      const src = isDriveImage(photoUrl) ? driveImageAt({ src: photoUrl, width: 640 }) : photoUrl;
+      const response = await fetch(src, { signal: AbortSignal.timeout(4000) });
+      const type = response.headers.get("content-type") ?? "";
+      // A private Drive file answers with a sign-in page, and WebP cannot be drawn.
+      if (!response.ok || !/^image\/(png|jpeg)/.test(type)) return null;
+      return `data:${type};base64,${Buffer.from(await response.arrayBuffer()).toString("base64")}`;
+    } catch {
+      return null;
+    }
+  }
 
   const type = /\.png$/i.test(photoUrl) ? "png" : "jpeg";
   const asDataUri = (bytes: Buffer) => `data:image/${type};base64,${bytes.toString("base64")}`;
@@ -91,7 +102,9 @@ export default async function Image() {
     loadGeist(500),
     loadGeist(600),
   ]);
-  const portrait = await loadPortrait(site.photoUrl, site.url);
+  const portrait =
+    (await loadPortrait(site.photoUrl, site.url)) ??
+    (await loadPortrait(IMAGES.photo.fallback, site.url));
 
   // Same split as the hero: the last word of the name takes the marker.
   const cut = site.name.lastIndexOf(" ");

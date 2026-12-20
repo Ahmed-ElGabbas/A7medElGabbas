@@ -1,9 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { LayoutDashboard } from "lucide-react";
+import { SiteImage } from "@/components/ui/site-image";
+import { IMAGES } from "@/config/images";
 import AdminSignOutButton from "../sign-out-button";
 import { ADMIN_SECTIONS, isActiveSection } from "./sections";
 import type { AdminDashboardOverview } from "@/lib/admin-api";
@@ -16,10 +17,12 @@ export default function AdminSidebar({
   counts,
   unreadContacts,
   email,
+  iconUrl,
 }: {
   counts: AdminDashboardOverview["counts"] | null;
   unreadContacts: number;
   email: string;
+  iconUrl: string;
 }) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
@@ -38,8 +41,9 @@ export default function AdminSidebar({
   return (
     <aside className="flex h-full flex-col bg-background">
       <Link href="/admin/dashboard" className="flex items-center gap-1 px-4 pt-4 pb-3">
-        <Image
-          src="/images/logo.png"
+        <SiteImage
+          src={iconUrl}
+          fallback={IMAGES.icon.fallback}
           alt=""
           width={44}
           height={44}

@@ -62,7 +62,9 @@ model SiteConfig {
   metaDescription   String   @map("meta_description")
   url               String?
   headline          String?
+  /// Addresses only, never image data. Blank uses src/config/images.ts.
   photoUrl          String?  @map("photo_url")
+  iconUrl           String?  @map("icon_url")
   resumeUrl         String?  @map("resume_url")
   location          String?
   status            String?

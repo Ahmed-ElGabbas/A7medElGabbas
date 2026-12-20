@@ -22,10 +22,12 @@ import type { AdminDashboardOverview } from "@/lib/admin-api";
 export default function AdminShell({
   overview,
   email,
+  iconUrl,
   children,
 }: {
   overview: AdminDashboardOverview | null;
   email: string;
+  iconUrl: string;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -51,6 +53,7 @@ export default function AdminShell({
         counts={overview?.counts ?? null}
         unreadContacts={overview?.contact.unread ?? 0}
         email={email}
+        iconUrl={iconUrl}
       />
     </Suspense>
   );

@@ -26,6 +26,8 @@ A modern, high-performance personal portfolio engineered for **Ahmed ElGabbas** 
 
 The content lives in the database and is edited in the admin panel at **`/admin`**.
 
+The main photo and the logo are set in [`src/config/images.ts`](src/config/images.ts) or in the admin under Site config, which also takes links. A Google Drive link works when the file is shared as "Anyone with the link".
+
 [`src/data/portfolio.ts`](src/data/portfolio.ts) holds the starting content that `npm run seed` puts into a new database:
 - **Personal Details**: Name, roles, hero rotating titles, headline, photo, resume path.
 - **Contact & Socials**: Email, phone, GitHub, LinkedIn, Twitter/X, Facebook URLs.

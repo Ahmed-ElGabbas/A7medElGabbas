@@ -102,6 +102,7 @@ export interface AdminSiteConfig {
   url: string | null;
   headline: string | null;
   photoUrl: string | null;
+  iconUrl: string | null;
   resumeUrl: string | null;
   location: string | null;
   status: string | null;

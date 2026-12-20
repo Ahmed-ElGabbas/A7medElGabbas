@@ -135,7 +135,7 @@ export default async function Home() {
       "@type": "Person",
       name: site.name,
       url: base,
-      image: site.photoUrl ? new URL(site.photoUrl, base).toString() : undefined,
+      image: new URL(site.photoUrl, base).toString(),
       jobTitle: site.title.replace(`${site.name} — `, ""),
       description: site.metaDescription,
       email: links.email || undefined,
@@ -161,6 +161,7 @@ export default async function Home() {
         navItems={nav}
         links={links}
         siteName={site.name}
+        iconUrl={site.iconUrl}
         timeZone={site.timeZone}
         text={text}
         projects={projectItems.map(({ title, slug, category }) => ({ title, slug, category }))}

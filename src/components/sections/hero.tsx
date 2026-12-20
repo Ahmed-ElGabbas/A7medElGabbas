@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, Copy, Download, Facebook, Github, Linkedin, Twitter } from "lucide-react";
 import { CountUp } from "@/components/ui/count-up";
@@ -9,7 +8,9 @@ import { Mark } from "@/components/ui/mark";
 import { MarkedText } from "@/components/ui/marked-text";
 import { EASE } from "@/components/ui/motion";
 import { PenCircle } from "@/components/ui/pen";
+import { SiteImage } from "@/components/ui/site-image";
 import { Ticker } from "@/components/ui/ticker";
+import { IMAGES } from "@/config/images";
 import type { SiteConfig, SocialLinks, Stat, TickerSkill } from "@/lib/content";
 import type { UiText } from "@/lib/ui-text";
 
@@ -258,8 +259,9 @@ export default function Hero({ site, links, stats, tickerSkills, text }: HeroPro
                   animate={{ scale: 1 }}
                   transition={{ duration: 1.8, ease: EASE, delay: step(2) }}
                 >
-                  <Image
+                  <SiteImage
                     src={site.photoUrl}
+                    fallback={IMAGES.photo.fallback}
                     alt={site.name}
                     fill
                     priority

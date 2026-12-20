@@ -366,7 +366,6 @@ async function seedSiteConfig(personal: Record<string, unknown>): Promise<void> 
       metaDescription: String(personal.metaDescription ?? ''),
       url: (personal.url as string) ?? null,
       headline: (personal.headline as string) ?? null,
-      photoUrl: (personal.photo as string) ?? null,
       resumeUrl: (personal.resumePath as string) ?? null,
       location: (personal.location as string) ?? null,
       status: (personal.status as string) ?? null,

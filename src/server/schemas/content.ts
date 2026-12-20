@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isDrivePage, toDirectImageUrl } from "@/config/images";
 
 /** Required text. */
 const text = (max: number) => z.string().trim().min(1).max(max);
@@ -43,6 +44,18 @@ const labels = z.record(z.string().regex(/^[a-z][A-Za-z0-9.]{0,63}$/), z.string(
 
 const line = (max: number) => z.string().max(max).nullish();
 
+/** A picture's address. Drive share links become direct ones, and blank is none. */
+const imageLink = (field: string) =>
+  z
+    .string()
+    .max(500)
+    .transform((value) => toDirectImageUrl(value) || null)
+    .refine(
+      (value) => !value || (MEDIA_REF.test(value) && !value.startsWith("//") && !isDrivePage(value)),
+      `${field} must be a link to an image file: a Google Drive file link, an https URL or a root-relative path`,
+    )
+    .nullish();
+
 export const siteConfigSchema = z.strictObject({
   name: z.string().min(1).max(120),
   firstName: line(120),
@@ -60,7 +73,8 @@ export const siteConfigSchema = z.strictObject({
     )
     .nullish(),
   headline: line(400),
-  photoUrl: line(500),
+  photoUrl: imageLink("photoUrl"),
+  iconUrl: imageLink("iconUrl"),
   resumeUrl: line(500),
   location: line(200),
   status: line(120),
