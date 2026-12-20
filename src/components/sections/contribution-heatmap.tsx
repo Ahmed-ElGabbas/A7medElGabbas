@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useRef, useState } from "react";
+import { memo, useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { VIEWPORT } from "@/components/ui/motion";
 import { describeDay, monthLabels, weekday, type ContributionWeek } from "@/lib/contributions";
@@ -13,7 +13,8 @@ const STEPS: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7
 // keeps a minimum width and the card scrolls. The scroller runs right to left
 // and its contents left to right, so it opens on the latest weeks.
 const SCROLLER = "heat-scroll @container [direction:rtl]";
-const GRID = "heat-grid p-1 pb-2 [direction:ltr]";
+// Side padding only where it scrolls: elsewhere every pixel goes to the squares.
+const GRID = "heat-grid pt-1 pb-2 max-sm:px-1 [direction:ltr]";
 const COLUMNS = "grid grid-cols-[repeat(var(--weeks),minmax(0,1fr))] gap-(--gap)";
 const WEEK = "grid grid-rows-7 gap-(--gap)";
 const SQUARE = "heat aspect-square w-full rounded-[22%]";
@@ -34,7 +35,16 @@ interface Tip {
 export function ContributionHeatmap({ weeks }: { weeks: ContributionWeek[] }) {
   const root = useRef<HTMLDivElement>(null);
   const shown = useRef<HTMLElement | null>(null);
+  const bubble = useRef<HTMLSpanElement>(null);
   const [tip, setTip] = useState<Tip | null>(null);
+
+  // Kept inside the card at both ends, by its real width, before it is painted
+  useLayoutEffect(() => {
+    const el = bubble.current;
+    if (!tip || !el || !root.current) return;
+    const half = el.offsetWidth / 2;
+    el.style.left = `${Math.max(half, Math.min(tip.x, root.current.clientWidth - half))}px`;
+  }, [tip]);
 
   function show(target: EventTarget | null) {
     const square = target instanceof Element ? target.closest<HTMLElement>("[data-day]") : null;
@@ -44,8 +54,7 @@ export function ContributionHeatmap({ weeks }: { weeks: ContributionWeek[] }) {
     const { left, width, top } = square.getBoundingClientRect();
     setTip({
       text: square.getAttribute("aria-label") ?? "",
-      // Kept inside the card at both ends
-      x: Math.max(80, Math.min(left + width / 2 - box.left, box.width - 80)),
+      x: left + width / 2 - box.left,
       y: top - box.top,
     });
   }
@@ -72,6 +81,7 @@ export function ContributionHeatmap({ weeks }: { weeks: ContributionWeek[] }) {
 
       {tip ? (
         <span
+          ref={bubble}
           aria-hidden="true"
           className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-md bg-foreground px-2.5 py-1 font-mono text-xs whitespace-nowrap text-background"
           style={{ left: tip.x, top: tip.y - 6 }}
@@ -104,7 +114,7 @@ const Squares = memo(function Squares({ weeks }: { weeks: ContributionWeek[] }) 
     <div className={GRID} style={columns(weeks.length)}>
       {/* On the same columns as the squares. A name may run past its column but
           never off the card: the last one is at least two weeks from the end. */}
-      <div aria-hidden="true" className={`${COLUMNS} mb-2 h-4 font-mono text-[0.6875rem] leading-4 text-muted-foreground`}>
+      <div aria-hidden="true" className={`${COLUMNS} heat-months mb-2 font-mono leading-[1.45] text-muted-foreground`}>
         {monthLabels(weeks).map(({ week, name }) => (
           <span key={week} className="whitespace-nowrap" style={{ gridColumnStart: week + 1, gridRowStart: 1 }}>
             {name}

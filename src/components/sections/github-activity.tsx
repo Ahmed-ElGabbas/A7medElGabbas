@@ -34,9 +34,9 @@ export function GitHubActivity({ url, text }: { url: string; text: UiText }) {
         </a>
       </div>
 
-      <div className="relative isolate mt-5">
+      <div className="heat-bleed relative isolate mt-5">
         <div aria-hidden="true" className="heat-glow" />
-        <div className="heat-card px-5 py-6 sm:px-7">
+        <div className="heat-card px-4 py-6 sm:px-5">
           <Suspense fallback={<HeatmapSkeleton />}>
             <Squares username={username} url={url} />
           </Suspense>
@@ -77,7 +77,7 @@ async function Squares({ username, url }: { username: string; url: string }) {
           Less
           <span aria-hidden="true" className="flex gap-1">
             {LEGEND.map((level) => (
-              <i key={level} data-level={level} className="heat size-3 rounded-[22%]" />
+              <i key={level} data-level={level} className="heat size-3 rounded-[22%] lg:size-3.5 min-[1600px]:size-4" />
             ))}
           </span>
           More

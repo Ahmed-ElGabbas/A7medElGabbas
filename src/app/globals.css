@@ -754,8 +754,20 @@
     background: transparent;
   }
   .heat-grid {
-    --gap: clamp(2px, 0.3cqw, 4px);
+    --gap: clamp(2px, 0.32cqw, 5px);
   }
+  /* Month names grow a little with the squares. */
+  .heat-months {
+    font-size: clamp(0.6875rem, 0.85cqw, 0.8125rem);
+  }
+
+  /* On screens wider than the section, the card may grow past it (never past
+     1540px, nor to the screen's edges), so the squares get bigger and all 53
+     weeks still fit. On smaller screens this is 0. */
+  .heat-bleed {
+    margin-inline: min(0px, calc((100% - min(100vw - 6rem, 1540px)) / 2));
+  }
+
   @media (max-width: 639px) {
     .heat-grid {
       min-width: calc(var(--weeks) * 0.6875rem + (var(--weeks) - 1) * var(--gap));
