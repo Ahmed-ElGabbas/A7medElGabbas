@@ -148,7 +148,7 @@ Classes live in the `@layer components` block of `src/app/globals.css`; React pi
 | Projects in numbers | `sections/project-stats.tsx` | One row between hairlines: three counts, the first one marked, and the four technologies used in most projects. Below `lg` the chips go underneath. |
 | Projects showcase | `Showcase` in `sections/projects.tsx` | From `lg` up: a pinned browser frame on the left shows the project whose block is at the middle of the screen; the other blocks are dimmed. Below `lg`: stacked blocks, each with its own frame, nothing pinned or dimmed. |
 | Progress line | `.progress-line` on a range input | Click, drag or use the arrow keys to jump between projects. |
-| GitHub squares | `.heat` + `data-level` 0 to 4, in `sections/contribution-heatmap.tsx` | The last 12 months, one square per day, from a faint card tone to the marker. Scrolls sideways inside its card on small screens, from the latest week. |
+| GitHub squares | `.heat` + `data-level` 0 to 4, in `sections/contribution-heatmap.tsx` | The last 12 months, one square per day, from a neutral a step off the card to the marker. `.heat-grid` sizes the squares so the latest 34 weeks fill the card (`--weeks`), never under 20px; older weeks scroll inside it. |
 | Technology chip | (utilities) in `sections/projects.tsx` | A mono pill on `bg-wash` with a hairline. |
 
 Navbar (`sections/header.tsx`): transparent at the top of the page, solid with a hairline once scrolled, and slightly shorter. The marker slides to the link of the section being read. A 3px marker line across the top shows reading progress. Below `lg` the links move into a full-screen menu that wipes down.

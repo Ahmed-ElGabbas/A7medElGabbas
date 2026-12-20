@@ -665,21 +665,35 @@
     background: transparent;
   }
 
-  /* A square in the GitHub heatmap: from a faint tone of the card to the full
+  /* The GitHub heatmap's grid. Exactly --weeks columns fill the card; the older
+     ones are a scroll away. On a narrow card the squares stop shrinking and fewer
+     weeks show. The 0.5rem is the grid's own padding. */
+  .heat-grid {
+    --weeks: 34;
+    --gap: 5px;
+    --size: max(1.25rem, (100cqw - 0.5rem - (var(--weeks) - 1) * var(--gap)) / var(--weeks));
+  }
+
+  /* A square in it: a neutral a step away from the card, then up to the full
      marker. Pale yellow is hard to see on paper, so an outline gets darker along
      with it. */
   .heat {
-    --fill: 0%;
-    --edge: 7%;
-    background: color-mix(in oklab, var(--marker) var(--fill), var(--wash));
+    --edge: 8%;
+    background: color-mix(in oklab, var(--foreground) 8%, var(--card));
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) var(--edge), transparent);
   }
-  .heat[data-level="1"] { --fill: 35%; --edge: 14%; }
-  .heat[data-level="2"] { --fill: 60%; --edge: 24%; }
-  .heat[data-level="3"] { --fill: 82%; --edge: 42%; }
-  .heat[data-level="4"] { --fill: 100%; --edge: 85%; }
-  /* On the dark ground the yellow speaks for itself */
-  .dark .heat { --edge: 5%; }
+  .heat[data-level="1"] { --edge: 16%; background: color-mix(in oklab, var(--marker) 40%, var(--card)); }
+  .heat[data-level="2"] { --edge: 24%; background: color-mix(in oklab, var(--marker) 62%, var(--card)); }
+  .heat[data-level="3"] { --edge: 34%; background: color-mix(in oklab, var(--marker) 82%, var(--card)); }
+  .heat[data-level="4"] { --edge: 48%; background: var(--marker); }
+  .dark .heat { --edge: 8%; }
+  .dark .heat:not([data-level="0"]) { --edge: 0%; }
+  /* Mixed with a dark card, yellow turns olive. Here only its lightness drops. */
+  @supports (color: oklch(from red l c h)) {
+    .dark .heat[data-level="1"] { background: oklch(from var(--marker) calc(l * 0.56) c h); }
+    .dark .heat[data-level="2"] { background: oklch(from var(--marker) calc(l * 0.7) c h); }
+    .dark .heat[data-level="3"] { background: oklch(from var(--marker) calc(l * 0.85) c h); }
+  }
 
   /* Skills belt */
   .belt {

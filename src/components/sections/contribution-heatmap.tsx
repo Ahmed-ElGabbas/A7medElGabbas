@@ -8,10 +8,13 @@ import { describeDay, monthLabels, weekday, type ContributionWeek } from "@/lib/
 /** How far each arrow key moves: a day down the column, or a week along the row. */
 const STEPS: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 };
 
-// The scroller runs right to left and its contents left to right, so on a small
-// screen it opens on the latest weeks, with no script needed.
-const SCROLLER = "overflow-x-auto overscroll-x-contain [direction:rtl]";
-const GRID = "min-w-[42.5rem] p-1 [direction:ltr]";
+// The scroller runs right to left and its contents left to right, so it opens on
+// the latest weeks, with no script needed. `heat-grid` sizes the squares.
+const SCROLLER = "@container overflow-x-auto overscroll-x-contain [direction:rtl]";
+const GRID = "heat-grid w-max p-1 pb-3 [direction:ltr]";
+const ROWS = "flex gap-(--gap)";
+const WEEK = "grid w-(--size) shrink-0 grid-rows-7 gap-(--gap)";
+const SQUARE = "heat aspect-square w-full rounded-[20%]";
 
 interface Tip {
   text: string;
@@ -96,7 +99,7 @@ const Squares = memo(function Squares({ weeks }: { weeks: ContributionWeek[] }) 
     <div className={GRID}>
       <div aria-hidden="true" className="relative mb-2 h-4 font-mono text-[0.6875rem] leading-4 text-muted-foreground">
         {monthLabels(weeks).map(({ week, name }) => (
-          <span key={week} className="absolute" style={{ left: `${(week / weeks.length) * 100}%` }}>
+          <span key={week} className="absolute" style={{ left: `calc(${week} * (var(--size) + var(--gap)))` }}>
             {name}
           </span>
         ))}
@@ -105,7 +108,7 @@ const Squares = memo(function Squares({ weeks }: { weeks: ContributionWeek[] }) 
       <motion.div
         role="group"
         aria-label="GitHub contributions per day over the last 12 months. Use the arrow keys to move between days."
-        className="flex gap-[3px]"
+        className={ROWS}
         initial="hidden"
         whileInView="shown"
         viewport={VIEWPORT}
@@ -115,7 +118,7 @@ const Squares = memo(function Squares({ weeks }: { weeks: ContributionWeek[] }) 
         {weeks.map((week, w) => (
           <motion.div
             key={week[0].date}
-            className="grid flex-1 grid-rows-7 gap-[3px]"
+            className={WEEK}
             variants={{ hidden: { opacity: 0 }, shown: { opacity: 1 } }}
             transition={{ duration: calm ? 0 : 0.4 }}
           >
@@ -130,7 +133,7 @@ const Squares = memo(function Squares({ weeks }: { weeks: ContributionWeek[] }) 
                   aria-label={describeDay(day)}
                   tabIndex={index === current ? 0 : -1}
                   onFocus={() => setCurrent(index)}
-                  className="heat aspect-square w-full cursor-default rounded-sm transition-transform duration-150 hover:scale-125"
+                  className={`${SQUARE} cursor-default transition-transform duration-150 hover:scale-115`}
                   style={{ gridRowStart: weekday(day.date) + 1 }}
                 />
               );
@@ -149,11 +152,11 @@ export function HeatmapSkeleton() {
       <div aria-hidden="true" className={SCROLLER}>
         <div className={`${GRID} animate-pulse`}>
           <div className="mb-2 h-4" />
-          <div className="flex gap-[3px]">
+          <div className={ROWS}>
             {Array.from({ length: 53 }, (_, week) => (
-              <div key={week} className="grid flex-1 grid-rows-7 gap-[3px]">
+              <div key={week} className={WEEK}>
                 {Array.from({ length: 7 }, (_, day) => (
-                  <i key={day} data-level={0} className="heat aspect-square rounded-sm" />
+                  <i key={day} data-level={0} className={SQUARE} />
                 ))}
               </div>
             ))}
