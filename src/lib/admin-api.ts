@@ -10,10 +10,11 @@ export type MediaKind = "IMAGE" | "PDF";
 
 export type ProjectStatus = "DEPLOYED" | "COMPLETED" | "IN_PROGRESS";
 
+/** What each status is called, on the site and in the admin. */
 export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
-  DEPLOYED: "Deployed",
+  DEPLOYED: "Live",
   COMPLETED: "Completed",
-  IN_PROGRESS: "In progress",
+  IN_PROGRESS: "In Progress",
 };
 
 export interface AdminProject {

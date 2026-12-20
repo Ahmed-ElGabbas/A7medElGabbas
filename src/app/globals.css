@@ -626,7 +626,7 @@
     box-shadow: 0 0 0 1px var(--destructive);
   }
 
-  /* Status dot: the one soft pulse on the page */
+  /* Status dot: the soft pulse, shared with the "In Progress" badge */
   .dot {
     width: 0.5rem;
     height: 0.5rem;
@@ -819,10 +819,10 @@
 @keyframes dot-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgb(255 228 92 / 0.9);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--marker) 90%, transparent);
   }
   60% {
-    box-shadow: 0 0 0 7px rgb(255 228 92 / 0);
+    box-shadow: 0 0 0 7px transparent;
   }
 }
 

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { PROJECT_STATUS_LABELS, type ProjectStatus } from "@/lib/admin-api";
+import { StatusBadge } from "@/components/ui/status-badge";
+import type { ProjectStatus } from "@/lib/admin-api";
 import { relativeTime } from "./relative-time";
 import { SourceNote, type Source } from "./source-note";
 
@@ -15,20 +16,6 @@ export interface FeedRow {
   href: string;
   /** Missing for a commit whose repository belongs to no project. */
   status?: ProjectStatus;
-}
-
-const STATUS_STYLE: Record<ProjectStatus, string> = {
-  DEPLOYED: "border-marker bg-marker text-marker-foreground",
-  COMPLETED: "border-foreground",
-  IN_PROGRESS: "border-border bg-wash text-muted-foreground",
-};
-
-function StatusBadge({ status }: { status: ProjectStatus }) {
-  return (
-    <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLE[status]}`}>
-      {PROJECT_STATUS_LABELS[status]}
-    </span>
-  );
 }
 
 const TABS = { projects: "Projects", commits: "Commits" } as const;

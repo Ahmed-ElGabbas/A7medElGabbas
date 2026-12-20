@@ -52,7 +52,7 @@ npm run typecheck && npm run lint && npm run build
 2. **Type is the layout.** Big headings and hairlines divide the page. No cards, no boxes around sections, no shadows.
 3. **The pen points, it never decorates.** A handwritten note sits next to a fact (it is the section's subtitle). One per section.
 4. **Yellow is the same in both themes.** The marker and the contact section never change; text on them is always dark.
-5. **It arrives once.** Entrances play one time. Only the belt, the role line and the status dot keep moving.
+5. **It arrives once.** Entrances play one time. Only the belt, the role line and the status dots keep moving.
 6. **The portrait is whole.** Shown at 2:3, natural colour, on a yellow block. Never cropped to a circle.
 
 ---
@@ -136,7 +136,8 @@ Classes live in the `@layer components` block of `src/app/globals.css`; React pi
 | Smooth scrolling | `SmoothScroll` and `scrollToTarget()` in `ui/smooth-scroll.tsx` | Lenis, on the public pages only, off under reduced motion. Scroll from code with `scrollToTarget("#id")`, never `window.scrollTo`. Anything that scrolls by itself (dialogs, menus) needs `data-lenis-prevent`. |
 | Filter tabs | `.tab` with `aria-pressed` | The pressed one is filled with the marker. Counts go in a child `<span>`. |
 | Form field | `.field` | Placeholder text shows an example; the label stays visible above. |
-| Status dot | `.dot` | The one soft pulse on the page. |
+| Status dot | `.dot` | The soft pulse next to the hero's status line. |
+| Project status | `StatusBadge` in `ui/status-badge.tsx` | A marker dot with an ink outline, and the status in mono. Completed is still, In Progress has the same pulse as `.dot`, Live (`DEPLOYED`) is green. Used on the site and in the admin; the names are in `PROJECT_STATUS_LABELS`. |
 | Skills belt | `Ticker` in `ui/ticker.tsx` (`.belt`) | Pauses on hover, stops under reduced motion. |
 | Stat | `CountUp` in `ui/count-up.tsx` | Counts up once. |
 | Theme switch | `ThemeToggle` in `ui/theme-toggle.tsx` | Icon only, 44px. The new theme is revealed as a circle growing from the button. |
@@ -177,7 +178,7 @@ One curve for entrances: `cubic-bezier(0.2, 0.8, 0.2, 1)` (`EASE` in `ui/motion.
 | GitHub squares | Fade in week by week | 0.4s, 12ms apart, once |
 | Nav marker | Slides to the active link | 0.45s |
 | Theme switch | Circle grows from the button (View Transitions) | 0.55s |
-| Status dot | Soft pulse | 2.2s, loops |
+| Status dot, In Progress badge | Soft pulse | 2.2s, loops |
 | Skills belt | Drifts left | 44s, loops |
 
 With reduced motion on: CSS animation and transitions are off, the belt stops, the role stays on the first one, stats show their final numbers, and smooth scrolling is not started. Checked in a browser with the setting forced on: every heading, marker and number ends in its final state.
