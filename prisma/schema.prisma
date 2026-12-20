@@ -312,6 +312,8 @@ model Project {
   id           String        @id @default(cuid())
   title        String
   description  String
+  /// One short result, e.g. "1,200+ registered users".
+  highlight    String?
   technologies String[]      @default([])
   /// Free text on purpose — new categories can be added from the admin without
   /// a migration. The admin surfaces existing distinct values as suggestions.

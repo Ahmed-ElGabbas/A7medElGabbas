@@ -20,6 +20,7 @@ export interface AdminProject {
   id: string;
   title: string;
   description: string;
+  highlight: string | null;
   technologies: string[];
   category: string;
   featured: boolean;

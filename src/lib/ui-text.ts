@@ -12,6 +12,8 @@ const FIELDS = [
   ["hero.copyEmail", "Hero", "Copy email button", "Copy email"],
   ["hero.copied", "Hero", "After copying", "Copied"],
   ["hero.resume", "Hero", "CV link", "Download CV"],
+  ["projects.visit", "Projects", "Live site button", "Visit site"],
+  ["projects.code", "Projects", "Source code button", "Code"],
   ["projects.view", "Projects", "Open a project", "View project"],
   ["projects.more", "Projects", "GitHub link", "More on GitHub"],
   ["contact.nameLabel", "Contact form", "Name label", "Name"],

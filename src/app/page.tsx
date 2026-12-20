@@ -17,7 +17,6 @@ import {
   loadExperience,
   loadLinks,
   loadNav,
-  loadProjectCategories,
   loadProjects,
   loadSectionMeta,
   loadSite,
@@ -53,7 +52,6 @@ export default async function Home() {
     experience,
     headings,
     projectRows,
-    projectCategories,
     certificateItems,
     certificateCategories,
     certificateStats,
@@ -69,7 +67,6 @@ export default async function Home() {
     loadExperience(),
     loadSectionMeta(),
     loadProjects(),
-    loadProjectCategories(),
     loadCertificates(),
     loadCertificateCategories(),
     loadCertificateStats(),
@@ -101,7 +98,6 @@ export default async function Home() {
       <Projects
         key="projects"
         projects={projectItems}
-        categories={projectCategories}
         links={links}
         heading={headings.projects}
         text={text}

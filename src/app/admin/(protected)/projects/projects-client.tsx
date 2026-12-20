@@ -26,6 +26,7 @@ import { useOpenDeepLink } from "@/components/admin/use-open-deep-link";
 interface ProjectDraft {
   title: string;
   description: string;
+  highlight: string;
   technologies: string[];
   category: string;
   featured: boolean;
@@ -41,6 +42,7 @@ interface ProjectDraft {
 const EMPTY: ProjectDraft = {
   title: "",
   description: "",
+  highlight: "",
   technologies: [],
   category: "",
   featured: false,
@@ -56,6 +58,7 @@ function toDraft(project: AdminProject): ProjectDraft {
   return {
     title: project.title,
     description: project.description,
+    highlight: project.highlight ?? "",
     technologies: project.technologies,
     category: project.category,
     featured: project.featured,
@@ -73,6 +76,7 @@ function toPayload(draft: ProjectDraft) {
   return {
     title: draft.title.trim(),
     description: draft.description.trim(),
+    highlight: draft.highlight.trim() || null,
     technologies: draft.technologies,
     category: draft.category.trim(),
     featured: draft.featured,
@@ -249,6 +253,20 @@ export default function AdminProjectsClient({
           </Field>
 
           <Field
+            label="Highlight"
+            htmlFor="p-highlight"
+            hint="Optional. One short result, shown with a check mark under the title."
+          >
+            <TextInput
+              id="p-highlight"
+              value={draft.highlight}
+              onChange={(highlight) => setDraft({ ...draft, highlight })}
+              placeholder="e.g. 1,200+ registered users"
+              disabled={saving}
+            />
+          </Field>
+
+          <Field
             label="Category"
             htmlFor="p-cat"
             hint="Free text. Existing values are offered as suggestions so new ones need no migration."
@@ -281,7 +299,7 @@ export default function AdminProjectsClient({
           <Field
             label="Status"
             htmlFor="p-status"
-            hint="Used on the dashboard. Deployed projects with a demo URL are also watched for uptime."
+            hint="Shown as a badge on the site, where Deployed reads Live. Deployed projects with a demo URL are also watched for uptime."
           >
             <select
               id="p-status"

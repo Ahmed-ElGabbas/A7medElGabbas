@@ -77,6 +77,7 @@ CSS variables in `src/app/globals.css` (`:root` is light, `.dark` is dark), expo
 | Ink button fill | `--primary` | `bg-primary` | `#171717` | `#ededea` |
 | Quiet hover fill | `--accent` | `bg-accent` | `#f3f3ef` | `#242423` |
 | Errors | `--destructive` | `text-destructive` | `#b3123a` | `#ff8fa3` |
+| The dot beside "Live" on a project | `--live` | `bg-live` | `#15803d` | `#4ade80` |
 
 Rules:
 
@@ -142,7 +143,10 @@ Classes live in the `@layer components` block of `src/app/globals.css`; React pi
 | Back to top | `BackToTop` in `ui/back-to-top.tsx` | A yellow disc whose ring fills as the page is read. Large in the footer, small and floating elsewhere. |
 | Taped photo | `.taped` | The featured certificate. |
 | Yellow section | `.sun` | Contact section, login side panel. |
-| Project cover | `ProjectCover` in `sections/projects.tsx` | The screenshot if the project has an image; otherwise a poster tile with the project's number that turns yellow on hover. |
+| Project cover | `ProjectCover` in `sections/projects.tsx` | On a project's own page. The screenshot if the project has an image that loads; otherwise a poster tile with the project's number that turns yellow on hover. |
+| Projects showcase | `Showcase` in `sections/projects.tsx` | From `lg` up: a pinned browser frame on the left shows the project whose block is at the middle of the screen; the other blocks are dimmed. Below `lg`: stacked blocks, each with its own frame, nothing pinned or dimmed. |
+| Progress line | `.progress-line` on a range input | Click, drag or use the arrow keys to jump between projects. |
+| Technology chip | (utilities) in `sections/projects.tsx` | A mono pill on `bg-wash` with a hairline. |
 
 Navbar (`sections/header.tsx`): transparent at the top of the page, solid with a hairline once scrolled, and slightly shorter. The marker slides to the link of the section being read. A 3px marker line across the top shows reading progress. Below `lg` the links move into a full-screen menu that wipes down.
 
@@ -165,7 +169,9 @@ One curve for entrances: `cubic-bezier(0.2, 0.8, 0.2, 1)` (`EASE` in `ui/motion.
 | Role line | Rolls to the next role, re-marked | 0.5s, every 2.6s |
 | Stats | Count up from zero | 1.2s, once |
 | Pen marks | Wipe in after the text | 0.8s, 0.6s delay |
-| Project and certificate cards | Rise in, reflow when the filter changes | 0.5s |
+| Certificate cards | Rise in, reflow when the filter changes | 0.5s |
+| Pinned project picture | Cross-fades with a slight slide and scale in the direction of the scroll; the line under it grows | 0.7s |
+| Project blocks | Dim to 25% away from the middle of the screen | 0.5s |
 | Nav marker | Slides to the active link | 0.45s |
 | Theme switch | Circle grows from the button (View Transitions) | 0.55s |
 | Status dot | Soft pulse | 2.2s, loops |
@@ -194,7 +200,7 @@ Everything a visitor reads comes from the admin (with `src/data/portfolio.ts` as
 | Skill domains and the "In practice" panel | Skills | Categories, skills, spotlights |
 | Large quote | Skills | Quote (`==marks==`) |
 | Roles with big years, education panel, "Next" | Experience | Roles, education, future goals |
-| Project cards: cover, links, star and marker | Projects | Image, GitHub URL, demo URL, featured |
+| Projects: picture, highlight, description, chips, buttons, badge, marker on the title | Projects | Image, highlight, description, technologies, demo URL, GitHub URL, status, featured. A button without its link is hidden. The numbers and the total are counted from the list. |
 | Each project's own page | Projects | Write-up (`## ` headings, `==marks==`), more screenshots |
 | Project covers and gallery images | Projects | Image URL, more screenshots. The six seeded ones are concept mockups in `public/assets/projects/`, each labelled "MOCKUP"; they are drawn by `scripts/project-mockups.py` and meant to be replaced by real screenshots. |
 | Certificates and the numbers strip | Certificates | Certificates, stats |
@@ -204,7 +210,7 @@ Everything a visitor reads comes from the admin (with `src/data/portfolio.ts` as
 | Button labels, form labels and placeholders | Site config, Labels | One box per label; empty means the default |
 | Page title, description, keywords, share image, structured data | Site config, Hero & stats, Skills | See section 10 |
 
-Not in the admin: the contact form's validation messages and a few fixed words ("Live demo", "Source code", "All projects", "Next project"). They are in the components.
+Not in the admin: the contact form's validation messages and a few fixed words ("Live", "Completed", "In progress", "All projects", "Next project", and "Live demo" and "Source code" on a project's own page). They are in the components.
 
 ---
 
