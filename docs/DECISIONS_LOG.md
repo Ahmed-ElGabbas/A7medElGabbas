@@ -405,6 +405,9 @@ match the schema on every install, on Vercel and locally alike.
 - GitHub numbers are read on the server with `GITHUB_USERNAME` and `GITHUB_TOKEN`
   and kept for an hour. Commits are counted as on a GitHub profile: default
   branches only. A merged pull request counts for all time, the rest for this year.
+- The activity squares on the public page use the same token, and the name in the
+  GitHub link under Site config > Social links. They are kept for six hours. Without the
+  token, or when GitHub fails, a short message and a link take their place.
 - API response times are added up per hour in the database, because a serverless
   instance forgets everything between visits. The dashboard's own requests, the
   uptime job and the health check are left out.

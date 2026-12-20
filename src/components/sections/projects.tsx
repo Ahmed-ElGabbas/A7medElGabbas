@@ -92,9 +92,11 @@ interface ProjectsProps {
   links: SocialLinks;
   heading: ResolvedSectionMeta;
   text: UiText;
+  /** Goes under the GitHub row. Rendered on the server, so it comes in as a slot. */
+  activity?: React.ReactNode;
 }
 
-export default function Projects({ projects, links, heading, text }: ProjectsProps) {
+export default function Projects({ projects, links, heading, text, activity }: ProjectsProps) {
   return (
     <section id="projects" className="wrap py-24 md:py-28">
       <SectionHeading
@@ -127,6 +129,7 @@ export default function Projects({ projects, links, heading, text }: ProjectsPro
           />
         </a>
       ) : null}
+      {activity}
     </section>
   );
 }

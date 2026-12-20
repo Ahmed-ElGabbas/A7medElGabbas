@@ -5,7 +5,7 @@ import { NotConnected } from "@/server/errors";
 import { parse } from "@/server/http";
 import { projectSchema } from "@/server/schemas/content";
 import { dashboardMetricsSchema } from "@/server/schemas/metrics";
-import { getGitHubYear } from "@/server/services/github";
+import { getContributionWeeks, getGitHubYear } from "@/server/services/github";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -54,6 +54,7 @@ describe("sources", () => {
     vi.stubEnv("GITHUB_USERNAME", "someone");
     vi.stubEnv("GITHUB_TOKEN", "");
     await expect(getGitHubYear()).rejects.toThrow(NotConnected);
+    await expect(getContributionWeeks("someone")).rejects.toThrow(NotConnected);
   });
 
   it.each([

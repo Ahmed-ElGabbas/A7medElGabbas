@@ -4,6 +4,7 @@ import About from "@/components/sections/about";
 import Skills from "@/components/sections/skills";
 import Experience from "@/components/sections/experience";
 import Projects from "@/components/sections/projects";
+import { GitHubActivity } from "@/components/sections/github-activity";
 import Certificates from "@/components/sections/certificates";
 import Contact from "@/components/sections/contact";
 import Footer from "@/components/sections/footer";
@@ -101,6 +102,7 @@ export default async function Home() {
         links={links}
         heading={headings.projects}
         text={text}
+        activity={<GitHubActivity url={links.github} text={text} />}
       />
     ),
     certificates: (
