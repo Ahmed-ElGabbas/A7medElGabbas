@@ -144,8 +144,10 @@ Classes live in the `@layer components` block of `src/app/globals.css`; React pi
 | Taped photo | `.taped` | The featured certificate. |
 | Yellow section | `.sun` | Contact section, login side panel. |
 | Project cover | `ProjectCover` in `sections/projects.tsx` | On a project's own page. The screenshot if the project has an image that loads; otherwise a poster tile with the project's number that turns yellow on hover. |
+| Projects in numbers | `sections/project-stats.tsx` | One row between hairlines: three counts, the first one marked, and the four technologies used in most projects. Below `lg` the chips go underneath. |
 | Projects showcase | `Showcase` in `sections/projects.tsx` | From `lg` up: a pinned browser frame on the left shows the project whose block is at the middle of the screen; the other blocks are dimmed. Below `lg`: stacked blocks, each with its own frame, nothing pinned or dimmed. |
 | Progress line | `.progress-line` on a range input | Click, drag or use the arrow keys to jump between projects. |
+| GitHub squares | `.heat` + `data-level` 0 to 4, in `sections/contribution-heatmap.tsx` | The last 12 months, one square per day, from a faint card tone to the marker. Scrolls sideways inside its card on small screens, from the latest week. |
 | Technology chip | (utilities) in `sections/projects.tsx` | A mono pill on `bg-wash` with a hairline. |
 
 Navbar (`sections/header.tsx`): transparent at the top of the page, solid with a hairline once scrolled, and slightly shorter. The marker slides to the link of the section being read. A 3px marker line across the top shows reading progress. Below `lg` the links move into a full-screen menu that wipes down.
@@ -170,8 +172,9 @@ One curve for entrances: `cubic-bezier(0.2, 0.8, 0.2, 1)` (`EASE` in `ui/motion.
 | Stats | Count up from zero | 1.2s, once |
 | Pen marks | Wipe in after the text | 0.8s, 0.6s delay |
 | Certificate cards | Rise in, reflow when the filter changes | 0.5s |
-| Pinned project picture | Cross-fades with a slight slide and scale in the direction of the scroll; the line under it grows | 0.7s |
-| Project blocks | Dim to 25% away from the middle of the screen | 0.5s |
+| Pinned project picture | Cross-fades while the new one settles from 104% to 100%; the line under it grows | 0.7s, line 0.5s, `ease-out` |
+| Project blocks | Dim to 28% away from the middle of the screen; pointing at one or focusing it brings it back | 0.5s |
+| GitHub squares | Fade in week by week | 0.4s, 12ms apart, once |
 | Nav marker | Slides to the active link | 0.45s |
 | Theme switch | Circle grows from the button (View Transitions) | 0.55s |
 | Status dot | Soft pulse | 2.2s, loops |
@@ -200,7 +203,7 @@ Everything a visitor reads comes from the admin (with `src/data/portfolio.ts` as
 | Skill domains and the "In practice" panel | Skills | Categories, skills, spotlights |
 | Large quote | Skills | Quote (`==marks==`) |
 | Roles with big years, education panel, "Next" | Experience | Roles, education, future goals |
-| Projects: picture, highlight, description, chips, buttons, badge, marker on the title | Projects | Image, highlight, description, technologies, demo URL, GitHub URL, status, featured. A button without its link is hidden. The numbers and the total are counted from the list. |
+| Projects: picture, highlight, description, chips, buttons, badge, marker on the title | Projects | Image, highlight, description, technologies, demo URL, GitHub URL, status, featured. A button without its link is hidden. The numbers and the total are counted from the list, and so is the strip above it (kinds of work are the different categories). |
 | Each project's own page | Projects | Write-up (`## ` headings, `==marks==`), more screenshots |
 | Project covers and gallery images | Projects | Image URL, more screenshots. The six seeded ones are concept mockups in `public/assets/projects/`, each labelled "MOCKUP"; they are drawn by `scripts/project-mockups.py` and meant to be replaced by real screenshots. |
 | Certificates and the numbers strip | Certificates | Certificates, stats |

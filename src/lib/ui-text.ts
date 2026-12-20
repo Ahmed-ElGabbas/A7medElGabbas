@@ -16,6 +16,7 @@ const FIELDS = [
   ["projects.code", "Projects", "Source code button", "Code"],
   ["projects.view", "Projects", "Open a project", "View project"],
   ["projects.more", "Projects", "GitHub link", "More on GitHub"],
+  ["projects.activity", "Projects", "GitHub squares title", "GitHub activity"],
   ["contact.nameLabel", "Contact form", "Name label", "Name"],
   ["contact.namePlaceholder", "Contact form", "Name placeholder", "Your full name"],
   ["contact.emailLabel", "Contact form", "Email label", "Email"],

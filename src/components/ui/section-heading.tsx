@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { EASE, VIEWPORT } from "./motion";
 import { PenArrow, PenNote } from "./pen";
+import { cn } from "@/lib/utils";
 
 interface SectionHeadingProps {
   index: string;
@@ -12,6 +13,7 @@ interface SectionHeadingProps {
   subtitle?: string;
   /** Extra mono caption on the right of the label row, e.g. "06 projects". */
   meta?: string;
+  className?: string;
 }
 
 /**
@@ -19,11 +21,11 @@ interface SectionHeadingProps {
  * poster size rising from behind a mask, and the section's subtitle as a pen
  * note. Every part is edited in the admin under Navigation > Section headings.
  */
-export function SectionHeading({ index, label, title, subtitle, meta }: SectionHeadingProps) {
+export function SectionHeading({ index, label, title, subtitle, meta, className }: SectionHeadingProps) {
   const caption = [index, label].filter(Boolean).join(" / ");
 
   return (
-    <div className="mb-12 border-t border-foreground pt-5 md:mb-16">
+    <div className={cn("mb-12 border-t border-foreground pt-5 md:mb-16", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
         <p className="eyebrow">{caption}</p>
         {meta ? <p className="eyebrow">{meta}</p> : null}

@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
+import type { ContributionDay, ContributionWeek } from "@/lib/contributions";
 import { NotConnected } from "@/server/errors";
 
 const API = "https://api.github.com";
@@ -34,25 +35,42 @@ interface MonthData {
   pullRequestContributions: { totalCount: number };
 }
 
-interface YearData {
-  user:
-    | ({
-        year: {
-          contributionCalendar: {
-            totalContributions: number;
-            weeks: { contributionDays: { date: string; contributionCount: number }[] }[];
-          };
-        };
-        merged: { totalCount: number };
-      } & Record<`m${number}`, MonthData>)
-    | null;
+type YearData = {
+  year: {
+    contributionCalendar: {
+      totalContributions: number;
+      weeks: { contributionDays: { date: string; contributionCount: number }[] }[];
+    };
+  };
+  merged: { totalCount: number };
+} & Record<`m${number}`, MonthData>;
+
+/** GitHub sorts a person's active days into four quarters by how busy they were. */
+const LEVELS = {
+  NONE: 0,
+  FIRST_QUARTILE: 1,
+  SECOND_QUARTILE: 2,
+  THIRD_QUARTILE: 3,
+  FOURTH_QUARTILE: 4,
+} as const satisfies Record<string, ContributionDay["level"]>;
+
+interface CalendarData {
+  contributionsCollection: {
+    contributionCalendar: {
+      weeks: {
+        contributionDays: { date: string; contributionCount: number; contributionLevel: keyof typeof LEVELS }[];
+      }[];
+    };
+  };
 }
 
 function credentials() {
   const username = process.env.GITHUB_USERNAME?.trim();
-  if (!username || !process.env.GITHUB_TOKEN?.trim()) throw new NotConnected(SETUP);
+  if (!username || !hasGitHubToken()) throw new NotConnected(SETUP);
   return username;
 }
+
+const hasGitHubToken = () => Boolean(process.env.GITHUB_TOKEN?.trim());
 
 /** The token is read here and goes nowhere but GitHub: not to a page, a log or a cache key. */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -71,6 +89,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
   return (await response.json()) as T;
+}
+
+/** Runs a GraphQL query about one user. It gets the name as `$login`. */
+async function queryUser<T>(username: string, query: string): Promise<T> {
+  const { data, errors } = await request<{
+    data?: { user: T | null };
+    errors?: { type?: string }[];
+  }>("/graphql", { method: "POST", body: JSON.stringify({ query, variables: { login: username } }) });
+  if (errors?.some((error) => error.type === "NOT_FOUND")) {
+    throw new NotConnected(`GitHub has no user called ${username}.`);
+  }
+  if (errors || !data?.user) throw new Error("GitHub could not answer the contributions query");
+  return data.user;
 }
 
 /**
@@ -105,15 +136,7 @@ async function fetchYear(username: string, today: string): Promise<GitHubYear> {
       .join("\n")}
   } }`;
 
-  const { data, errors } = await request<{ data?: YearData; errors?: { type?: string }[] }>("/graphql", {
-    method: "POST",
-    body: JSON.stringify({ query, variables: { login: username } }),
-  });
-  if (errors?.some((error) => error.type === "NOT_FOUND")) {
-    throw new NotConnected("GitHub has no user with the name in GITHUB_USERNAME.");
-  }
-  const user = data?.user;
-  if (errors || !user) throw new Error("GitHub could not answer the contributions query");
+  const user = await queryUser<YearData>(username, query);
 
   const weekdays = [0, 0, 0, 0, 0, 0, 0];
   const months = numbers.map((month) => {
@@ -142,6 +165,23 @@ async function fetchYear(username: string, today: string): Promise<GitHubYear> {
   };
 }
 
+/** The last twelve months day by day, which is what GitHub gives when no dates are asked for. */
+async function fetchCalendar(username: string): Promise<ContributionWeek[]> {
+  const { contributionsCollection } = await queryUser<CalendarData>(
+    username,
+    `query($login:String!){ user(login:$login){ contributionsCollection{ contributionCalendar{
+      weeks{ contributionDays{ date contributionCount contributionLevel } }
+    } } } }`,
+  );
+  return contributionsCollection.contributionCalendar.weeks.map(({ contributionDays }) =>
+    contributionDays.map((day) => ({
+      date: day.date,
+      count: day.contributionCount,
+      level: LEVELS[day.contributionLevel],
+    })),
+  );
+}
+
 async function fetchCommits(username: string): Promise<GitHubCommit[]> {
   const { items } = await request<{
     items: {
@@ -165,9 +205,15 @@ async function fetchCommits(username: string): Promise<GitHubCommit[]> {
 // from GitHub's limits. A failure is not kept. React's cache() lets several
 // widgets on one page share one call.
 const cachedYear = unstable_cache(fetchYear, ["github-year"], { revalidate: ONE_HOUR });
+// The public page shows this one, so it is kept longer.
+const cachedCalendar = unstable_cache(fetchCalendar, ["github-calendar"], { revalidate: 6 * ONE_HOUR });
 const cachedCommits = unstable_cache(fetchCommits, ["github-commits"], { revalidate: ONE_HOUR });
 
 export const getGitHubYear = cache(async () =>
   cachedYear(credentials(), new Date().toISOString().slice(0, 10)),
 );
 export const getLatestCommits = cache(async () => cachedCommits(credentials()));
+export async function getContributionWeeks(username: string): Promise<ContributionWeek[]> {
+  if (!hasGitHubToken()) throw new NotConnected("GITHUB_TOKEN is not set");
+  return cachedCalendar(username);
+}
