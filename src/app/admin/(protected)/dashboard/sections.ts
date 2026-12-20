@@ -4,6 +4,7 @@ import {
   Briefcase,
   Code2,
   Compass,
+  FileText,
   FolderGit2,
   Gauge,
   Image,
@@ -74,6 +75,11 @@ export const MAIN_SECTIONS: readonly AdminSection[] = [
     href: "/admin/experience",
     icon: Briefcase,
     countKey: "experiences",
+  },
+  {
+    label: "Resume",
+    href: "/admin/resume",
+    icon: FileText,
   },
   {
     label: "Contact",

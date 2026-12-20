@@ -6,6 +6,13 @@
  * same-site and avoids CORS entirely (see next.config.ts).
  */
 
+import type {
+  ResumeItemData,
+  ResumeProfileData,
+  ResumeSectionKey,
+  ResumeSectionSettings,
+} from "@/lib/resume";
+
 export type MediaKind = "IMAGE" | "PDF";
 
 export type ProjectStatus = "DEPLOYED" | "COMPLETED" | "IN_PROGRESS";
@@ -410,6 +417,26 @@ export async function apiFetch<T>(path: string, init?: RequestInit, retry = true
   return payload as T;
 }
 
+/* --------------------------------- resume -------------------------------- */
+
+export interface AdminResumeProfile extends Omit<ResumeProfileData, "sections"> {
+  sections: ResumeSectionSettings;
+  updatedAt: string;
+}
+
+export interface AdminResumeItem extends Omit<ResumeItemData, "section"> {
+  id: string;
+  section: ResumeSectionKey;
+  order: number;
+  updatedAt: string;
+}
+
+/** `profile` is null until the resume is imported or started empty. */
+export interface ResumeEditorPayload {
+  profile: AdminResumeProfile | null;
+  items: AdminResumeItem[];
+}
+
 export const adminApi = {
   listProjects: () => apiFetch<{ items: AdminProject[] }>("/projects"),
   projectCategories: () => apiFetch<{ categories: string[] }>("/projects/categories"),
@@ -420,6 +447,25 @@ export const adminApi = {
   deleteProject: (id: string) => apiFetch<void>(`/projects/${id}`, { method: "DELETE" }),
   reorderProjects: (ids: string[]) =>
     apiFetch<{ items: AdminProject[] }>("/projects/reorder", {
+      method: "PATCH",
+      body: JSON.stringify({ ids, startOrder: 0 }),
+    }),
+
+  getResume: () => apiFetch<ResumeEditorPayload>("/resume/editor"),
+  saveResumeProfile: (body: unknown) =>
+    apiFetch<AdminResumeProfile>("/resume", { method: "PATCH", body: JSON.stringify(body) }),
+  importResume: () =>
+    apiFetch<ResumeEditorPayload & { imported: Record<ResumeSectionKey, number> }>("/resume/import", {
+      method: "POST",
+    }),
+  createResumeItem: (section: ResumeSectionKey, body: unknown) =>
+    apiFetch<AdminResumeItem>(`/resume/${section}`, { method: "POST", body: JSON.stringify(body) }),
+  updateResumeItem: (section: ResumeSectionKey, id: string, body: unknown) =>
+    apiFetch<AdminResumeItem>(`/resume/${section}/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+  deleteResumeItem: (section: ResumeSectionKey, id: string) =>
+    apiFetch<void>(`/resume/${section}/${id}`, { method: "DELETE" }),
+  reorderResumeItems: (section: ResumeSectionKey, ids: string[]) =>
+    apiFetch<ResumeEditorPayload>(`/resume/${section}/reorder`, {
       method: "PATCH",
       body: JSON.stringify({ ids, startOrder: 0 }),
     }),
