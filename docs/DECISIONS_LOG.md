@@ -399,3 +399,17 @@ match the schema on every install, on Vercel and locally alike.
   straight to R2 through a signed URL.
 - Sign-in and contact limits are shared between instances only when the Upstash
   variables are set. Without them each instance counts on its own.
+
+### 7. Where the dashboard numbers come from
+
+- GitHub numbers are read on the server with `GITHUB_USERNAME` and `GITHUB_TOKEN`
+  and kept for an hour. Commits are counted as on a GitHub profile: default
+  branches only. A merged pull request counts for all time, the rest for this year.
+- API response times are added up per hour in the database, because a serverless
+  instance forgets everything between visits. The dashboard's own requests, the
+  uptime job and the health check are left out.
+- The uptime job is started by a GitHub Actions workflow and not by a Vercel cron:
+  the Hobby plan allows only one run a day, and Vercel's docs do not say whether
+  `crons` works with the Services format. GitHub runs it late at busy times, and
+  turns it off after 60 days without a commit in a public repository.
+- A new technology or project category is sorted in `src/config/dashboard.ts`.

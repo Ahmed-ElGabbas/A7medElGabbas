@@ -2,6 +2,7 @@ import "server-only";
 import type { z } from "zod";
 import { requireAdmin, type AdminSession } from "@/server/auth/session";
 import { badRequest, HttpError } from "@/server/errors";
+import { recordResponseTime } from "@/server/timing";
 
 /** Far more than any form here sends. Files go to R2, not through the API. */
 const MAX_BODY_BYTES = 100 * 1024;
@@ -51,6 +52,7 @@ function wrap(
   handler: (context: PublicContext) => Promise<Result>,
 ): RouteHandler {
   const route = async (request: Request, args: RouteArgs) => {
+    const started = performance.now();
     try {
       assertSameOrigin(request);
       const result = await handler({ request, params: (await args?.params) ?? {} });
@@ -62,6 +64,7 @@ function wrap(
             : Response.json(result ?? null, { status });
       // Admin answers can hold visitors' messages, so no browser or proxy keeps them.
       if (access === "admin") response.headers.set("Cache-Control", "no-store");
+      if (response.ok) recordResponseTime(request, performance.now() - started);
       return response;
     } catch (error) {
       return errorResponse(error, request);

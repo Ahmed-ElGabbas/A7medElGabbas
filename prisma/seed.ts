@@ -261,7 +261,10 @@ async function seedProjects(projects: PortfolioProject[], fillOnly = false): Pro
         },
       });
     } else {
-      await prisma.project.create({ data: { title: project.title, ...data, ...extras } });
+      // The starting projects are finished work; new ones begin as in progress.
+      await prisma.project.create({
+        data: { title: project.title, status: 'COMPLETED', ...data, ...extras },
+      });
     }
   }
   console.log(`[seed] ${projects.length} project(s) ready`);

@@ -211,7 +211,9 @@ Not in the admin: the contact form's validation messages and a few fixed words (
 ## 9. Admin panel
 
 - **Shell** (`src/app/admin/(protected)/admin-shell.tsx`): a rail on every admin page (a drawer below `lg`), a top bar with search, "View site", backup, password and the theme switch, and the page body at up to 96rem (`.adm-page`).
-- **Rail** (`dashboard/admin-sidebar.tsx`): the current page is filled with the marker; unread messages show as an ink pill.
+- **Rail** (`dashboard/admin-sidebar.tsx`): the current page is filled with the marker; unread messages show as an ink pill. Its two lists are in `dashboard/sections.ts`.
+- **Dashboard widgets** (`dashboard/widgets.tsx`): a big number, a small number or a chart panel. Each reads its own source and shows a skeleton, the data, or a note on what is missing. Never a made-up number.
+- **Charts** (`dashboard/charts.tsx`, Recharts): only theme colours. The marker fills shapes and highlights the top value, always with an ink outline; lines are ink, the second one grey and dashed. Each chart has a hidden table for screen readers and stands still under reduced motion.
 - **Page header:** `<h1 className="adm-title">` and a one-line description. No back link: the rail is always there.
 - **Panels:** `.panel` is a flat `bg-card` surface with a hairline and 10px corners.
 - **Buttons:** `.adm-btn`, `.adm-btn-primary` (40px high).

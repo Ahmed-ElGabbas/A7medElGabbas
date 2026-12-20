@@ -229,6 +229,7 @@ export const projectSchema = z.strictObject({
   technologies: list(64, 40).optional(),
   category: text(64),
   featured: z.boolean().optional(),
+  status: z.enum(["DEPLOYED", "COMPLETED", "IN_PROGRESS"]).optional(),
   imageUrl: mediaRef("imageUrl"),
   githubUrl: mediaRef("githubUrl"),
   demoUrl: mediaRef("demoUrl"),

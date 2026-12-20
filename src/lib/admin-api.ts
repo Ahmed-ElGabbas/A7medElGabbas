@@ -8,6 +8,14 @@
 
 export type MediaKind = "IMAGE" | "PDF";
 
+export type ProjectStatus = "DEPLOYED" | "COMPLETED" | "IN_PROGRESS";
+
+export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
+  DEPLOYED: "Deployed",
+  COMPLETED: "Completed",
+  IN_PROGRESS: "In progress",
+};
+
 export interface AdminProject {
   id: string;
   title: string;
@@ -15,6 +23,7 @@ export interface AdminProject {
   technologies: string[];
   category: string;
   featured: boolean;
+  status: ProjectStatus;
   imageUrl: string | null;
   githubUrl: string | null;
   demoUrl: string | null;
@@ -451,6 +460,11 @@ export const adminApi = {
   getSiteConfig: () => apiFetch<SiteConfigPayload>("/site-config"),
   updateSiteConfig: (body: unknown) =>
     apiFetch<AdminSiteConfig>("/site-config", { method: "PATCH", body: JSON.stringify(body) }),
+  updateDashboardMetrics: (body: { testCoverage: number | null; testCoverageDate: string | null }) =>
+    apiFetch<{ testCoverage: number | null; testCoverageDate: string | null }>("/dashboard/metrics", {
+      method: "PUT",
+      body: JSON.stringify(body),
+    }),
   updateSocialLinks: (body: unknown) =>
     apiFetch<AdminSocialLinks>("/social-links", { method: "PATCH", body: JSON.stringify(body) }),
   listNavItems: () => apiFetch<{ items: AdminNavItem[] }>("/nav-items"),
