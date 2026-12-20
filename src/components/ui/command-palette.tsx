@@ -6,7 +6,7 @@ import { Command } from "cmdk";
 import {
   Copy,
   CornerDownLeft,
-  Download,
+  FileText,
   FolderOpen,
   Github,
   Hash,
@@ -28,7 +28,6 @@ interface CommandPaletteProps {
   sections: Array<{ label: string; href: string }>;
   projects: PaletteProject[];
   links: SocialLinks;
-  resumeUrl: string | null;
   /** The header's own way of going to a section (it differs off the home page). */
   onSection: (href: string) => void;
 }
@@ -39,7 +38,7 @@ interface CommandPaletteProps {
  * window is a native <dialog>, which brings the focus trap, Escape and the
  * backdrop with it.
  */
-export function CommandPalette({ sections, projects, links, resumeUrl, onSection }: CommandPaletteProps) {
+export function CommandPalette({ sections, projects, links, onSection }: CommandPaletteProps) {
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const router = useRouter();
@@ -163,12 +162,10 @@ export function CommandPalette({ sections, projects, links, resumeUrl, onSection
                   <SunMoon size={16} strokeWidth={1.75} aria-hidden />
                   Switch theme
                 </Command.Item>
-                {resumeUrl ? (
-                  <Command.Item value="download cv resume" onSelect={run(external(resumeUrl))}>
-                    <Download size={16} strokeWidth={1.75} aria-hidden />
-                    Download CV
-                  </Command.Item>
-                ) : null}
+                <Command.Item value="open resume cv" onSelect={run(() => router.push("/resume"))}>
+                  <FileText size={16} strokeWidth={1.75} aria-hidden />
+                  Open resume
+                </Command.Item>
                 {links.github ? (
                   <Command.Item value="open github" onSelect={run(external(links.github))}>
                     <Github size={16} strokeWidth={1.75} aria-hidden />

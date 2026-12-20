@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
-import { ArrowRight, Github, Linkedin, Mail, Menu, X } from "lucide-react";
+import { ArrowRight, FileText, Github, Linkedin, Mail, Menu, X } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useScrollspy } from "@/hooks/use-scrollspy";
 import { BackToTop } from "@/components/ui/back-to-top";
@@ -30,9 +31,10 @@ interface HeaderProps {
   timeZone: string;
   text: UiText;
   projects: PaletteProject[];
-  resumeUrl: string | null;
   /** False on pages other than the home page: links then lead back to it. */
   home?: boolean;
+  /** True on /resume: the Resume button is marked instead of a section. */
+  resume?: boolean;
 }
 
 /** Local time in the site's zone. Rendered after mount, so it never mismatches the server HTML. */
@@ -67,8 +69,8 @@ export default function Header({
   timeZone,
   text,
   projects,
-  resumeUrl,
   home = true,
+  resume = false,
 }: HeaderProps) {
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
@@ -77,9 +79,9 @@ export default function Header({
 
   const ids = navItems.map((item) => item.href.replace("#", ""));
   const spied = useScrollspy(ids, 160);
-  // Away from the home page there is nothing to spy on; the only other pages
-  // are project pages, so that link stays marked.
-  const activeId = home ? spied : "projects";
+  // Away from the home page there is nothing to spy on. On a project page that
+  // link stays marked; on /resume none is, the Resume button is.
+  const activeId = home ? spied : resume ? null : "projects";
   const time = useLocalTime(timeZone);
   // The clock is labelled with the city of its own zone ("Africa/Cairo" → "Cairo").
   const city = timeZone.split("/").pop()?.replace(/_/g, " ");
@@ -209,11 +211,19 @@ export default function Header({
               sections={navItems}
               projects={projects}
               links={links}
-              resumeUrl={resumeUrl}
               onSection={go}
             />
 
             <ThemeToggle />
+
+            <Link
+              href="/resume"
+              aria-current={resume ? "page" : undefined}
+              className="btn btn-nav ml-1.5 hidden sm:inline-flex"
+            >
+              <FileText size={15} strokeWidth={1.75} aria-hidden="true" />
+              {text["nav.resume"]}
+            </Link>
 
             <a
               href={home ? "#contact" : "/#contact"}
@@ -221,7 +231,7 @@ export default function Header({
                 event.preventDefault();
                 go("#contact");
               }}
-              className="btn btn-primary btn-talk ml-1.5 hidden sm:inline-flex"
+              className="btn btn-primary btn-talk hidden sm:inline-flex"
             >
               {text["nav.cta"]}
               <span className="disc" aria-hidden>
@@ -297,9 +307,19 @@ export default function Header({
                   </a>
                 ))}
               </div>
-              <button type="button" onClick={() => go("#contact")} className="btn btn-primary btn-sm">
-                {text["nav.cta"]} <ArrowRight size={16} strokeWidth={1.75} className="go" />
-              </button>
+              <div className="flex flex-wrap justify-end gap-2">
+                <Link
+                  href="/resume"
+                  onClick={() => setOpen(false)}
+                  aria-current={resume ? "page" : undefined}
+                  className="btn btn-sm btn-nav-menu"
+                >
+                  <FileText size={16} strokeWidth={1.75} aria-hidden="true" /> {text["nav.resume"]}
+                </Link>
+                <button type="button" onClick={() => go("#contact")} className="btn btn-primary btn-sm">
+                  {text["nav.cta"]} <ArrowRight size={16} strokeWidth={1.75} className="go" />
+                </button>
+              </div>
             </div>
           </motion.div>
         ) : null}

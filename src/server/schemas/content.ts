@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isDrivePage, toDirectImageUrl } from "@/config/images";
+import { RESUME_SECTIONS } from "@/lib/resume";
 
 /** Required text. */
 const text = (max: number) => z.string().trim().min(1).max(max);
@@ -275,3 +276,81 @@ export const certificateStatSchema = z.strictObject({
 });
 
 export const issuingOrganizationSchema = z.strictObject({ name: text(120) });
+
+/* -------------------------------- resume -------------------------------- */
+
+/** Accepted and dropped, so a form that sends a whole row back still saves. */
+const ignored = z.unknown().optional().transform(() => undefined);
+/** Optional text; blank is stored as "none". */
+const optionalText = (max: number) =>
+  z.string().trim().max(max).transform((value) => value || null).nullish();
+/** Optional web address or path on this site; blank is "none". */
+const optionalLink = (field: string) =>
+  z
+    .string()
+    .trim()
+    .max(500)
+    .refine(
+      (value) => !value || (MEDIA_REF.test(value) && !value.startsWith("//")) || isWebAddress(value),
+      `${field} must be a URL address`,
+    )
+    .transform((value) => value || null)
+    .nullish();
+/** Lines of text; empty lines are dropped. */
+const lines = (max: number, count: number) =>
+  z
+    .array(z.string().max(max))
+    .max(count)
+    .transform((values) => values.map((value) => value.trim()).filter(Boolean))
+    .optional();
+
+const resumeSectionSetting = z.strictObject({
+  title: z.string().trim().max(80).optional(),
+  enabled: z.boolean().optional(),
+});
+
+export const resumeProfileSchema = z.strictObject({
+  id: ignored,
+  updatedAt: ignored,
+  name: optionalText(120),
+  headline: optionalText(200),
+  summary: optionalText(2000),
+  email: z
+    .string()
+    .trim()
+    .max(254)
+    .refine((value) => !value || z.email().safeParse(value).success, "email must be an email address")
+    .transform((value) => value || null)
+    .nullish(),
+  phone: optionalText(40),
+  location: optionalText(120),
+  website: optionalLink("website"),
+  github: optionalLink("github"),
+  linkedin: optionalLink("linkedin"),
+  showEmail: z.boolean().optional(),
+  showPhone: z.boolean().optional(),
+  showLocation: z.boolean().optional(),
+  showWebsite: z.boolean().optional(),
+  showGithub: z.boolean().optional(),
+  showLinkedin: z.boolean().optional(),
+  sections: z.partialRecord(z.enum(RESUME_SECTIONS), resumeSectionSetting).optional(),
+  pdfUrl: optionalLink("pdfUrl"),
+  usePdf: z.boolean().optional(),
+});
+
+/** One entry. Only the title is required; the section comes from the address. */
+export const resumeItemSchema = z.strictObject({
+  id: ignored,
+  section: ignored,
+  order: ignored,
+  updatedAt: ignored,
+  title: text(200),
+  subtitle: optionalText(200),
+  location: optionalText(120),
+  period: optionalText(60),
+  detail: optionalText(300),
+  link: optionalLink("link"),
+  tags: lines(60, 60),
+  bullets: lines(600, 20),
+  visible: z.boolean().optional(),
+});

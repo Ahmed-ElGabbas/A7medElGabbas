@@ -92,7 +92,6 @@ export default async function ProjectPage({ params }: Params) {
         timeZone={site.timeZone}
         text={text}
         projects={projects.map(({ title, slug: s, category }) => ({ title, slug: s, category }))}
-        resumeUrl={site.resumeUrl}
       />
       <main className="min-h-screen">
         <ProjectDetail

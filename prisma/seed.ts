@@ -3,6 +3,7 @@ import { PrismaClient, type CertificateCategory } from "@prisma/client";
 import bcrypt from "bcryptjs";
 // Node runs this file itself, so the import needs the full file name.
 import * as portfolio from "../src/data/portfolio.ts";
+import { resumeFromPortfolio, type PortfolioSource } from "../src/lib/resume.ts";
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: requireEnv("DATABASE_URL") }),
@@ -630,6 +631,39 @@ async function main(): Promise<void> {
     (data.certificateStats ?? []) as Array<{ value: string; label: string; desc?: string }>,
   );
   await seedIssuingOrganizations((data.issuingOrganizations ?? []) as string[]);
+  await seedResume();
+}
+
+/**
+ * The resume, made from the same content the admin's "Import from portfolio"
+ * uses. Skipped once the resume has been started, so it never overwrites it.
+ */
+async function seedResume(): Promise<void> {
+  const started = await prisma.resumeProfile.count() + await prisma.resumeItem.count();
+  if (started > 0) {
+    console.log('[seed] resume already started, left as it is');
+    return;
+  }
+  const { profile, items } = resumeFromPortfolio({
+    site: { ...portfolio.personalInfo, resumeUrl: portfolio.personalInfo.resumePath },
+    links: portfolio.socialLinks,
+    about: portfolio.aboutData,
+    education: portfolio.education,
+    skillCategories: portfolio.skillCategories,
+    experiences: portfolio.experiences,
+    projects: portfolio.projects,
+    certificates: portfolio.certificates,
+  } as PortfolioSource);
+  const order = new Map<string, number>();
+  await prisma.resumeProfile.create({ data: { id: 1, ...profile, sections: {} } });
+  await prisma.resumeItem.createMany({
+    data: items.map((item) => {
+      const next = order.get(item.section) ?? 0;
+      order.set(item.section, next + 1);
+      return { ...item, order: next };
+    }),
+  });
+  console.log(`[seed] resume: ${items.length} entries`);
 }
 
 main()

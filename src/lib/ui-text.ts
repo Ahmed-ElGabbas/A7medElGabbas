@@ -8,10 +8,11 @@
  */
 const FIELDS = [
   ["nav.cta", "Navbar", "Contact button", "Let's talk"],
+  ["nav.resume", "Navbar", "Resume button", "Resume"],
   ["hero.cta", "Hero", "Main button", "Hire me"],
   ["hero.copyEmail", "Hero", "Copy email button", "Copy email"],
   ["hero.copied", "Hero", "After copying", "Copied"],
-  ["hero.resume", "Hero", "CV link", "Download CV"],
+  ["hero.resume", "Hero", "CV link", "View CV"],
   ["projects.visit", "Projects", "Live site button", "Visit site"],
   ["projects.code", "Projects", "Source code button", "Code"],
   ["projects.view", "Projects", "Open a project", "View project"],

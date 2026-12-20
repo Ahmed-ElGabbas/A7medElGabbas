@@ -41,6 +41,16 @@ import { listProjects } from "@/server/services/projects";
 import { getSiteConfig, listSectionMeta } from "@/server/services/site-config";
 import { getSkills } from "@/server/services/skills";
 import { listStats } from "@/server/services/stats";
+import { getResumeEditor } from "@/server/services/resume";
+import {
+  isResumeSection,
+  RESUME_SECTIONS,
+  resumeFromPortfolio,
+  sectionSetting,
+  type ResumeItemData,
+  type ResumeProfileData,
+  type ResumeSectionKey,
+} from "@/lib/resume";
 
 /** Logged once per kind of content so a persistent outage does not flood logs. */
 const warned = new Set<string>();
@@ -599,3 +609,117 @@ export async function loadSectionMeta(): Promise<Record<string, ResolvedSectionM
 
   return map;
 }
+
+/* -------------------------------- resume -------------------------------- */
+
+export interface ResumeContact {
+  kind: "email" | "phone" | "location" | "website" | "github" | "linkedin";
+  label: string;
+  href: string | null;
+}
+
+export interface ResumeEntry {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  location: string | null;
+  period: string | null;
+  detail: string | null;
+  link: string | null;
+  tags: string[];
+  bullets: string[];
+}
+
+export interface PublicResume {
+  name: string;
+  headline: string | null;
+  summary: string | null;
+  contacts: ResumeContact[];
+  sections: { key: ResumeSectionKey; title: string; entries: ResumeEntry[] }[];
+  /** The uploaded CV, when the owner chose to serve it. */
+  pdfUrl: string | null;
+  /** True until the owner imports or saves: the page is built from the portfolio. */
+  fromPortfolio: boolean;
+}
+
+/** "github.com/name" from "https://www.github.com/name/". */
+const shortLink = (url: string) => url.replace(/^[a-z]+:\/\/(www\.)?/i, "").replace(/\/$/, "");
+const absolute = (url: string) => (/^[a-z]+:\/\//i.test(url) || url.startsWith("/") ? url : `https://${url}`);
+
+/** Leaves out what the owner hid: entries, sections and contact details. */
+function publicResume(
+  profile: ResumeProfileData,
+  items: (ResumeItemData & { id: string })[],
+  siteName: string,
+  fromPortfolio: boolean,
+): PublicResume {
+  const contacts: ResumeContact[] = [];
+  const add = (kind: ResumeContact["kind"], shown: boolean, value: string | null, href: (v: string) => string | null) => {
+    if (shown && value) contacts.push({ kind, label: kind === "email" || kind === "phone" || kind === "location" ? value : shortLink(value), href: href(value) });
+  };
+  add("email", profile.showEmail, profile.email, (v) => `mailto:${v}`);
+  add("phone", profile.showPhone, profile.phone, (v) => `tel:${v.replace(/[^\d+]/g, "")}`);
+  add("location", profile.showLocation, profile.location, () => null);
+  add("website", profile.showWebsite, profile.website, absolute);
+  add("github", profile.showGithub, profile.github, absolute);
+  add("linkedin", profile.showLinkedin, profile.linkedin, absolute);
+
+  return {
+    name: profile.name || siteName,
+    headline: profile.headline,
+    summary: profile.summary,
+    contacts,
+    sections: RESUME_SECTIONS.flatMap((key) => {
+      const { title, enabled } = sectionSetting(profile.sections, key);
+      const entries = items
+        .filter((item) => item.section === key && item.visible)
+        .map(({ id, title, subtitle, location, period, detail, link, tags, bullets }) => ({
+          id, title, subtitle, location, period, detail, link: link ? absolute(link) : null, tags, bullets,
+        }));
+      return enabled && entries.length > 0 ? [{ key, title, entries }] : [];
+    }),
+    pdfUrl: profile.usePdf && profile.pdfUrl ? profile.pdfUrl : null,
+    fromPortfolio,
+  };
+}
+
+/** The resume the portfolio would make, from the loaders (so it has their fallbacks too). */
+async function resumeFromLoaders(): Promise<PublicResume> {
+  const [site, links, about, skills, { experiences, education }, projects, certificates] = await Promise.all([
+    loadSite(),
+    loadLinks(),
+    loadAbout(),
+    loadSkills(),
+    loadExperience(),
+    loadProjects(),
+    loadCertificates(),
+  ]);
+  const { profile, items } = resumeFromPortfolio({
+    site,
+    links,
+    about,
+    education,
+    skillCategories: skills,
+    experiences,
+    projects,
+    certificates,
+  });
+  return publicResume(profile, items.map((item, i) => ({ ...item, id: `portfolio-${i}` })), site.name, true);
+}
+
+/** The resume page's content. Until the owner sets it up, it is built from the portfolio. */
+export const loadResume = cache(async (): Promise<PublicResume> => {
+  const [site, editor] = await Promise.all([
+    loadSite(),
+    readContent("resume", getResumeEditor, null),
+  ]);
+  if (!editor || (!editor.profile && editor.items.length === 0)) return resumeFromLoaders();
+
+  const profile: ResumeProfileData = editor.profile
+    ? { ...editor.profile, sections: (editor.profile.sections ?? {}) as ResumeProfileData["sections"] }
+    : { ...resumeFromPortfolio({ site: { name: "" }, links: {}, education: [], skillCategories: [], experiences: [], projects: [], certificates: [] }).profile, pdfUrl: null };
+  const items = editor.items.flatMap((item) =>
+    isResumeSection(item.section) ? [{ ...item, section: item.section }] : [],
+  );
+  return publicResume(profile, items, site.name, false);
+});
