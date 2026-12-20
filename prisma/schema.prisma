@@ -456,3 +456,61 @@ model MediaAsset {
 
   @@map("media_assets")
 }
+
+// ===========================================================================
+// Resume (/resume): its own copy of the content, so the CV can be tailored
+// without changing the portfolio sections.
+// ===========================================================================
+
+/// Singleton, id = 1. Missing until the owner saves or imports for the first
+/// time; until then /resume is built from the portfolio sections.
+model ResumeProfile {
+  id           Int      @id @default(1)
+  /// Blank uses the site's name.
+  name         String?
+  headline     String?
+  summary      String?
+  email        String?
+  phone        String?
+  location     String?
+  website      String?
+  github       String?
+  linkedin     String?
+  showEmail    Boolean  @default(true) @map("show_email")
+  showPhone    Boolean  @default(false) @map("show_phone")
+  showLocation Boolean  @default(false) @map("show_location")
+  showWebsite  Boolean  @default(true) @map("show_website")
+  showGithub   Boolean  @default(true) @map("show_github")
+  showLinkedin Boolean  @default(true) @map("show_linkedin")
+  /// Per section key: { title?, enabled? }. Missing keys use the defaults in
+  /// src/lib/resume.ts.
+  sections     Json     @default("{}")
+  /// An uploaded CV. Served by "Download PDF" only when usePdf is on.
+  pdfUrl       String?  @map("pdf_url")
+  usePdf       Boolean  @default(false) @map("use_pdf")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("resume_profile")
+}
+
+/// One entry of a resume section. `section` is a key from src/lib/resume.ts;
+/// each section uses the fields that suit it (a skills group is a title and
+/// tags, a role has every field).
+model ResumeItem {
+  id        String   @id @default(cuid())
+  section   String
+  title     String
+  subtitle  String?
+  location  String?
+  period    String?
+  detail    String?
+  link      String?
+  tags      String[] @default([])
+  bullets   String[] @default([])
+  visible   Boolean  @default(true)
+  order     Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([section, order])
+  @@map("resume_items")
+}
