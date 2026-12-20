@@ -30,6 +30,7 @@ const PUBLIC = new Set([
   "GET /api/certificates/issuing-organizations",
   "GET /api/media/status",
   "POST /api/contact",
+  "GET /api/resume",
   // Asks for CRON_SECRET instead of a session: see tests/dashboard.test.ts.
   "GET /api/cron/uptime",
 ]);
