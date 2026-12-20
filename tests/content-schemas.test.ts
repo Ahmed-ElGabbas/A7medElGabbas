@@ -59,6 +59,7 @@ describe("other content", () => {
   it("refuses to empty a required field in an edit", () => {
     expect(problems(projectSchema.partial(), { title: null })).toEqual(["title must be a string"]);
     expect(problems(projectSchema.partial(), { imageUrl: null })).toBeNull();
+    expect(problems(projectSchema.partial(), { highlight: null })).toBeNull();
   });
 
   it("names the field in its messages", () => {

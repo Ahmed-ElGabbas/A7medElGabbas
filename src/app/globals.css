@@ -36,6 +36,7 @@
   --color-soft: var(--soft);
   --color-wash: var(--wash);
   --color-tint: var(--tint);
+  --color-live: var(--live);
 
   --font-sans: var(--font-geist), system-ui, -apple-system, "Helvetica Neue", sans-serif;
   --font-display: var(--font-geist), system-ui, -apple-system, "Helvetica Neue", sans-serif;
@@ -99,6 +100,8 @@
   --soft: #3a3a38;
   --wash: #f3f3ef;
   --tint: #fff6c2;
+  /* The dot beside the word "Live", nothing else */
+  --live: #15803d;
   --paper: #ffffff;
 }
 
@@ -140,6 +143,7 @@
   --soft: #c9c9c4;
   --wash: #1e1e1d;
   --tint: #2b2710;
+  --live: #4ade80;
   --paper: #ededea;
 }
 
@@ -633,6 +637,33 @@
     animation: dot-pulse 2.2s ease-out infinite;
   }
 
+  /* The line under the pinned project picture: a range input, so it can be
+     clicked, dragged and moved with the arrow keys. --done is how far the ink
+     goes. 44px tall to hit, 2px to look at; the handle is not drawn. */
+  .progress-line {
+    flex: 1;
+    min-width: 3rem;
+    height: 2.75rem;
+    appearance: none;
+    border-radius: 0.1875rem;
+    background:
+      linear-gradient(var(--foreground), var(--foreground)) no-repeat 0 50% / var(--done) 2px,
+      linear-gradient(var(--border), var(--border)) no-repeat 0 50% / 100% 2px;
+    cursor: pointer;
+    transition: background-size 600ms var(--ease-marker);
+  }
+  .progress-line::-webkit-slider-thumb {
+    width: 1px;
+    height: 2.75rem;
+    appearance: none;
+    background: transparent;
+  }
+  .progress-line::-moz-range-thumb {
+    width: 1px;
+    height: 2.75rem;
+    border: 0;
+    background: transparent;
+  }
   /* Skills belt */
   .belt {
     display: flex;

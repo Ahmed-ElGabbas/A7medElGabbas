@@ -226,6 +226,7 @@ export const futureGoalsSchema = z.strictObject({
 export const projectSchema = z.strictObject({
   title: text(200),
   description: text(2000),
+  highlight: note(120),
   technologies: list(64, 40).optional(),
   category: text(64),
   featured: z.boolean().optional(),

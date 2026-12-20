@@ -27,6 +27,7 @@ import {
   certificateStats,
   type Certificate,
 } from "@/data/portfolio";
+import type { ProjectStatus } from "@/lib/admin-api";
 
 import { getAbout } from "@/server/services/about";
 import {
@@ -36,7 +37,7 @@ import {
 } from "@/server/services/certificates";
 import { getExperience } from "@/server/services/experience";
 import { listNavItems } from "@/server/services/nav";
-import { listProjectCategories, listProjects } from "@/server/services/projects";
+import { listProjects } from "@/server/services/projects";
 import { getSiteConfig, listSectionMeta } from "@/server/services/site-config";
 import { getSkills } from "@/server/services/skills";
 import { listStats } from "@/server/services/stats";
@@ -161,16 +162,18 @@ export interface SectionMeta {
  * A project row as the API returns it. `id`/`createdAt`/`updatedAt`/`order` are
  * added by the backend; the rest mirror src/data/portfolio.ts.
  *
- * `category` stays free text, so the filter
- * tabs are derived from the rows rather than from a hardcoded list.
+ * `category` is free text.
  */
 export interface Project {
   id: string;
   title: string;
   description: string;
+  /** One short result, e.g. "1,200+ registered users". */
+  highlight?: string | null;
   technologies: string[];
   category: string;
   featured: boolean;
+  status: ProjectStatus;
   /** Optional on the DB row; the static fallback has none. */
   imageUrl?: string | null;
   githubUrl?: string | null;
@@ -337,11 +340,11 @@ const staticSkills: SkillCategory[] = staticSkillCategories.map(
 
 /**
  * Static project rows, given the synthetic ids the API would have assigned.
- * `category` is free text, so the fallback tab list is derived from these rows
- * exactly as the live one is derived from the API response.
+ * They are finished work, as in prisma/seed.ts.
  */
 const staticProjects: Project[] = staticProjectsRaw.map((project, index) => ({
   id: `static-project-${index}`,
+  status: "COMPLETED",
   ...project,
 }));
 
@@ -534,18 +537,6 @@ const loadProjectRows = cache(() =>
 
 export async function loadProjects(): Promise<Project[]> {
   return (await loadProjectRows()).items;
-}
-
-/**
- * Categories come from the rows themselves rather than a literal list, so a
- * category added in the admin (project.category is free text) gets a working
- * filter tab without a code change.
- */
-export async function loadProjectCategories(): Promise<string[]> {
-  const { categories } = await readContent("project categories", listProjectCategories, {
-    categories: Array.from(new Set(staticProjects.map((p) => p.category))).sort(),
-  });
-  return categories;
 }
 
 /**
