@@ -8,6 +8,7 @@ import { ProjectStats } from "@/components/sections/project-stats";
 import { Mark } from "@/components/ui/mark";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { scrollToTarget } from "@/components/ui/smooth-scroll";
+import { StatusBadge } from "@/components/ui/status-badge";
 import type { Project, ProjectWithSlug, ResolvedSectionMeta, SocialLinks } from "@/lib/content";
 import type { UiText } from "@/lib/ui-text";
 import { cn } from "@/lib/utils";
@@ -16,13 +17,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /** The address as a browser bar shows it: no protocol, no "www.", no last slash. */
 const barUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
-
-/** What each status in the database is called here, and its dot with a faint ring. */
-const STATUS: Record<Project["status"], { label: string; dot: string }> = {
-  DEPLOYED: { label: "Live", dot: "bg-live ring-4 ring-live/15" },
-  COMPLETED: { label: "Completed", dot: "bg-muted-foreground ring-4 ring-muted-foreground/15" },
-  IN_PROGRESS: { label: "In Progress", dot: "bg-marker outline outline-foreground ring-4 ring-marker/40" },
-};
 
 /**
  * A project's picture, filling its parent. Without one, or when it cannot be
@@ -281,8 +275,6 @@ interface ProjectBlockProps {
 const BLOCK_BTN = "btn h-[2.625rem] gap-2 px-[1.125rem] text-sm";
 
 function ProjectBlock({ project, number, total, dimmed, text }: ProjectBlockProps) {
-  const status = STATUS[project.status];
-
   return (
     <article
       className={cn(
@@ -304,10 +296,7 @@ function ProjectBlock({ project, number, total, dimmed, text }: ProjectBlockProp
         <p className="eyebrow">
           {number} / {total}
         </p>
-        <p className="flex items-center gap-2.5 font-mono text-xs leading-[1.125rem] whitespace-nowrap text-soft">
-          <span aria-hidden="true" className={cn("size-[7px] rounded-full", status.dot)} />
-          {status.label}
-        </p>
+        <StatusBadge status={project.status} />
       </div>
 
       <h3 className="mt-3 text-[clamp(1.5rem,1.1rem+1.2vw,2.15rem)] leading-[1.15] font-medium tracking-[-0.025em] text-balance">

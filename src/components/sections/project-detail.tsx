@@ -9,6 +9,7 @@ import { Mark } from "@/components/ui/mark";
 import { MarkedText } from "@/components/ui/marked-text";
 import { EASE, rise } from "@/components/ui/motion";
 import { PenStar } from "@/components/ui/pen";
+import { StatusBadge } from "@/components/ui/status-badge";
 import type { ProjectWithSlug } from "@/lib/content";
 import type { UiText } from "@/lib/ui-text";
 
@@ -92,6 +93,12 @@ export default function ProjectDetail({ project, number, next, text }: ProjectDe
             <dd className="mt-1.5 flex items-center gap-2 font-medium">
               {project.featured ? <PenStar size={20} /> : null}
               {project.category}
+            </dd>
+          </div>
+          <div>
+            <dt className="eyebrow">Status</dt>
+            <dd className="mt-1.5 flex">
+              <StatusBadge status={project.status} />
             </dd>
           </div>
           {project.technologies.length > 0 ? (

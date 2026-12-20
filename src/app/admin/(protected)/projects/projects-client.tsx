@@ -20,6 +20,7 @@ import {
   TextInput,
 } from "@/components/admin/field";
 import { MediaField } from "@/components/admin/media-field";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { SortableList } from "@/components/admin/sortable-list";
 import { useOpenDeepLink } from "@/components/admin/use-open-deep-link";
 
@@ -38,6 +39,9 @@ interface ProjectDraft {
   /** One media reference per line. */
   gallery: string;
 }
+
+/** The statuses on offer. "Live" (DEPLOYED) stays available to a project that has it. */
+const STATUS_OPTIONS: ProjectStatus[] = ["COMPLETED", "IN_PROGRESS"];
 
 const EMPTY: ProjectDraft = {
   title: "",
@@ -206,6 +210,9 @@ export default function AdminProjectsClient({
     onUnresolved: () => setNotice("That project no longer exists — showing the full list."),
   });
 
+  const isLive = items.find((project) => project.id === editing)?.status === "DEPLOYED";
+  const statusOptions: ProjectStatus[] = isLive ? ["DEPLOYED", ...STATUS_OPTIONS] : STATUS_OPTIONS;
+
   return (
     <div className="adm-page">
 
@@ -299,7 +306,11 @@ export default function AdminProjectsClient({
           <Field
             label="Status"
             htmlFor="p-status"
-            hint="Shown as a badge on the site, where Deployed reads Live. Deployed projects with a demo URL are also watched for uptime."
+            hint={
+              isLive
+                ? "Shown as a badge on the site. While this project is Live, its demo URL is also watched for uptime."
+                : "Shown as a badge on the site."
+            }
           >
             <select
               id="p-status"
@@ -308,9 +319,9 @@ export default function AdminProjectsClient({
               disabled={saving}
               className={inputClass}
             >
-              {Object.entries(PROJECT_STATUS_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
+              {statusOptions.map((status) => (
+                <option key={status} value={status}>
+                  {PROJECT_STATUS_LABELS[status]}
                 </option>
               ))}
             </select>
@@ -425,12 +436,15 @@ export default function AdminProjectsClient({
                     />
                   ) : null}
                 </div>
-                <p className="truncate text-[11px] text-muted-foreground">
-                  {PROJECT_STATUS_LABELS[project.status]} · {project.category}
-                  {project.technologies.length > 0
-                    ? ` · ${project.technologies.join(", ")}`
-                    : ""}
-                </p>
+                <div className="mt-1 flex items-center gap-3">
+                  <StatusBadge status={project.status} />
+                  <p className="truncate text-[11px] text-muted-foreground">
+                    {project.category}
+                    {project.technologies.length > 0
+                      ? ` · ${project.technologies.join(", ")}`
+                      : ""}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"

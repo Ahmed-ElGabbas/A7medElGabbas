@@ -80,7 +80,7 @@ export default function AdminDashboardPage() {
           empty="Add a project first."
           show={({ finished, total, deployed }) => ({
             value: String(finished),
-            note: `Of ${count(total, "project")}, ${deployed} deployed`,
+            note: `Of ${count(total, "project")}, ${deployed} live`,
           })}
         />
         <KpiCard
