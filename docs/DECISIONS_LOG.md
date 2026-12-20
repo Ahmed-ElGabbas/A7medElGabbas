@@ -363,9 +363,11 @@ migrations need a direct connection, so the script swaps in `DIRECT_URL` for tha
 command and falls back to `DATABASE_URL` when it is not set. The plain
 `npm run build` never touches the database's structure.
 
-Every deployment, previews included, migrates the one database. That is acceptable
-while there is a single database and migrations only add things. Never edit a
-migration that has been applied: Prisma stores a checksum of each file.
+Every deployment migrates the database it is connected to. Previews have their own
+Neon branch, `preview`, so only a deployment of `main` changes the live database. In
+Vercel, both `DATABASE_URL` and `DIRECT_URL` must stay set separately for Preview:
+the migration uses `DIRECT_URL` first. Never edit a migration that has been applied:
+Prisma stores a checksum of each file.
 
 ### 3. `/api/health` checks the schema, not just the connection
 
