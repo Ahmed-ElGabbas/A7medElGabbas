@@ -31,7 +31,7 @@ export function durationSeconds(value: string | undefined, fallback: number): nu
 const ttl = (kind: Kind) => durationSeconds(process.env[KINDS[kind].ttl], KINDS[kind].fallback);
 
 /**
- * Signs both tokens, in the format the NestJS API also reads. `ver` is the
+ * Signs both tokens. `ver` is the
  * account's token version: changing the password raises it, which makes every
  * token signed before that invalid.
  */

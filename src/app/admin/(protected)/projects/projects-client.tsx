@@ -5,12 +5,15 @@ import { Loader2, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import {
   AdminApiError,
   adminApi,
+  PROJECT_STATUS_LABELS,
   type AdminProject,
+  type ProjectStatus,
 } from "@/lib/admin-api";
 import {
   CheckboxField,
   ErrorNote,
   Field,
+  inputClass,
   ListField,
   notify,
   TextArea,
@@ -26,6 +29,7 @@ interface ProjectDraft {
   technologies: string[];
   category: string;
   featured: boolean;
+  status: ProjectStatus;
   imageUrl: string;
   githubUrl: string;
   demoUrl: string;
@@ -40,6 +44,7 @@ const EMPTY: ProjectDraft = {
   technologies: [],
   category: "",
   featured: false,
+  status: "IN_PROGRESS",
   imageUrl: "",
   githubUrl: "",
   demoUrl: "",
@@ -54,6 +59,7 @@ function toDraft(project: AdminProject): ProjectDraft {
     technologies: project.technologies,
     category: project.category,
     featured: project.featured,
+    status: project.status,
     imageUrl: project.imageUrl ?? "",
     githubUrl: project.githubUrl ?? "",
     demoUrl: project.demoUrl ?? "",
@@ -70,6 +76,7 @@ function toPayload(draft: ProjectDraft) {
     technologies: draft.technologies,
     category: draft.category.trim(),
     featured: draft.featured,
+    status: draft.status,
     imageUrl: draft.imageUrl.trim() || null,
     githubUrl: draft.githubUrl.trim() || null,
     demoUrl: draft.demoUrl.trim() || null,
@@ -271,6 +278,26 @@ export default function AdminProjectsClient({
             </div>
           ) : null}
 
+          <Field
+            label="Status"
+            htmlFor="p-status"
+            hint="Used on the dashboard. Deployed projects with a demo URL are also watched for uptime."
+          >
+            <select
+              id="p-status"
+              value={draft.status}
+              onChange={(event) => setDraft({ ...draft, status: event.target.value as ProjectStatus })}
+              disabled={saving}
+              className={inputClass}
+            >
+              {Object.entries(PROJECT_STATUS_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </Field>
+
           <ListField
             label="Technologies"
             value={draft.technologies}
@@ -381,7 +408,7 @@ export default function AdminProjectsClient({
                   ) : null}
                 </div>
                 <p className="truncate text-[11px] text-muted-foreground">
-                  {project.category}
+                  {PROJECT_STATUS_LABELS[project.status]} · {project.category}
                   {project.technologies.length > 0
                     ? ` · ${project.technologies.join(", ")}`
                     : ""}

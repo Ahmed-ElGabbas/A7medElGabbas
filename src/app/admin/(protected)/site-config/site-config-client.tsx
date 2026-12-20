@@ -122,6 +122,7 @@ export default function SiteConfigClient({
         url: config.url?.trim() || null,
         headline: config.headline?.trim() || null,
         photoUrl: config.photoUrl?.trim() || null,
+        iconUrl: config.iconUrl?.trim() || null,
         resumeUrl: config.resumeUrl?.trim() || null,
         location: config.location?.trim() || null,
         status: config.status?.trim() || null,
@@ -358,12 +359,29 @@ export default function SiteConfigClient({
               </Field>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Photo path" htmlFor="sc-photo" hint="Root-relative or https URL.">
+                <Field
+                  label="Main photo link"
+                  htmlFor="sc-photo"
+                  hint="A Google Drive link shared with anyone, or an https URL. Blank uses the default."
+                >
                   <TextInput
                     id="sc-photo"
                     value={config.photoUrl ?? ""}
                     onChange={(photoUrl) => setConfig({ ...config, photoUrl })}
-                    placeholder="/images/ahmed.jpg"
+                    placeholder="https://drive.google.com/file/d/…/view"
+                    disabled={saving}
+                  />
+                </Field>
+                <Field
+                  label="Icon link"
+                  htmlFor="sc-icon"
+                  hint="The logo in the header and admin, set the same way. A white one on a clear background."
+                >
+                  <TextInput
+                    id="sc-icon"
+                    value={config.iconUrl ?? ""}
+                    onChange={(iconUrl) => setConfig({ ...config, iconUrl })}
+                    placeholder="https://drive.google.com/file/d/…/view"
                     disabled={saving}
                   />
                 </Field>

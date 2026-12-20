@@ -1,19 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import { EASE } from "@/components/ui/motion";
 import { PenArrow, PenNote } from "@/components/ui/pen";
+import { SiteImage } from "@/components/ui/site-image";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { IMAGES } from "@/config/images";
 
 const inputClass =
   "h-13 w-full rounded-xl border border-input bg-card px-4 text-base outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus:border-foreground focus:ring-1 focus:ring-foreground disabled:opacity-60";
 
-export default function AdminLoginForm() {
+export default function AdminLoginForm({ iconUrl }: { iconUrl: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -94,8 +95,9 @@ export default function AdminLoginForm() {
           transition={{ duration: 0.8, ease: EASE, delay: 0.25 }}
           className="w-full max-w-md"
         >
-          <Image
-            src="/images/logo.png"
+          <SiteImage
+            src={iconUrl}
+            fallback={IMAGES.icon.fallback}
             alt=""
             width={56}
             height={56}

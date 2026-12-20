@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Initial rows are fetched here on the server (BACKEND_PLAN.md §6) so the list
+ * Initial rows are fetched here on the server so the list
  * paints immediately. The client component only refetches after a mutation —
  * no loading-from-empty effect.
  *

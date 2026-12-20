@@ -2,8 +2,7 @@
  * Icon keys stored on DB rows, resolved to components here.
  *
  * These are deliberately NOT a lucide dynamic lookup: the key set is closed and
- * validated by the backend (QUICK_FACT_ICON_KEYS in about/dto/about.dto.ts,
- * SKILL_CATEGORY_ICON_KEYS in skills/dto/skills.dto.ts), so an explicit map keeps
+ * validated by the API (src/server/schemas/content.ts), so an explicit map keeps
  * the icon set auditable and bundle-safe instead of pulling lucide in whole.
  *
  * The Stage 3 bug this replaces: about.tsx used a positional array

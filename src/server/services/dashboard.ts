@@ -188,6 +188,7 @@ export async function exportContent() {
     certificateStats: db().certificateStat.findMany(ordered),
     issuingOrganizations: db().issuingOrganization.findMany(ordered),
     mediaAssets: db().mediaAsset.findMany({ orderBy: { createdAt: "asc" } }),
+    dashboardMetrics: db().dashboardMetrics.findMany(),
   });
   return { version: 1, generatedAt: new Date().toISOString(), data };
 }

@@ -4,15 +4,7 @@
     "web": {
       "root": ".",
       "framework": "nextjs",
-      "bindings": [
-        { "type": "service", "service": "api", "format": "url", "env": "API_INTERNAL_URL" }
-      ]
-    },
-    "api": {
-      "root": "backend",
-      "framework": "nestjs",
-      "buildCommand": "npm run vercel-build",
-      "rewrites": [{ "source": "/api/:path(.*)?", "destination": "/:path" }]
+      "buildCommand": "npm run vercel-build"
     }
   },
   "rewrites": [

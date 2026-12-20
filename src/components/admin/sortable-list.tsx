@@ -21,7 +21,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
 
 /**
- * Generic drag-to-reorder list (BACKEND_PLAN.md §5).
+ * Generic drag-to-reorder list.
  *
  * Optimistic: the parent reorders locally the moment a row is dropped, then
  * PATCHes the new id array to the matching reorder endpoint. If the call

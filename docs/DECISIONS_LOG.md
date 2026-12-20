@@ -1,10 +1,11 @@
 # Implementation Decisions Log
 
-Running record of judgement calls made while building each stage of
-`BACKEND_PLAN.md`. Entries are decisions taken during implementation that the
-plan did not specify, or where the implementation deliberately reads the plan
-narrowly. Nothing here overrides the plan — it records *how* the plan was
-interpreted.
+Running record of judgement calls made while building each stage, and why.
+
+The API was first a separate NestJS app and now lives in this Next.js app (see
+"One Next.js app" below). Entries for Stage 2 to the admin dashboard were written
+for that first version. Their reasoning still holds, but the file, class and test
+names in them no longer exist.
 
 ---
 
@@ -119,14 +120,6 @@ they are rendered as markup:
   break-out but would still have produced `href="mailto:javascript:…"`.
 - The admin deep link is `encodeURIComponent`-encoded so an id cannot inject
   extra query parameters.
-
-### 13. `app.set('trust proxy', 1)` added in `main.ts`
-
-Not contact-specific, but the rate limit is unusable without it: behind Railway
-every request appears to originate from the proxy, which would collapse all
-visitors into one shared 3-per-15-minute quota. Set to a numeric `1` rather than
-`true` so a client-supplied `X-Forwarded-For` cannot spoof past the limit. This
-also corrects `req.ip` for the digest in decision 8.
 
 ### 14. Timestamps in the inbox render with `suppressHydrationWarning`
 
@@ -266,139 +259,6 @@ failure the previous order is restored.
 
 ---
 
-## Stage 4 — Railway deployment
-
-### 1. `engines.node` is declared in *both* `package.json` files
-
-The first production build provisioned **Node 18.20.5** and ran the whole NestJS
-11 app on it. Nothing failed — the service booted, `PrismaService` connected, and
-the health check passed — which is exactly what makes this worth recording.
-NestJS 11 requires Node >= 20, so the first deploy was an unsupported runtime
-that happened to work.
-
-The cause is that Nixpacks picks the Node version from the **repository root**
-`package.json`, and this is a monorepo whose root is the Next.js frontend. With
-no `engines` field it fell back to the Nixpacks default of Node 18. Declaring
-`engines.node` only in `backend/package.json` would have been the obvious fix and
-would have done nothing, because the backend's `package.json` is never consulted
-during the setup phase. Both files now declare `>=20`.
-
-Residual, accepted: several *frontend* dependencies (`@tailwindcss/oxide`,
-`undici`, `shadcn`, `next` 16) declare `>=22`, so they keep emitting `EBADENGINE`
-warnings during the backend build's install phase. Those are warnings on packages
-we are not using at build time, and they disappear if the range is later raised.
-
-### 2. Railway build config lives in the repo root and `cd`s into `backend/`
-
-The dashboard's "Root Directory" field is the intended way to point a service at
-`backend/`, but it could not be edited, and the Railway config schema has no
-`rootDirectory` key (it is a dashboard-only setting) and the CLI has no matching
-flag. The workaround is a root-level `railway.json` whose commands `cd backend`
-first, with the builder set to `NIXPACKS` so `railway.json` is honoured at all.
-
-The cost is that Nixpacks still runs its own `npm ci` against the **frontend**
-root before our build command, so the backend build pays for a Next.js install it
-does not need. A root `Dockerfile` would avoid this and is the better long-term
-answer, but it is a larger change than this deployment needed.
-
-Worth knowing: `railway service status --json` reports the dashboard's stored
-settings (`builder: RAILPACK`, `buildCommand: null`) while the build is still
-running, which looks like the config was ignored. It is misleading — the Nixpacks
-plan banner in `railway logs --build` is the authoritative signal that
-`railway.json` was applied.
-
-### 3. `--include=dev` is mandatory in the build command
-
-Railway sets `NODE_ENV=production` for the build, which makes npm resolve
-`omit=dev`. A plain `npm ci` in `backend/` therefore drops `@nestjs/cli` and
-`prisma`, and `nest build` / `prisma generate` both fail with a missing-binary
-error. The build command uses `npm ci --include=dev` to force them back in.
-
-### 4. Seed runs manually over SSH, and `ADMIN_*` are never Railway variables
-
-`preDeployCommand` runs `prisma migrate deploy` only. `prisma db seed` is
-deliberately **not** in it: `seed.ts` upserts the admin row and rewrites its
-password hash, so running it on every deploy would silently revert any password
-change made through the admin UI.
-
-For the same reason `ADMIN_EMAIL` and `ADMIN_PASSWORD` are not stored as Railway
-variables, matching the "local only" note in `backend/.env.example`. They are
-supplied inline for a single `railway ssh` invocation instead, so the credentials
-exist in exactly one place at exactly one moment.
-
-### 5. `/health` verifies the schema, not just the connection
-
-`/health` originally ran `SELECT 1` and nothing else. That is a valid liveness
-probe and a useless readiness probe: `SELECT 1` succeeds against a completely
-empty database.
-
-This was not theoretical. The first production deploy was reported `SUCCESS`
-with an empty database — zero tables, both migrations unapplied — because the
-migration step never ran (decision 6) and the health check could not tell the
-difference. Railway would have promoted that build indefinitely.
-
-`/health` now asserts every table backing a Prisma model exists and that no row
-in `_prisma_migrations` is unfinished or rolled back, returning `503` with the
-missing table names otherwise. The 22 checked names are the `@@map` targets in
-`schema.prisma`, so they are asserted against the same source of truth as the
-models. Covered by `health-schema.spec.ts`.
-
-Deliberately still a cheap query pair rather than a row-count sweep: this runs on
-every deploy's health probe and must not become a load test.
-
-### 6. `preDeployCommand` is configured but was silently skipped
-
-`deploy.preDeployCommand` is set to `cd backend && npm run prisma:deploy` in
-`railway.json`. It did **not** run on either deploy, while `buildCommand`,
-`startCommand`, and `healthcheckPath` from the same file were all honoured — the
-Nixpacks plan banner shows our build command and the container runs our start
-command. Build-phase output is visible in `railway logs --build`, and there is no
-`migrate deploy` output anywhere, so this is a genuine skip rather than a logging
-gap. The schema permits `preDeployCommand` as either a string or a one-item array,
-so the string form is not the problem.
-
-Not yet root-caused. The migrations were applied manually over SSH, which means
-**this is unresolved and a future deploy will not migrate automatically.** Mitigations
-in place: the hardened `/health` (decision 5) now fails such a deployment loudly,
-and `prisma migrate status` over SSH is the manual check. The likely durable fix is
-migrating to Infrastructure as Code (decision 8), which is also the only path that
-survives the 2026-12-01 cutoff.
-
-### 7. Production schema was applied over SSH, and verified against local
-
-With `preDeployCommand` skipped, both migrations were applied manually:
-
-```
-cd /app/backend && npx prisma migrate deploy
-```
-
-Verified in the running container against `information_schema`: **23 tables**
-(22 models plus `_prisma_migrations`) and 2 finished migrations — identical to the
-local `portfolio_dev` baseline. Seed has **not** been run yet.
-
-### 8. `railway.json` is deprecated in favour of `.railway/railway.ts`
-
-Every Railway CLI call now emits:
-
-> Config as Code (railway.json / railway.toml) is deprecated. Prefer
-> Infrastructure as Code (.railway/railway.ts). Existing files keep working
-> until 2026-12-01.
-
-The current file works for build, start, and healthcheck, so this deployment is
-unaffected. Two things raise the stakes beyond the deadline, though:
-
-- The docs state that **new services cannot opt into Config as Code** at all.
-  `portfolio-backend` was created during this deployment, which may be why
-  `preDeployCommand` was dropped (decision 6).
-- Existing files stop being read on 2026-12-01 (hard cutoff), not merely warn.
-
-**Action required before 2026-12-01:** run `railway config migrate`, or hand-write
-`.railway/railway.ts` for `portfolio-backend`. Deferred for now because it is a
-project-wide change that also manages variables and resources, and it should not be
-attempted in the middle of bringing the service up.
-
----
-
 ## Admin dashboard + password-change session revocation
 
 ### 1. Session revocation is a `tokenVersion` counter, not a session table
@@ -479,82 +339,77 @@ default `10`. `?limit=1.5` still fails with 400 because `1.5` is a real number t
 
 ---
 
-## Stage 5 — Vercel deployment (website and API in one project)
+## One Next.js app
 
-The whole repository deploys as **one Vercel project** using Vercel Services
-(in beta at the time of writing). The root `vercel.json` declares two services,
-`web` (the Next.js site, repository root) and `api` (the NestJS app in
-`backend/`), and routes `/api/*` to the API and everything else to the site.
-One project means one address, one set of environment variables, and a site and
-API that always ship together. `railway.json` is left over from the earlier
-Railway setup and is ignored by Vercel.
+The site, the admin and the API are one Next.js app, deployed as one Vercel
+project. The API is in `src/app/api` (routes) and `src/server` (everything behind
+them). It replaced a separate NestJS app with the same URLs, responses and
+database.
 
-### 1. The API needs no adapter, only a build command and a prefix rule
+### 1. Every route says who may call it
 
-Vercel's NestJS preset finds `src/main.ts`, compiles it and serves the app that
-`app.listen()` starts as one function; nothing in `backend/src/` changed for it.
-Public requests arrive with their original path, so the `api` service has one
-rewrite of its own that drops the `/api` prefix before Nest sees it.
+Next.js leaves a route open unless it checks for itself, so every handler is made
+with a wrapper from `src/server/http.ts` that names its access. `tests/routes.test.ts`
+lists the public endpoints and fails when any other one answers without a session.
+Admin pages read the database directly through `adminRead()`, which makes the same
+session check.
 
-Services refuses Edge functions, and Next's `middleware.ts` builds as one: the
-first combined deployment failed with "Edge Runtime is not supported in
-services". The file is now `src/proxy.ts`, Next 16's replacement, which runs on
-Node.js. The root `package.json` pins Node 24.x so the site and the API build
-and run on the same version.
+### 2. Migrations run in the Vercel build, through the direct database address
 
-The site's server code reaches the API through `src/lib/api-origin.ts`: the
-private address Vercel injects as `API_INTERNAL_URL` when it is there, then
-`NEXT_PUBLIC_API_URL` for an API hosted elsewhere, then a local backend. The
-proxy cannot rely on the injected address, so it calls the site's own
-`/api` path, which leads to the API on Vercel (the route above) and locally
-(the proxy in `next.config.ts`) alike.
+Vercel runs `npm run vercel-build`, which applies pending migrations and then builds
+the site. A failed migration fails the deployment, and the live site stays as it was.
+The running app should use Neon's pooled address (`-pooler` in the host), but
+migrations need a direct connection, so the script swaps in `DIRECT_URL` for that one
+command and falls back to `DATABASE_URL` when it is not set. The plain
+`npm run build` never touches the database's structure.
 
-Checked with `vercel build` on the combined project: the compiled API starts,
-`/health` reports the schema as current, guards and login work, and the site's
-login and admin wall work against it. `vercel dev` is not a valid test of the
-API: its on-the-fly compile drops the decorator metadata Nest's injection needs.
+Every deployment, previews included, migrates the one database. That is acceptable
+while there is a single database and migrations only add things. Never edit a
+migration that has been applied: Prisma stores a checksum of each file.
 
-### 2. Migrations run in the build, through the direct database address
+### 3. `/api/health` checks the schema, not just the connection
 
-The preset has no build command of its own, so the `api` service points it at
-`npm run vercel-build`, which runs `prisma generate` and `prisma migrate deploy`.
-Neon's pooled address (`-pooler` in the host) is what the running API should
-use, but migrations need a direct connection, so the script swaps in
-`DIRECT_URL` for that one command and falls back to `DATABASE_URL` when it is
-not set. This keeps `schema.prisma` free of a `directUrl` that every other
-environment would then have to define.
+`SELECT 1` succeeds against an empty database, and a deployment once looked healthy
+with no tables at all. The check asserts that every table behind a Prisma model
+exists and that no migration is unfinished, and answers `503` otherwise.
 
-Every deployment, previews included, migrates the one database. That is
-acceptable while there is a single database and migrations only add columns.
+### 4. Seeding stays manual
 
-`NODE_ENV` must not be added to the project's variables: Vercel sets it at
-runtime, and setting it by hand makes `npm install` skip the dev dependencies
-that both builds need.
+The seed is never part of a deploy: it rewrites the admin's password, so it would
+undo a change made in the admin. A new database is seeded once from a developer
+machine with `npm run seed`. After that, `npm run seed:projects` is the only seed
+that is safe to repeat. `ADMIN_EMAIL` and `ADMIN_PASSWORD` do not belong on Vercel.
 
-### 3. `postinstall` generates the Prisma client
+### 5. `postinstall` generates the Prisma client
 
-Vercel caches `node_modules` between builds, and a cached install does not
-re-run Prisma's own generate hook. `"postinstall": "prisma generate"` makes the
-client match the schema on every install, on Vercel and locally alike.
+Vercel caches `node_modules` between builds, and a cached install does not re-run
+Prisma's own generate hook. `"postinstall": "prisma generate"` makes the client
+match the schema on every install, on Vercel and locally alike.
 
-### 4. Node is pinned to 24.x for the API
+### 6. Vercel settings worth knowing
 
-`engines.node` in `backend/package.json` was `>=20`, which on Vercel means
-"the newest major", and the first local build picked Node 26. The API is tested
-on 24, so that is what is pinned. Railway reads the *root* `package.json` for
-its Node version (Stage 4, item 1), so this pin does not affect it.
+- `vercel.json` keeps the Services format with a single service, `web`, because the
+  project was created with it.
+- Services refuses Edge functions, so the admin wall is `src/proxy.ts`, which runs
+  on Node.js, and not `middleware.ts`.
+- Node is pinned to 24.x in `package.json`, the version the app is tested on.
+- `NODE_ENV` must not be added to the project's variables: Vercel sets it, and
+  setting it by hand makes `npm install` skip packages the build needs.
+- Request bodies are capped at 4.5 MB. Uploads are unaffected because they go
+  straight to R2 through a signed URL.
+- Sign-in and contact limits are shared between instances only when the Upstash
+  variables are set. Without them each instance counts on its own.
 
-### 5. Seeding stays manual
+### 7. Where the dashboard numbers come from
 
-As on Railway, the seed is never part of a deploy: it rewrites the admin's
-password hash. A new database is seeded once from a developer machine with
-`ADMIN_EMAIL` and `ADMIN_PASSWORD` given inline; after that,
-`npm run seed:projects` is the only seed that is safe to repeat.
-
-### 6. Known limits on Vercel
-
-- The contact form's rate limit is kept in memory, so it is per function
-  instance rather than global. Fluid compute reuses instances, which keeps it
-  useful, but it is no longer a hard limit.
-- Request bodies are capped at 4.5 MB. Media uploads are unaffected because
-  they go straight to R2 through a presigned URL.
+- GitHub numbers are read on the server with `GITHUB_USERNAME` and `GITHUB_TOKEN`
+  and kept for an hour. Commits are counted as on a GitHub profile: default
+  branches only. A merged pull request counts for all time, the rest for this year.
+- API response times are added up per hour in the database, because a serverless
+  instance forgets everything between visits. The dashboard's own requests, the
+  uptime job and the health check are left out.
+- The uptime job is started by a GitHub Actions workflow and not by a Vercel cron:
+  the Hobby plan allows only one run a day, and Vercel's docs do not say whether
+  `crons` works with the Services format. GitHub runs it late at busy times, and
+  turns it off after 60 days without a commit in a public repository.
+- A new technology or project category is sorted in `src/config/dashboard.ts`.

@@ -30,7 +30,7 @@ import {
 
 /**
  * Content is fetched here, on the server, once per request rather than per
- * section, and passed down as props (BACKEND_PLAN.md §6). Every loader falls
+ * section, and passed down as props. Every loader falls
  * back to src/data/portfolio.ts, so a backend outage or an unseeded database
  * still renders the full site. Because the reads are per request, the route can
  * never be prerendered; declaring that is clearer than letting Next.js infer it.
@@ -135,7 +135,7 @@ export default async function Home() {
       "@type": "Person",
       name: site.name,
       url: base,
-      image: site.photoUrl ? new URL(site.photoUrl, base).toString() : undefined,
+      image: new URL(site.photoUrl, base).toString(),
       jobTitle: site.title.replace(`${site.name} — `, ""),
       description: site.metaDescription,
       email: links.email || undefined,
@@ -161,6 +161,7 @@ export default async function Home() {
         navItems={nav}
         links={links}
         siteName={site.name}
+        iconUrl={site.iconUrl}
         timeZone={site.timeZone}
         text={text}
         projects={projectItems.map(({ title, slug, category }) => ({ title, slug, category }))}

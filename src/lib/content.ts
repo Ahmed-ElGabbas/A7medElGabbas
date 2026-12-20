@@ -7,6 +7,7 @@
  */
 import { cache } from "react";
 import { connection } from "next/server";
+import { IMAGES } from "@/config/images";
 import { safeTimeZone, slugify } from "@/lib/ui-text";
 import {
   personalInfo,
@@ -160,7 +161,7 @@ export interface SectionMeta {
  * A project row as the API returns it. `id`/`createdAt`/`updatedAt`/`order` are
  * added by the backend; the rest mirror src/data/portfolio.ts.
  *
- * `category` stays free text (BACKEND_PLAN.md §10 amendment 3), so the filter
+ * `category` stays free text, so the filter
  * tabs are derived from the rows rather than from a hardcoded list.
  */
 export interface Project {
@@ -230,9 +231,9 @@ export interface ResolvedSectionMeta extends SectionMeta {
 }
 
 /**
- * SiteConfig as the frontend sees it. Note `photoUrl`/`resumeUrl` on the DB row
- * map to `photo`/`resumePath` in src/data/portfolio.ts, so the DB shape is kept
- * and translated rather than silently renaming what the admin edits.
+ * SiteConfig as the frontend sees it. Note `resumeUrl` on the DB row maps to
+ * `resumePath` in src/data/portfolio.ts, so the DB shape is kept and translated
+ * rather than silently renaming what the admin edits.
  */
 export interface SiteConfig {
   name: string;
@@ -242,7 +243,9 @@ export interface SiteConfig {
   metaDescription: string;
   url: string | null;
   headline: string | null;
-  photoUrl: string | null;
+  /** Never blank: without an address of its own the row uses src/config/images.ts. */
+  photoUrl: string;
+  iconUrl: string;
   resumeUrl: string | null;
   location: string | null;
   status: string | null;
@@ -277,7 +280,8 @@ function toStaticSite(): SiteConfig {
     metaDescription: personalInfo.metaDescription,
     url: personalInfo.url,
     headline: personalInfo.headline,
-    photoUrl: personalInfo.photo,
+    photoUrl: IMAGES.photo.src,
+    iconUrl: IMAGES.icon.src,
     resumeUrl: personalInfo.resumePath,
     location: personalInfo.location,
     status: personalInfo.status,
@@ -446,6 +450,8 @@ export async function loadSite(): Promise<SiteConfig> {
   return {
     ...fallback,
     ...config,
+    photoUrl: config.photoUrl || fallback.photoUrl,
+    iconUrl: config.iconUrl || fallback.iconUrl,
     defaultTheme: config.defaultTheme === "dark" ? "dark" : "light",
     timeZone: safeTimeZone(config.timeZone),
     uiText: config.uiText ?? {},

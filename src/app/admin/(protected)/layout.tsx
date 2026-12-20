@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { adminRead, getSession } from "@/lib/admin-session";
 import type { AdminDashboardOverview } from "@/lib/admin-api";
+import { loadSite } from "@/lib/content";
 import { getOverview } from "@/server/services/dashboard";
 import AdminShell from "./admin-shell";
 
@@ -26,10 +27,13 @@ export default async function AdminSectionLayout({
     redirect("/admin");
   }
 
-  const overview = await adminRead<AdminDashboardOverview>(() => getOverview());
+  const [overview, site] = await Promise.all([
+    adminRead<AdminDashboardOverview>(() => getOverview()),
+    loadSite(),
+  ]);
 
   return (
-    <AdminShell overview={overview} email={session.email}>
+    <AdminShell overview={overview} email={session.email} iconUrl={site.iconUrl}>
       {children}
     </AdminShell>
   );

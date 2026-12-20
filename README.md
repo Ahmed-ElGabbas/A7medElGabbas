@@ -24,11 +24,11 @@ A modern, high-performance personal portfolio engineered for **Ahmed ElGabbas** 
 
 ## 📝 How to Update Website Content
 
-All content across the entire website is centralized in **one single file**:
+The content lives in the database and is edited in the admin panel at **`/admin`**.
 
-👉 **[`src/data/portfolio.ts`](src/data/portfolio.ts)**
+The main photo and the logo are set in [`src/config/images.ts`](src/config/images.ts) or in the admin under Site config, which also takes links. A Google Drive link works when the file is shared as "Anyone with the link".
 
-Whenever you need to update any information in the future, simply open and edit that file:
+[`src/data/portfolio.ts`](src/data/portfolio.ts) holds the starting content that `npm run seed` puts into a new database:
 - **Personal Details**: Name, roles, hero rotating titles, headline, photo, resume path.
 - **Contact & Socials**: Email, phone, GitHub, LinkedIn, Twitter/X, Facebook URLs.
 - **About Me**: Narrative paragraphs, bullet highlights, quick facts, academic focus.
@@ -48,6 +48,8 @@ Whenever you need to update any information in the future, simply open and edit 
 | **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) | Next-generation utility-first styling with `@theme inline` |
 | **Components** | [shadcn/ui](https://ui.shadcn.com/) | Accessible, customizable UI primitives (Button, Card, Badge, Input, Textarea, Separator) |
 | **Animations** | [Framer Motion](https://www.framer.com/motion/) & [Lenis](https://lenis.darkroom.engineering/) | Scroll-triggered animations, interactive hover states, and smooth scrolling |
+| **API** | Next.js route handlers (`src/app/api`) & [Zod](https://zod.dev/) | Public content, admin editing, contact form, and input checks |
+| **Database** | PostgreSQL & [Prisma](https://www.prisma.io/) | All site content, messages, and the admin account |
 | **Icons** | [Lucide React](https://lucide.dev/) | Clean, consistent SVG icon set |
 | **Type Safety** | [TypeScript 5](https://www.typescriptlang.org/) | Strict end-to-end type validation |
 
@@ -57,11 +59,17 @@ Whenever you need to update any information in the future, simply open and edit 
 
 ```
 my-wedsite/
+├── prisma/
+│   ├── schema.prisma      # Database structure
+│   ├── migrations/        # Every change made to it, applied on deploy
+│   └── seed.ts            # Starting content and the first admin account
 ├── public/
 │   ├── assets/            # Downloadable assets (e.g. CV / Resume PDF)
 │   └── images/            # Static imagery & profile photography
 ├── src/
 │   ├── app/
+│   │   ├── admin/         # Admin panel
+│   │   ├── api/           # API routes
 │   │   ├── globals.css    # Ember design tokens & component classes (Tailwind v4)
 │   │   ├── layout.tsx     # Root HTML shell, metadata, and font definitions
 │   │   └── page.tsx       # Main portfolio landing page
@@ -89,8 +97,10 @@ my-wedsite/
 │   │   └── site.ts        # Global site metadata, URLs, and navigation links
 │   ├── constants/         # Content collections (experiences, skills, projects, etc.)
 │   ├── hooks/             # Custom React hooks (useScrollspy, useScrollProgress, etc.)
-│   └── lib/
-│       └── utils.ts       # Standard cn() class merging utility
+│   ├── lib/
+│   │   └── utils.ts       # Standard cn() class merging utility
+│   └── server/            # Sign-in, validation, database, uploads and email
+├── tests/                 # Vitest tests
 ├── components.json        # shadcn configuration
 ├── next.config.ts         # Next.js configuration
 ├── package.json           # Dependencies and scripts
@@ -103,15 +113,16 @@ my-wedsite/
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (v18.17.0 or higher recommended)
-- [npm](https://www.npmjs.com/) or [pnpm](https://pnpm.io/)
+- [Node.js](https://nodejs.org/) v24
+- [npm](https://www.npmjs.com/)
+- A [PostgreSQL](https://www.postgresql.org/) database
 
 ### Installation
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/Ahmed-ElGabbas/my-wedsite.git
-   cd my-wedsite
+   git clone https://github.com/Ahmed-ElGabbas/A7medElGabbas.git
+   cd A7medElGabbas
    ```
 
 2. **Install dependencies:**
@@ -119,13 +130,21 @@ my-wedsite/
    npm install
    ```
 
-3. **Start the local development server:**
+3. **Set the environment variables:** copy `.env.example` to `.env` and fill it in. Each variable is explained there.
+
+4. **Create the tables and the starting content** (new database only):
+   ```bash
+   npm run migrate
+   npm run seed
+   ```
+
+5. **Start the local development server:**
    ```bash
    npm run dev
    ```
 
-4. **Open in browser:**
-   Navigate to [http://localhost:3000](http://localhost:3000) to view the portfolio.
+6. **Open in browser:**
+   Navigate to [http://localhost:3000](http://localhost:3000) to view the portfolio, or `/admin` to edit it.
 
 ---
 
@@ -135,6 +154,12 @@ my-wedsite/
 - `npm run build` — Compiles the optimized production bundle.
 - `npm run start` — Runs the production build locally.
 - `npm run lint` — Runs ESLint to inspect code quality.
+- `npm run typecheck` — Checks the types.
+- `npm test` — Runs the tests.
+- `npm run migrate` — Applies migrations to your development database, and creates a new one after a change to `prisma/schema.prisma`. Never point it at the live database.
+- `npm run seed` — Fills a new database. Running it again resets the admin password.
+- `npm run seed:projects` — Adds missing project covers, write-ups and galleries to an existing database, and nothing else.
+- `npm run vercel-build` — What Vercel runs: applies pending migrations, then builds.
 
 ---
 

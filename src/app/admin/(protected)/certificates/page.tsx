@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   title: "Certificates",
 };
 
-/** Server-side initial fetch (BACKEND_PLAN.md A6); the client only refetches
+/** Server-side initial fetch; the client only refetches
  *  after a mutation.
  *
  *  `?id=` / `?new=1` are the dashboard's deep links into this page (search

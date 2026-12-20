@@ -2,8 +2,9 @@ import "server-only";
 import type { z } from "zod";
 import { requireAdmin, type AdminSession } from "@/server/auth/session";
 import { badRequest, HttpError } from "@/server/errors";
+import { recordResponseTime } from "@/server/timing";
 
-/** Same JSON limit the NestJS API had (the Express default). */
+/** Far more than any form here sends. Files go to R2, not through the API. */
 const MAX_BODY_BYTES = 100 * 1024;
 
 type Params = Record<string, string>;
@@ -24,7 +25,7 @@ export type RouteHandler = ((request: Request, args: RouteArgs) => Promise<Respo
 };
 
 /**
- * Next.js leaves every route open by default, where NestJS closed them. So every
+ * Next.js leaves every route open by default. So every
  * handler under src/app/api must be built by one of these two functions.
  *
  * A handler returns a plain value (sent as JSON with `status`), or a Response.
@@ -51,6 +52,7 @@ function wrap(
   handler: (context: PublicContext) => Promise<Result>,
 ): RouteHandler {
   const route = async (request: Request, args: RouteArgs) => {
+    const started = performance.now();
     try {
       assertSameOrigin(request);
       const result = await handler({ request, params: (await args?.params) ?? {} });
@@ -62,6 +64,7 @@ function wrap(
             : Response.json(result ?? null, { status });
       // Admin answers can hold visitors' messages, so no browser or proxy keeps them.
       if (access === "admin") response.headers.set("Cache-Control", "no-store");
+      if (response.ok) recordResponseTime(request, performance.now() - started);
       return response;
     } catch (error) {
       return errorResponse(error, request);
@@ -85,7 +88,7 @@ function assertSameOrigin(request: Request) {
   }
 }
 
-/** The error body the admin client already reads: same shape as the NestJS filter. */
+/** The error body the admin client already reads: see AdminApiError. */
 export function errorResponse(error: unknown, request: Request): Response {
   const url = new URL(request.url);
   const known = error instanceof HttpError;
@@ -118,7 +121,7 @@ export function parse<T extends z.ZodType>(schema: T, value: unknown): z.output<
   );
 }
 
-/** The same sentences the NestJS API used, since the admin shows them as they are. */
+/** Full sentences, since the admin shows them as they are. */
 const describe: z.core.$ZodErrorMap = (issue) => {
   const path = issue.path ?? [];
   const field =
@@ -150,7 +153,7 @@ const describe: z.core.$ZodErrorMap = (issue) => {
   return `${field} is not valid`;
 };
 
-/** Reads and validates a JSON body. An empty body counts as `{}`, as in NestJS. */
+/** Reads and validates a JSON body. An empty body counts as `{}`. */
 export async function readBody<T extends z.ZodType>(
   request: Request,
   schema: T,

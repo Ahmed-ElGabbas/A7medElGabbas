@@ -24,3 +24,6 @@ export class HttpError extends Error {
 export const badRequest = (message: string | string[]) => new HttpError(400, message);
 export const unauthorized = (message: string) => new HttpError(401, message);
 export const notFound = (message: string) => new HttpError(404, message);
+
+/** A dashboard source that still has to be set up. The message says how. */
+export class NotConnected extends Error {}

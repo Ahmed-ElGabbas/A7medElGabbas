@@ -11,7 +11,7 @@ export interface AdminSession {
 /**
  * Resolves the signed-in admin from the request's headers, or throws a 401.
  *
- * Unlike the NestJS guard it also compares the token's version with the account,
+ * It also compares the token's version with the account,
  * so changing the password signs other devices out at once, not within the hour.
  */
 export async function requireAdmin(headers: Headers): Promise<AdminSession> {

@@ -3,14 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { ArrowRight, Github, Linkedin, Mail, Menu, X } from "lucide-react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useScrollspy } from "@/hooks/use-scrollspy";
 import { BackToTop } from "@/components/ui/back-to-top";
 import { CommandPalette, type PaletteProject } from "@/components/ui/command-palette";
+import { SiteImage } from "@/components/ui/site-image";
 import { scrollToTarget } from "@/components/ui/smooth-scroll";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { EASE } from "@/components/ui/motion";
+import { IMAGES } from "@/config/images";
 import { cn } from "@/lib/utils";
 import type { SocialLinks } from "@/lib/content";
 import type { UiText } from "@/lib/ui-text";
@@ -24,6 +25,7 @@ interface HeaderProps {
   navItems: NavLink[];
   links: SocialLinks;
   siteName: string;
+  iconUrl: string;
   /** IANA zone for the clock, already checked by loadSite. */
   timeZone: string;
   text: UiText;
@@ -61,6 +63,7 @@ export default function Header({
   navItems,
   links,
   siteName,
+  iconUrl,
   timeZone,
   text,
   projects,
@@ -152,8 +155,9 @@ export default function Header({
             }}
             className="group -ml-2 flex items-center gap-1"
           >
-            <Image
-              src="/images/logo.png"
+            <SiteImage
+              src={iconUrl}
+              fallback={IMAGES.icon.fallback}
               alt=""
               width={44}
               height={44}
